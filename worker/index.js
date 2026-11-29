@@ -5,6 +5,34 @@ export default {
   if(request.method==='OPTIONS')return new Response(null,{headers:CORS});
   const url=new URL(request.url);
   if(url.pathname==='/api/health')return json({ok:true,service:'BirdScope AI Worker',aiBinding:!!env.AI,models:{vision:'@cf/moondream/moondream3.1-9B-A2B',text:'@cf/google/gemma-4-26b-a4b-it'}});
+  if(url.pathname==='/api/taiwan/species'&&request.method==='GET'){
+   const q=String(url.searchParams.get('q')||'').trim().slice(0,100);
+   if(q.length<2)return json({error:'請輸入至少 2 個字的鳥類名稱。'},400);
+   try{
+    const api=new URL('https://www.tbn.org.tw/api/v26/taxon');
+    api.searchParams.set('name',q);
+    api.searchParams.set('taxonGroup','birds');
+    api.searchParams.set('limit','30');
+    const response=await fetch(api.toString(),{headers:{'Accept':'application/json','User-Agent':'BirdScope/1.0'}});
+    if(!response.ok)throw new Error('TBN API HTTP '+response.status);
+    const payload=await response.json();
+    const results=Array.isArray(payload.data)?payload.data:[];
+    return json({ok:true,source:'Taiwan Biodiversity Network (TBN) API v2.6',count:Number(payload.meta?.total??results.length),results:results.map(x=>({
+     id:x.taxonUUID||null,
+     name:x.vernacularName||'未提供中文名',
+     scientificName:x.simplifiedScientificName||'',
+     rank:x.taxonRank||'',
+     family:x.family||'',
+     order:x.order||'',
+     endemism:x.endemism||null,
+     nativeness:x.nativeness||null,
+     protectedStatusTW:x.protectedStatusTW||null,
+     categoryRedlistTW:x.categoryRedlistTW||null,
+     categoryIUCN:x.categoryIUCN||null,
+     sourceUrl:x.taxonUUID?'https://www.tbn.org.tw/taxa/'+x.taxonUUID:null
+    }))});
+   }catch(e){return json({error:'台灣鳥類資料庫暫時無法連線：'+(e?.message||'未知錯誤')},502)}
+  }
   if(url.pathname==='/api/identify'&&request.method==='POST'){
    if(!env.AI)return json({error:'尚未設定 Workers AI Binding（AI）。請依 README 完成設定並重新部署。'},503);
    try{
