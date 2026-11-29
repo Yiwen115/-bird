@@ -3,7 +3,7 @@
 本專案依照《里山里海校園生態智慧探險家》及《系統介面設計說明圖》整合，淡江大學是可選調查場域之一，圖鑑與公開資料搜尋不受地點限制。
 
 ## 功能
-- 全球鳥類圖鑑搜尋：iNaturalist Taxa API；顯示學名、常用名、物種頁面與可用照片。
+- 台灣優先鳥類圖鑑：Cloudflare Worker 代理 TBN API v2.6，查詢台灣鳥類分類、學名、特有性、保育類與紅皮書資訊；同時以 iNaturalist 補充全球鳥種及照片。
 - AI 照片辨識：Cloudflare Workers AI Moondream 3.1；描述可見特徵並列出可能候選，不將 AI 猜測當正式鑑定。
 - 生態觀察地圖：Leaflet + OpenStreetMap；顯示本機 GPS 紀錄，可載入地圖中心附近 iNaturalist 公開鳥類觀察。
 - 數位調查表：日期、時間、數量、Point Count、行為、天氣、棲地、GPS、CSV 匯出。
@@ -52,7 +52,7 @@
 
 ## 重要限制與資料治理
 - Cloudflare Workers AI 使用帳戶額度／計費規則，免費額度不是無限；部署後請查看 Cloudflare 帳戶當前價格與用量。
-- iNaturalist API 有速率限制，請勿大量抓取；本前端為使用者查詢型用途。
+- TBN Open API v2.6 採政府資料開放授權條款；敏感物種資料會模糊化，請勿嘗試還原敏感位置。\n- iNaturalist API 有速率限制，請勿大量抓取；本前端為使用者查詢型用途。
 - iNaturalist 照片與觀察資料有各自授權與來源條件；展示時保留來源連結，重新散布前先確認授權。
 - AI 影像模型是一般視覺理解模型，不是經過本地鳥種資料集驗證的專用分類器；結果只供候選判讀，不應直接成為正式調查鑑定。
 - GPS 與觀察紀錄目前存在使用者瀏覽器，不會自動同步到雲端或其他裝置。請定期匯出 CSV。
@@ -62,6 +62,6 @@
 ## 來源與技術文件
 - Cloudflare Workers AI Bindings: https://developers.cloudflare.com/workers-ai/configuration/bindings/
 - Moondream 3.1 model: https://developers.cloudflare.com/ai/models/@cf/moondream/moondream3.1-9B-A2B/
-- iNaturalist Developers/API: https://www.inaturalist.org/pages/developers
+- TBN API v2.6: https://www.tbn.org.tw/data/api/v26\n- iNaturalist Developers/API: https://www.inaturalist.org/pages/developers
 - iNaturalist API practices: https://www.inaturalist.org/pages/api+recommended+practices
 - Leaflet: https://leafletjs.com/
