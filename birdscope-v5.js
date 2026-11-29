@@ -70,7 +70,7 @@ if(!state.query){state.all=state.master.slice();state.global=state.masterGlobal.
 const host=$("#birdResults");if(host)host.innerHTML='<div class="empty-card">正在搜尋台灣與全球鳥類……</div>';
 const jobs=[];
 if(state.query.length>=2)jobs.push(fetch(WORKER+"/api/taiwan/species?q="+encodeURIComponent(state.query)).then(async r=>{const d=await r.json();if(!r.ok)throw Error(d.error||"TBN 搜尋失敗");return d.results||[];}));
-else jobs.push(Promise.resolve(state.all.filter(b=>(b.name||"").includes(state.query)||(b.scientificName||"").toLowerCase().includes(state.query.toLowerCase()))));
+else jobs.push(Promise.resolve(state.master.filter(b=>(b.name||"").includes(state.query)||(b.scientificName||"").toLowerCase().includes(state.query.toLowerCase()))));
 jobs.push(loadGlobal(state.query).then(()=>state.global));
 const settled=await Promise.allSettled(jobs);
 state.all=settled[0].status==="fulfilled"?settled[0].value.filter(b=>!b.rank||b.rank==="種"):[];
