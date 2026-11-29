@@ -61,3 +61,31 @@ button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible,te
 .candidate-select.selected{background:#1e604d;color:#fff;border-color:#1e604d}
 .classifier-unavailable{background:#fff8ed;border-color:#efdfc7;color:#795c38}
 .classifier-unavailable b{font-size:13px}.classifier-unavailable p{font-size:11px;line-height:1.8;margin:7px 0}.classifier-unavailable small{font-size:10px}
+
+
+/* BirdScope identification results: concise, user-facing presentation */
+.identify-lead{padding:20px 18px;margin:0 0 14px;border-radius:16px;background:linear-gradient(135deg,#e8f3eb,#f7faf6);border:1px solid #d9e8dc}
+.identify-lead-label{display:inline-block;font-size:10px;color:#567b65;letter-spacing:.04em}
+.identify-lead h3{font-size:23px;line-height:1.35;color:#17483e;margin:7px 0 2px}
+.identify-lead p{font-size:12px;color:#526b5d;margin:3px 0}
+.identify-lead em{display:block;font-size:11px;color:#71867a;margin-top:3px}
+.identify-caution{display:inline-flex;margin-top:10px;padding:5px 9px;border-radius:20px;background:#fff2df;color:#986b2f;font-size:10px}
+.candidate-panel-clean{padding:15px 16px;background:#fff;border-color:#e2eae3}
+.candidate-panel-clean .candidate-heading{margin-bottom:5px}
+.candidate-panel-clean .candidate-row{gap:9px}
+.candidate-panel-clean .candidate-name{gap:2px}
+.candidate-panel-clean .candidate-name b{font-size:13px}
+.candidate-panel-clean .candidate-name small{font-size:10px}
+.candidate-panel-clean .candidate-name .candidate-latin{font-style:italic;color:#87958c}
+.candidate-panel-clean .candidate-row>strong{font-variant-numeric:tabular-nums}
+.candidate-note{font-size:10px;color:#839087;line-height:1.6;margin:9px 0 0}
+.classifier-unavailable-clean{background:#f7faf7;border-color:#e2eae3;color:#486655}
+.classifier-unavailable-clean p{color:#78877d}
+.vision-summary{padding:15px 16px;margin-top:14px;border:1px solid #e3ebe4;border-radius:14px;background:#fbfcfa}
+.vision-summary h4{font-size:13px;color:#234d40;margin:0 0 7px}
+.vision-summary p{font-size:12px;line-height:1.9;color:#53675b;margin:0;white-space:normal}
+.vision-summary-muted{background:#f7f8f6}
+.vision-summary-muted p{color:#7a887f}
+.identify-actions{display:flex;flex-wrap:wrap;gap:9px;margin-top:15px}
+.identify-actions .btn{margin:0!important}
+@media(max-width:520px){.identify-lead{padding:16px}.identify-lead h3{font-size:21px}.candidate-panel-clean{padding:12px}.candidate-panel-clean .candidate-row{gap:7px}.identify-actions{display:grid;grid-template-columns:1fr}.identify-actions .btn{width:100%}}
