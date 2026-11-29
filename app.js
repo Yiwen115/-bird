@@ -232,60 +232,83 @@ function bindBirdDetailButtons(){
 // 僅接受學名完全相符的結果，避免把近似種照片錯配到圖鑑卡。
 const BIRD_PHOTO_CACHE='birdscope_species_photo_cache_v1';
 function readBirdPhotoCache(){try{return JSON.parse(localStorage.getItem(BIRD_PHOTO_CACHE)||'{}')}catch(_){return {}}}
-async function hydrateBirdCardPhotos(){
+let birdPhotoObserver=null,birdPhotoQueue=[],birdPhotoActive=0;
+function hydrateBirdCardPhotos(){
  const nodes=$$('.bird-art-photo[data-scientific]');
- const cache=readBirdPhotoCache();
- const queue=nodes.filter(node=>!node.dataset.photoLoaded);
- let cursor=0;
- async function worker(){
-  while(cursor<queue.length){
-   const node=queue[cursor++];
-   if(!node.isConnected)continue;
-   const scientific=node.dataset.scientific;
-   if(!scientific){
-    node.dataset.photoLoaded='true';node.classList.add('bird-art-unavailable');
-    const label=node.querySelector('small');if(label)label.textContent='尚無學名，暫時無法配對照片';
-    continue;
-   }
-   let photoInfo=cache[scientific];
-   if(photoInfo===undefined){
-    try{
-     const url='https://api.inaturalist.org/v1/taxa?taxon_id=3&rank=species&per_page=5&q='+encodeURIComponent(scientific);
-     const response=await fetch(url,{headers:{'Accept':'application/json'}});
-     if(!response.ok)throw new Error('photo lookup failed');
-     const data=await response.json();
-     const taxon=(data.results||[]).find(item=>String(item.name||'').toLowerCase()===scientific.toLowerCase());
-     photoInfo=taxon?.default_photo?{
-      url:taxon.default_photo.medium_url||taxon.default_photo.square_url||'',
-      attribution:taxon.default_photo.attribution||''
-     }:{url:'',attribution:''};
-     cache[scientific]=photoInfo;
-     try{localStorage.setItem(BIRD_PHOTO_CACHE,JSON.stringify(cache))}catch(_){}
-    }catch(_){photoInfo={url:'',attribution:''}}
-   }
-   if(!node.isConnected)continue;
-   node.dataset.photoLoaded='true';
-   const photoUrl=typeof photoInfo==='string'?photoInfo:(photoInfo?.url||'');
-   if(photoUrl){
-    const card=node.closest('.bird-card');
-    const img=document.createElement('img');
-    img.src=photoUrl;img.alt=node.closest('.bird-card')?.querySelector('h3')?.textContent||'鳥類照片';
-    img.loading='lazy';img.className='bird-card-photo';
-    img.onerror=()=>{const label=node.querySelector('small');if(label)label.textContent='照片載入失敗';node.classList.add('bird-art-unavailable');img.replaceWith(node)};
-    node.replaceWith(img);
-    if(card&&!card.querySelector('.photo-credit')){
-     const credit=document.createElement('div');credit.className='photo-credit';
-     const attribution=typeof photoInfo==='object'?(photoInfo.attribution||''):'';
-     credit.textContent=attribution?'照片來源：iNaturalist · '+attribution:'照片來源：iNaturalist（依原始照片授權）';
-     img.insertAdjacentElement('afterend',credit);
-    }
-   }else{
-    node.classList.add('bird-art-unavailable');
-    const small=node.querySelector('small');if(small)small.textContent='目前沒有可用的代表照片';
-   }
-  }
+ if(!nodes.length)return;
+ if(!birdPhotoObserver&&'IntersectionObserver'in window){
+  birdPhotoObserver=new IntersectionObserver(entries=>{
+   entries.forEach(entry=>{
+    if(!entry.isIntersecting)return;
+    birdPhotoObserver.unobserve(entry.target);
+    birdPhotoQueue.push(entry.target);
+   });
+   processBirdPhotoQueue();
+  },{rootMargin:'260px 0px'});
  }
- await Promise.all(Array.from({length:Math.min(6,queue.length)},()=>worker()));
+ nodes.forEach(node=>{
+  if(node.dataset.photoObserved||node.dataset.photoLoaded)return;
+  node.dataset.photoObserved='true';
+  if(birdPhotoObserver)birdPhotoObserver.observe(node);
+  else birdPhotoQueue.push(node);
+ });
+ processBirdPhotoQueue();
+}
+async function processBirdPhotoQueue(){
+ while(birdPhotoActive<4&&birdPhotoQueue.length){
+  const node=birdPhotoQueue.shift();
+  if(!node?.isConnected)continue;
+  birdPhotoActive++;
+  loadOneBirdPhoto(node).finally(()=>{birdPhotoActive--;processBirdPhotoQueue()});
+ }
+}
+async function loadOneBirdPhoto(node){
+ const scientific=node.dataset.scientific;
+ if(!scientific){
+  node.dataset.photoLoaded='true';node.classList.add('bird-art-unavailable');
+  const label=node.querySelector('small');if(label)label.textContent='尚無學名，暫時無法配對照片';
+  return;
+ }
+ const cache=readBirdPhotoCache();
+ let photoInfo=cache[scientific];
+ if(photoInfo===undefined){
+  try{
+   const url='https://api.inaturalist.org/v1/taxa?taxon_id=3&rank=species&per_page=5&q='+encodeURIComponent(scientific);
+   const response=await fetch(url,{headers:{'Accept':'application/json'}});
+   if(!response.ok)throw new Error('photo lookup failed');
+   const data=await response.json();
+   const taxon=(data.results||[]).find(item=>String(item.name||'').toLowerCase()===scientific.toLowerCase());
+   photoInfo=taxon?.default_photo?{
+    url:taxon.default_photo.medium_url||taxon.default_photo.square_url||'',
+    attribution:taxon.default_photo.attribution||''
+   }:{url:'',attribution:''};
+   cache[scientific]=photoInfo;
+   try{localStorage.setItem(BIRD_PHOTO_CACHE,JSON.stringify(cache))}catch(_){}
+  }catch(_){photoInfo={url:'',attribution:''}}
+ }
+ if(!node.isConnected)return;
+ node.dataset.photoLoaded='true';
+ const photoUrl=typeof photoInfo==='string'?photoInfo:(photoInfo?.url||'');
+ if(!photoUrl){
+  node.classList.add('bird-art-unavailable');
+  const small=node.querySelector('small');if(small)small.textContent='目前沒有可用的代表照片';
+  return;
+ }
+ const card=node.closest('.bird-card');
+ const img=document.createElement('img');
+ img.src=photoUrl;img.alt=card?.querySelector('h3')?.textContent||'鳥類照片';
+ img.loading='lazy';img.className='bird-card-photo';img.referrerPolicy='no-referrer';
+ img.onerror=()=>{
+  const label=node.querySelector('small');if(label)label.textContent='照片載入失敗';
+  node.classList.add('bird-art-unavailable');img.replaceWith(node);
+ };
+ node.replaceWith(img);
+ if(card&&!card.querySelector('.photo-credit')){
+  const credit=document.createElement('div');credit.className='photo-credit';
+  const attribution=typeof photoInfo==='object'?(photoInfo.attribution||''):'';
+  credit.textContent=attribution?'照片來源：iNaturalist · '+attribution:'照片來源：iNaturalist（依原始照片授權）';
+  img.insertAdjacentElement('afterend',credit);
+ }
 }
 function renderBirdLibrary(){
  const host=$('#birdResults');if(!host)return;
