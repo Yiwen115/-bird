@@ -478,7 +478,7 @@ if($('#runIdentify'))$('#runIdentify').onclick=async()=>{
    enriched.length?'候選鳥種：'+enriched.map(c=>[c.chinese,c.english,c.scientific].filter(Boolean).join(' / ')).join('；'):'目前沒有可用的候選鳥種。'
   ].join('\n');
   localStorage.setItem('birdscope_last_identification',JSON.stringify({
-   species:speciesGuess,scientific:first?.scientific||'',detail,confirmed:false,candidates:enriched
+   species:speciesGuess,scientific:first?.scientific||'',detail,location:$('#identifyLocation').value||'',confirmed:false,candidates:enriched
   }));
   const candidateHtml=enriched.length?
    '<section class="candidate-panel candidate-panel-clean"><div class="candidate-heading"><b>可能的鳥種</b><span>依分類器回傳排序</span></div>'+
@@ -512,7 +512,7 @@ if($('#runIdentify'))$('#runIdentify').onclick=async()=>{
    const index=Number(b.dataset.candidate),c=enriched[index];if(!c)return;
    $$('.candidate-select').forEach(x=>x.classList.remove('selected'));b.classList.add('selected');
    localStorage.setItem('birdscope_last_identification',JSON.stringify({
-    species:c.chinese,scientific:c.scientific,detail,confirmed:false,candidates:enriched,selectedIndex:index
+    species:c.chinese,scientific:c.scientific,detail,location:$('#identifyLocation').value||'',confirmed:false,candidates:enriched,selectedIndex:index
    }));
    toast('已選擇「'+c.chinese+'」');
   });
