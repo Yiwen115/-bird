@@ -17,7 +17,14 @@
   messages.forEach(m=>{const el=document.createElement('div');el.className='assistant-message '+(m.role==='user'?'user':'assistant');el.textContent=m.content;host.append(el)});
   host.scrollTop=host.scrollHeight;
   $('#assistantSubject').textContent=context?.species||'尚未指定研究鳥種';
-  $('#assistantContext').textContent=context?.detail||'可從照片辨識帶入鳥種，或直接開始提問。';
+  const contextSummary=context?[
+   context.scientific,
+   context.location,
+   context.detail?String(context.detail).replace(/\s+/g,' ').slice(0,110):''
+  ].filter(Boolean).join(' · '):'';
+  $('#assistantContext').textContent=contextSummary
+   ?'已帶入辨識資料｜'+contextSummary
+   :'可從照片辨識帶入鳥種，或直接開始提問。';
  }
  function setContext(species,detail){
   const last=readStored('birdscope_last_identification',{});
