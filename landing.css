@@ -285,3 +285,33 @@ html,body{min-height:100%;overflow-x:hidden}
  .pet-bird-art,.pet-bird.has-photo .pet-bird-art{height:91px}
  .pet-bird small{font-size:8px;padding:3px 7px}
 }
+
+
+/* Tactile petting feedback: soft pressure, feather ripple and spring-back */
+.pet-bird{will-change:transform; -webkit-tap-highlight-color:transparent}
+.pet-bird.is-held{
+  transform:scale(.965) rotate(-1deg)!important;
+  box-shadow:0 8px 18px #203a2d32,inset 0 2px 7px #7d9a7620!important;
+  transition:transform .12s ease,box-shadow .12s ease!important;
+}
+.pet-bird.is-held .pet-bird-art{
+  transform:scale(.91,.94) rotate(-2deg)!important;
+  filter:saturate(1.13);
+}
+.pet-bird.is-held .pet-bird-art img{
+  transform:scale(1.075)!important;
+  filter:saturate(1.14) contrast(1.04)!important;
+}
+.pet-bird.is-held .pet-bird-art:after{
+  background:radial-gradient(ellipse at 48% 68%,#fff8 0%,#ffffff18 36%,transparent 70%)!important;
+  animation:petPressure .42s ease-in-out infinite alternate;
+}
+.pet-bird.is-petting .pet-bird-art img{animation:featherSway .72s ease-out}
+.pet-bird.is-petting .pet-bird-art:after{animation:featherGlow .72s ease-out}
+@keyframes petPressure{from{opacity:.45;transform:scale(.96)}to{opacity:1;transform:scale(1.04)}}
+@keyframes featherSway{0%{transform:scale(1)}22%{transform:scale(1.08) rotate(-1.5deg)}48%{transform:scale(1.045) rotate(1.2deg)}72%{transform:scale(1.02) rotate(-.5deg)}100%{transform:scale(1)}}
+@keyframes featherGlow{0%{opacity:.2}30%{opacity:.95}100%{opacity:.35}}
+@media(hover:none){.pet-bird:active{transform:scale(.96)}}
+@media(prefers-reduced-motion:reduce){
+ .pet-bird.is-held .pet-bird-art:after,.pet-bird.is-petting .pet-bird-art img,.pet-bird.is-petting .pet-bird-art:after{animation:none!important}
+}
