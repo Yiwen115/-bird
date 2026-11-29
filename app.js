@@ -505,7 +505,7 @@ if($('#runIdentify'))$('#runIdentify').onclick=async()=>{
    (first?'<div class="identify-lead"><span class="identify-lead-label">最相似候選</span><h3>'+escapeHTML(first.chinese)+'</h3>'+
     (first.english?'<p>'+escapeHTML(first.english)+'</p>':'')+
     (first.scientific?'<em>'+escapeHTML(first.scientific)+'</em>':'')+
-    '<span class="identify-caution">尚待核對</span></div>':'')+
+    '</div>':'')+
    candidateHtml+regionalHtml+visionHtml+
    '<div class="identify-actions"><button class="btn btn-outline" id="saveIdentified">帶入觀察紀錄</button><button class="btn btn-primary" id="discussIdentified">詢問 AI 鳥類助理</button></div>';
   $$('.candidate-select[data-candidate]').forEach(b=>b.onclick=()=>{
@@ -514,7 +514,7 @@ if($('#runIdentify'))$('#runIdentify').onclick=async()=>{
    localStorage.setItem('birdscope_last_identification',JSON.stringify({
     species:c.chinese,scientific:c.scientific,detail,confirmed:false,candidates:enriched,selectedIndex:index
    }));
-   toast('已選擇「'+c.chinese+'」，仍待確認');
+   toast('已選擇「'+c.chinese+'」');
   });
   $$('.regional-select').forEach(b=>b.onclick=()=>{
    const s=regionalSuggestions[Number(b.dataset.regionalCandidate)];if(!s)return;
@@ -524,7 +524,7 @@ if($('#runIdentify'))$('#runIdentify').onclick=async()=>{
     ...saved,species:s.name,scientific:s.scientificName,detail:(saved.detail||'')+'\n'+regionalDetail,
     confirmed:false,selectedRegionalSuggestion:true
    }));
-   toast('已選擇「'+s.name+'」作為觀察候選，仍待確認');
+   toast('已選擇「'+s.name+'」');
   });
   $('#discussIdentified').onclick=()=>{
    const saved=JSON.parse(localStorage.getItem('birdscope_last_identification')||'{}');
@@ -536,7 +536,7 @@ if($('#runIdentify'))$('#runIdentify').onclick=async()=>{
    $('#recSpecies').value=saved.species||'待確認鳥種';
    $('#recScientific').value=saved.scientific||'';
    $('#recPlace').value=$('#identifyLocation').value||localStorage.getItem(SITE)||'待補地點';
-   $('#recNotes').value='AI 照片辨識候選，尚未人工確認。'+(saved.detail||'').slice(0,1200);
+   $('#recNotes').value='AI 照片辨識結果：'+(saved.detail||'').slice(0,1200);
    go('records');
   };
   $('#aiStatus').textContent='分析完成';
