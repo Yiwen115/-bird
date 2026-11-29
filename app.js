@@ -349,9 +349,11 @@ if($('#runIdentify'))$('#runIdentify').onclick=async()=>{
   });
   $('#discussIdentified').onclick=()=>{window.BirdScopeAssistant?.setContext(speciesGuess,detail);window.BirdScopeAssistant?.open()};
   $('#saveIdentified').onclick=()=>{
-   const first=answer.split(/[\n。；]/)[0].replace(/^.*?(可能物種|可能是|鳥種|辨識結果)[:：]?/,'').trim().slice(0,50);
-   $('#recSpecies').value=first||'待確認鳥種';
+   const saved=JSON.parse(localStorage.getItem('birdscope_last_identification')||'{}');
+   $('#recSpecies').value=saved.species||'待確認鳥種';
+   $('#recScientific').value=saved.scientific||saved.candidates?.[saved.selectedIndex??0]?.scientificName||'';
    $('#recPlace').value=$('#identifyLocation').value||localStorage.getItem(SITE)||'待補地點';
+   $('#recNotes').value='AI 照片辨識候選，尚未人工確認。'+(saved.detail||'').slice(0,1200);
    go('records');
   };
   $('#aiStatus').textContent='分析完成';
