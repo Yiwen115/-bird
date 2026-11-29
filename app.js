@@ -323,8 +323,8 @@ function birdCandidateNames(candidate){
  const aliases={
   "steller's jay":{zh:'冠藍鴉',scientific:'Cyanocitta stelleri'},
   "steller’s jay":{zh:'冠藍鴉',scientific:'Cyanocitta stelleri'},
-  "magpie":{zh:'喜鵲',scientific:''},
-  "bluebird":{zh:'藍鳥',scientific:''},
+  "magpie":{zh:'喜鵲（種類待確認）',scientific:'',scientificLabel:'此名稱未細分到單一物種'},
+  "bluebird":{zh:'藍鳥類（種類待確認）',scientific:'',scientificLabel:'此名稱未細分到單一物種'},
   "blue jay":{zh:'藍松鴉',scientific:'Cyanocitta cristata'},
   "green jay":{zh:'綠松鴉',scientific:'Cyanocorax yncas'}
  };
@@ -333,7 +333,8 @@ function birdCandidateNames(candidate){
  return {
   chinese:chinese||raw||'待確認鳥種',
   english:/[\u4e00-\u9fff]/.test(raw)?(candidate.englishName||''):raw,
-  scientific:candidate.scientificName||alias.scientific||''
+  scientific:candidate.scientificName||alias.scientific||'',
+  scientificLabel:alias.scientificLabel||''
  };
 }
 function readableVisionText(value){
@@ -383,7 +384,7 @@ if($('#runIdentify'))$('#runIdentify').onclick=async()=>{
     const percent=Number.isFinite(score)?(score<=1?score*100:score):null;
     return '<div class="candidate-row"><span class="candidate-rank">'+(i+1)+'</span><div class="candidate-name"><b>'+escapeHTML(c.chinese)+'</b>'+
      (c.english?'<small>'+escapeHTML(c.english)+'</small>':'')+
-     (c.scientific?'<small class="candidate-latin">'+escapeHTML(c.scientific)+'</small>':'<small class="candidate-latin">學名待查</small>')+
+     (c.scientific?'<small class="candidate-latin">'+escapeHTML(c.scientific)+'</small>':'<small class="candidate-latin">'+escapeHTML(c.scientificLabel||'學名待查')+'</small>')+
      '</div><strong>'+(percent===null?'—':percent.toFixed(1)+'%')+'</strong><button type="button" class="candidate-select" data-candidate="'+i+'">選用</button></div>';
    }).join('')+
    '<p class="candidate-note">分數僅供候選排序參考，不代表物種鑑定正確率。</p></section>':
