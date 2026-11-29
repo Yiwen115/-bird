@@ -491,11 +491,11 @@ if($('#runIdentify'))$('#runIdentify').onclick=async()=>{
      (c.scientific?'<small class="candidate-latin">'+escapeHTML(c.scientific)+'</small>':'<small class="candidate-latin">'+escapeHTML(c.scientificLabel||'學名待查')+'</small>')+
      '</div><strong>'+(percent===null?'—':percent.toFixed(1)+'%')+'</strong><button type="button" class="candidate-select" data-candidate="'+i+'">選用</button></div>';
    }).join('')+
-   '<p class="candidate-note">分數僅供候選排序參考，不代表物種鑑定正確率。</p></section>':
+   '<p class="candidate-note">相似度僅供候選排序參考。</p></section>':
    '<section class="classifier-unavailable classifier-unavailable-clean"><b>暫時沒有找到合適的鳥種候選</b><p>請嘗試使用鳥體完整、對焦清楚且光線充足的照片重新辨識。</p></section>';
   const regionalSuggestions=Array.isArray(json.speciesSuggestions)?json.speciesSuggestions:[];
   const regionalHtml=regionalSuggestions.length?
-   '<section class="candidate-panel regional-species-panel"><div class="candidate-heading"><b>台灣地區物種參考</b><span>非模型分類結果，不代表已確認</span></div>'+
+   '<section class="candidate-panel regional-species-panel"><div class="candidate-heading"><b>台灣地區物種參考</b><span>資料庫參考</span></div>'+
    regionalSuggestions.map((s,i)=>'<div class="regional-species-row"><div><b>'+escapeHTML(s.name)+'</b><small>'+escapeHTML(s.englishName||'')+'</small><small class="candidate-latin">'+escapeHTML(s.scientificName||'')+'</small><p>'+escapeHTML(s.note||'')+'</p><a href="'+escapeHTML(s.sourceUrl||'#')+'" target="_blank" rel="noopener">查閱物種資料 ↗</a></div><button type="button" class="candidate-select regional-select" data-regional-candidate="'+i+'">選作觀察候選</button></div>').join('')+
    '</section>':'';
   const visionHtml=answer?
