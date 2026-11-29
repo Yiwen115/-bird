@@ -59,7 +59,7 @@
   const pending=document.createElement('div');pending.className='assistant-message assistant';pending.textContent='正在整理鳥類資料與回答…';$('#assistantMessages').append(pending);
   try{
    const recent=messages.slice(-12).map(m=>({role:m.role,content:m.content}));
-   const r=await fetch(WORKER+'/api/chat',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({message:question,context:context||null,history:recent})});
+   const r=await fetch(WORKER+'/api/chat',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({message:question,context:context?{...context,notes:notes?.value||''}:{notes:notes?.value||''},history:recent})});
    const d=await r.json();if(!r.ok)throw Error(d.error||'AI 服務暫時無法使用');
    messages.push({role:'assistant',content:d.answer||'目前沒有回答內容。'});save();
   }catch(err){messages.push({role:'assistant',content:'目前無法連線到 AI：'+err.message+'。請稍後再試。'});save()}
