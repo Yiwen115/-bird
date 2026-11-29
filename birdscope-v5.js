@@ -1,6 +1,6 @@
 (() => {
 "use strict";
-const WORKER="https://birdscope-ai-worker.yiwen951127.workers.dev";
+const WORKER="https://bird.yiwen951127.workers.dev";
 const $=s=>document.querySelector(s);
 const esc=v=>String(v??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const orderNames={Accipitriformes:"鷹形目",Anseriformes:"雁形目",Apodiformes:"雨燕目",Caprimulgiformes:"夜鷹目",Charadriiformes:"鴴形目",Ciconiiformes:"鸛形目",Columbiformes:"鴿形目",Coraciiformes:"佛法僧目",Cuculiformes:"杜鵑目",Falconiformes:"隼形目",Galliformes:"雞形目",Gaviiformes:"潛鳥目",Gruiformes:"鶴形目",Passeriformes:"雀形目",Pelecaniformes:"鵜形目",Piciformes:"鴷形目",Podicipediformes:"䴙䴘目",Procellariiformes:"鸌形目",Psittaciformes:"鸚形目",Sphenisciformes:"企鵝目",Strigiformes:"鴞形目",Suliformes:"鰹鳥目"};
