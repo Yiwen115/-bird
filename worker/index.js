@@ -17,7 +17,19 @@ export default {
   }
   if(url.pathname==='/api/chat'&&request.method==='POST'){
    if(!env.AI)return json({error:'尚未設定 Workers AI Binding（AI）。'},503);
-   try{const body=await request.json();const prompt=String(body.message||'').slice(0,4000);if(!prompt)return json({error:'請輸入問題。'},400);const out=await env.AI.run('@cf/google/gemma-4-26b-a4b-it',{messages:[{role:'system',content:'你是 BirdScope 全球鳥類生態教育助理。請用繁體中文回答，提供科學且謹慎的鳥類、生態調查、Point Count、GPS、聲景與棲地知識。若資料不足，請明確說明不確定，不可捏造物種分布或調查數據。提醒使用者 AI 建議需查證。'},{role:'user',content:prompt}],chat_template_kwargs:{enable_thinking:false}});return json({ok:true,model:'@cf/google/gemma-4-26b-a4b-it',answer:out.choices?.[0]?.message?.content||out.response||JSON.stringify(out)})}catch(e){return json({error:'AI 問答服務發生錯誤：'+(e?.message||'未知錯誤')},502)}
+   try{
+    const body=await request.json();
+    const prompt=String(body.message||'').slice(0,4000);
+    if(!prompt)return json({error:'請輸入問題。'},400);
+    const context=body.context&&typeof body.context==='object'?body.context:null;
+    const system='你是 BirdScope 全球鳥類生態研究助理。請用繁體中文回答，提供科學、謹慎且易懂的鳥類知識。使用者可能提供照片辨識候選結果，必須明確區分模型猜測與已確認事實；不能把候選種當成確定鑑定。可以回答棲地、食性、繁殖、遷徙、外觀、行為及生態調查方法。不可捏造分布、數據或文獻；不確定時明說，並建議查證。若可提供來源方向，優先建議 iNaturalist、BirdLife International、eBird/Cornell Lab 等。';
+    const history=Array.isArray(body.history)?body.history.slice(-12).filter(m=>['user','assistant'].includes(m.role)&&typeof m.content==='string').map(m=>({role:m.role,content:m.content.slice(0,3000)})):[];
+    const messages=[{role:'system',content:system+(context?'\\n目前研究鳥種：'+String(context.species||'待確認').slice(0,100)+'\\n辨識上下文：'+String(context.detail||'').slice(0,3000):'')}];
+    if(history.length){for(const m of history)messages.push(m);if(messages[messages.length-1].role!=='user')messages.push({role:'user',content:prompt})}
+    else messages.push({role:'user',content:prompt});
+    const out=await env.AI.run('@cf/google/gemma-4-26b-a4b-it',{messages,chat_template_kwargs:{enable_thinking:false}});
+    return json({ok:true,model:'@cf/google/gemma-4-26b-a4b-it',answer:out.choices?.[0]?.message?.content||out.response||JSON.stringify(out)});
+   }catch(e){return json({error:'AI 問答服務發生錯誤：'+(e?.message||'未知錯誤')},502)}
   }
   return json({error:'Not found',routes:['GET /api/health','POST /api/identify','POST /api/chat']},404);
  }
