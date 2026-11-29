@@ -268,7 +268,7 @@ async function searchBirds(q){
    const td=settled[0].status==='fulfilled'?settled[0].value:null;
    birdLibraryState.taiwan=(td?.results||[]).filter(b=>b.rank==='種');
    const gd=settled[1].status==='fulfilled'?settled[1].value:null;
-   birdLibraryState.global=(gd?.results||[]).filter(x=>x.iconic_taxon_name==='Aves'||x.ancestor_ids?.includes(3)).map(x=>({id:x.id,name:x.preferred_common_name||x.name,scientificName:x.name,photo:x.default_photo?.medium_url||x.default_photo?.square_url||'',attribution:x.default_photo?.attribution||'',sourceUrl:'https://www.inaturalist.org/taxa/'+x.id}));
+   birdLibraryState.global=(gd?.results||[]).map(x=>({id:x.id,name:x.preferred_common_name||x.name,scientificName:x.name,photo:x.default_photo?.medium_url||x.default_photo?.square_url||'',attribution:x.default_photo?.attribution||'',sourceUrl:'https://www.inaturalist.org/taxa/'+x.id}));
    if(!td&&!gd)throw Error('台灣與全球鳥類資料庫目前都無法連線');
   }else{
    const outcomes=await Promise.allSettled([loadTaiwanBirds(),loadGlobalBirds(true)]);birdLibraryState.loaded=outcomes.some(x=>x.status==='fulfilled');if(!birdLibraryState.loaded)throw Error('台灣與全球鳥類資料庫目前都無法連線');if(outcomes[0].status==='rejected')birdLibraryState.taiwan=[];if(outcomes[1].status==='rejected')birdLibraryState.global=[];
