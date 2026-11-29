@@ -1,0 +1,59 @@
+/* BirdScope independent editorial landing page */
+.landing-page{--forest:#173e35;--forest-deep:#102f29;--sage:#a8b9a5;--cream:#f7f5ed;--ink:#263b32;display:block;background:var(--cream);color:var(--ink);min-height:100vh;overflow:hidden}
+.landing-page.is-hidden{display:none!important}
+.app-shell{display:none}.app-shell.app-visible{display:block}
+.landing-nav{height:82px;max-width:1440px;margin:auto;padding:0 6.5%;display:flex;align-items:center;justify-content:space-between;position:relative;z-index:5}
+.landing-brand{display:flex;align-items:center;gap:11px;text-decoration:none;color:var(--forest)}
+.landing-brand-mark{width:39px;height:39px;border-radius:13px;background:var(--forest);color:#f5f3e8;display:grid;place-items:center;font-family:Georgia,serif;font-size:23px;font-style:italic}
+.landing-brand b,.landing-brand small{display:block}.landing-brand b{font:700 18px Georgia,serif;letter-spacing:.3px}.landing-brand small{font:8px 'Noto Sans TC',sans-serif;letter-spacing:1.7px;color:#849589;margin-top:3px}
+.landing-nav nav{display:flex;gap:30px}.landing-nav nav a{font:500 12px 'Noto Sans TC',sans-serif;color:#68786e;text-decoration:none;transition:color .2s}.landing-nav nav a:hover{color:#244d3f}
+.landing-enter{border:0;border-radius:99px;background:var(--forest);color:#fff;padding:14px 23px;font:600 12px 'Noto Sans TC',sans-serif;cursor:pointer;display:inline-flex;align-items:center;gap:23px;box-shadow:0 9px 22px #183f3520;transition:transform .25s,background .25s,box-shadow .25s}
+.landing-enter:hover{transform:translateY(-3px);background:#285b4b;box-shadow:0 14px 28px #183f3530}.landing-enter span{font-size:17px;line-height:10px}
+.landing-enter-small{padding:10px 17px;gap:13px;background:transparent;color:var(--forest);border:1px solid #d7ddd1;box-shadow:none}.landing-enter-small:hover{background:var(--forest);color:#fff}
+.landing-hero{position:relative;min-height:min(760px,calc(100vh - 82px));display:flex;align-items:center;padding:65px 9% 100px;background:radial-gradient(ellipse at 76% 40%,#e3e8d8 0%,transparent 39%),linear-gradient(115deg,#f7f5ed 0%,#f1f1e7 58%,#e7ecdf 100%);isolation:isolate}
+.landing-copy{position:relative;z-index:3;width:54%;max-width:650px;animation:landingRise .9s cubic-bezier(.2,.7,.2,1) both}
+.landing-kicker{display:flex;align-items:center;gap:10px;font:700 9px 'Noto Sans TC',sans-serif;letter-spacing:2px;color:#829487}
+.landing-kicker i{width:7px;height:7px;border-radius:50%;background:#9daE8e;box-shadow:0 0 0 5px #9dae8e20}
+.landing-copy h1{font:500 clamp(42px,5.4vw,72px)/1.28 'Noto Sans TC',serif;letter-spacing:-.075em;color:#1c3e34;margin:25px 0 18px}
+.landing-copy h1 em{font-style:normal;color:#82977f}
+.landing-copy p{font:400 14px/2.15 'Noto Sans TC',sans-serif;color:#77867a;letter-spacing:.02em}
+.landing-actions{display:flex;align-items:center;gap:28px;margin-top:31px}
+.landing-more{font:500 11px 'Noto Sans TC',sans-serif;color:#728276;text-decoration:none}.landing-more span{margin-left:8px}
+.landing-meta{display:flex;gap:22px;margin-top:67px;color:#9aa397;font:9px 'Noto Sans TC',sans-serif;letter-spacing:1px}
+.landing-scene{position:absolute;inset:0 0 0 46%;overflow:hidden;pointer-events:none}
+.scene-sun{position:absolute;width:min(35vw,430px);aspect-ratio:1;border-radius:50%;right:17%;top:11%;background:radial-gradient(circle at 40% 38%,#fffef4 0%,#f2f0d9 48%,#d9dfcc 100%);box-shadow:0 0 90px #dce2cc80;animation:sunBreath 8s ease-in-out infinite alternate}
+.scene-moon{position:absolute;width:15vw;height:15vw;right:7%;top:9%;border:1px solid #a8b59b55;border-radius:50%}
+.scene-hill{position:absolute;bottom:-12%;width:90%;height:49%;border-radius:50% 50% 0 0}
+.hill-back{right:-12%;background:linear-gradient(150deg,#aab99e,#758f7a);transform:rotate(-9deg)}
+.hill-front{left:2%;bottom:-22%;height:43%;width:110%;background:linear-gradient(155deg,#6d8971,#345b49);transform:rotate(7deg)}
+.scene-branch{position:absolute;right:-3%;bottom:13%;width:52%;height:3px;background:#526e53;transform:rotate(-19deg);border-radius:99px;z-index:2}
+.branch-leaf{position:absolute;width:72px;height:28px;border-radius:100% 0 100% 0;background:#789274;transform-origin:left center}
+.leaf-a{left:20%;top:-22px;transform:rotate(-30deg)}.leaf-b{left:52%;top:0;transform:rotate(24deg) scale(.8)}.leaf-c{left:76%;top:-20px;transform:rotate(-28deg) scale(.7)}
+.flight-path{position:absolute;right:3%;top:29%;width:80%;height:35%;border-top:1px dashed #82947c55;border-radius:50%;transform:rotate(-9deg)}
+.flight-bird{position:absolute;width:65px;color:#314f42;z-index:2;filter:drop-shadow(0 5px 6px #263f3220)}
+.bird-one{top:25%;left:-15%;animation:birdGlide 19s linear infinite}
+.bird-two{top:39%;left:-20%;width:39px;animation:birdGlide 24s 3s linear infinite;opacity:.7}
+.bird-three{top:18%;left:-20%;width:28px;animation:birdGlide 22s 8s linear infinite;opacity:.55}
+.scene-caption{position:absolute;right:11%;bottom:9%;z-index:3;display:grid;gap:7px;color:#f6f4e8;text-shadow:0 2px 12px #18392c55}
+.scene-caption span{font:8px 'Noto Sans TC',sans-serif;letter-spacing:2px;opacity:.75}.scene-caption b{font:500 11px Georgia,serif;letter-spacing:2px}
+.landing-scroll{position:absolute;bottom:28px;left:9%;display:flex;gap:12px;align-items:center;color:#9aa397;font:8px 'Noto Sans TC',sans-serif;letter-spacing:2px}.landing-scroll span{font-size:17px;animation:scrollNudge 1.8s ease-in-out infinite}
+.landing-features{padding:92px 9% 35px;background:#fbfaf5}
+.landing-features-heading{text-align:center;max-width:560px;margin:0 auto 40px}
+.landing-features-heading>span{font:700 9px 'Noto Sans TC',sans-serif;letter-spacing:2.5px;color:#94a18f}
+.landing-features-heading h2{font:500 clamp(25px,3vw,36px) 'Noto Sans TC',serif;letter-spacing:-.05em;color:#284538;margin:13px 0}
+.landing-features-heading p{font:12px/1.9 'Noto Sans TC',sans-serif;color:#879187}
+.landing-feature-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:17px;max-width:1100px;margin:auto}
+.landing-feature-grid button{position:relative;text-align:left;min-height:210px;padding:25px 25px 22px;border:1px solid #e9e9df;border-radius:18px;background:#fffefa;display:flex;flex-direction:column;align-items:flex-start;cursor:pointer;transition:transform .25s,box-shadow .25s,border-color .25s}
+.landing-feature-grid button:hover{transform:translateY(-6px);box-shadow:0 17px 36px #334c3710;border-color:#d6dfd2}
+.feature-number{position:absolute;right:22px;top:22px;color:#b1b9aa;font:10px Georgia,serif}
+.feature-symbol{width:43px;height:43px;border-radius:14px;display:grid;place-items:center;background:#edf1e8;color:#57765d;font-size:24px;margin-bottom:22px}
+.landing-feature-grid b{font:600 16px 'Noto Sans TC',sans-serif;color:#304a3c}.landing-feature-grid small{font:11px 'Noto Sans TC',sans-serif;color:#929b90;margin-top:8px}.landing-feature-grid i{font:normal 10px 'Noto Sans TC',sans-serif;color:#64806a;margin-top:auto;padding-top:22px}
+.landing-footer{max-width:1100px;margin:65px auto 0;padding:22px 0 5px;border-top:1px solid #e9e9df;display:flex;align-items:center;gap:16px;color:#45614d}
+.landing-footer>span{font:600 17px Georgia,serif}.landing-footer small{font:8px 'Noto Sans TC',sans-serif;letter-spacing:1.8px;color:#a1a99d}.landing-footer button{margin-left:auto;border:0;background:none;color:#617a65;font:600 10px 'Noto Sans TC',sans-serif;cursor:pointer}
+@keyframes birdGlide{0%{transform:translate3d(0,0,0) rotate(-4deg)}25%{transform:translate3d(28vw,-22px,0) rotate(2deg)}55%{transform:translate3d(54vw,15px,0) rotate(-2deg)}100%{transform:translate3d(90vw,-10px,0) rotate(3deg)}}
+@keyframes sunBreath{from{transform:scale(.98);opacity:.82}to{transform:scale(1.04);opacity:1}}
+@keyframes scrollNudge{50%{transform:translateY(5px)}}
+@keyframes landingRise{from{opacity:0;transform:translateY(22px)}to{opacity:1;transform:translateY(0)}}
+@media(max-width:900px){.landing-hero{padding-left:7%;min-height:670px}.landing-copy{width:65%}.landing-scene{left:35%;opacity:.88}.landing-copy h1{font-size:clamp(39px,6.5vw,59px)}.landing-meta{margin-top:48px}}
+@media(max-width:640px){.landing-nav{height:70px;padding:0 19px}.landing-nav nav{display:none}.landing-enter-small{padding:9px 13px;font-size:10px}.landing-brand b{font-size:16px}.landing-hero{min-height:730px;align-items:flex-start;padding:75px 24px 95px}.landing-copy{width:100%}.landing-copy h1{font-size:42px;margin-top:20px}.landing-copy p{font-size:12px}.landing-scene{inset:37% 0 0 0;opacity:.92}.scene-sun{width:62vw;right:12%;top:8%}.scene-moon{width:28vw;height:28vw;right:4%;top:6%}.scene-caption{right:8%;bottom:13%}.landing-meta{gap:12px;margin-top:38px;font-size:8px}.landing-scroll{left:24px;bottom:20px}.landing-features{padding:67px 20px 25px}.landing-feature-grid{grid-template-columns:1fr;gap:11px}.landing-feature-grid button{min-height:165px;padding:20px}.feature-symbol{margin-bottom:14px}.landing-footer{margin-top:45px;flex-wrap:wrap}.landing-footer button{width:100%;margin:0;text-align:left;padding:10px 0}}
+@media(prefers-reduced-motion:reduce){.landing-page *, .landing-page *:before,.landing-page *:after{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important}.flight-bird{display:none}}
