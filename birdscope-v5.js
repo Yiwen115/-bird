@@ -30,8 +30,8 @@ function card(b,source,index){
 const name=b.name||b.preferred_common_name||b.scientificName||"未命名鳥種";
 const scientific=b.scientificName||(source==="iNat"?b.name:"");
 const photo=source==="iNat"?(b.photo||""):"";
-const image=photo?'<img src="'+esc(photo)+'" alt="'+esc(name)+'" loading="lazy" referrerpolicy="no-referrer">';
-const credit=source==="iNat"&&b.attribution?'<small class="photo-credit">照片來源：'+esc(b.attribution)+'</small>':"":'<div class="bird-art bird-art-v5"><span>🐦</span><small>'+(source==="TBN"?"台灣鳥類名錄":"全球鳥類")+'</small></div>';
+const image=photo?'<img src="'+esc(photo)+'" alt="'+esc(name)+'" loading="lazy" referrerpolicy="no-referrer">':'<div class="bird-art bird-art-v5"><span>🐦</span><small>'+(source==="TBN"?"台灣鳥類名錄":"全球鳥類")+'</small></div>';
+const credit=source==="iNat"&&b.attribution?'<small class="photo-credit">照片來源：'+esc(b.attribution)+'</small>':"";
 const tags=[b.endemism?'<span class="bird-tag endemic">'+esc(b.endemism)+'</span>':"",b.protectedStatusTW?'<span class="bird-tag protected">保育類</span>':"",b.family?'<span class="bird-tag">'+esc(b.family)+'</span>':""].filter(Boolean).join("");
 const taxonomy=[orderLabel(b.order),b.family].filter(Boolean).join(" · ");
 const url=b.sourceUrl||("https://www.inaturalist.org/taxa/"+Number(b.id));
