@@ -30,11 +30,12 @@ function card(b,source,index){
 const name=b.name||b.preferred_common_name||b.scientificName||"未命名鳥種";
 const scientific=b.scientificName||(source==="iNat"?b.name:"");
 const photo=source==="iNat"?(b.photo||""):"";
-const image=photo?'<img src="'+esc(photo)+'" alt="'+esc(name)+'" loading="lazy" referrerpolicy="no-referrer">':'<div class="bird-art bird-art-v5"><span>🐦</span><small>'+(source==="TBN"?"台灣鳥類名錄":"全球鳥類")+'</small></div>';
+const image=photo?'<img src="'+esc(photo)+'" alt="'+esc(name)+'" loading="lazy" referrerpolicy="no-referrer">';
+const credit=source==="iNat"&&b.attribution?'<small class="photo-credit">照片來源：'+esc(b.attribution)+'</small>':"":'<div class="bird-art bird-art-v5"><span>🐦</span><small>'+(source==="TBN"?"台灣鳥類名錄":"全球鳥類")+'</small></div>';
 const tags=[b.endemism?'<span class="bird-tag endemic">'+esc(b.endemism)+'</span>':"",b.protectedStatusTW?'<span class="bird-tag protected">保育類</span>':"",b.family?'<span class="bird-tag">'+esc(b.family)+'</span>':""].filter(Boolean).join("");
 const taxonomy=[orderLabel(b.order),b.family].filter(Boolean).join(" · ");
 const url=b.sourceUrl||("https://www.inaturalist.org/taxa/"+Number(b.id));
-return '<article class="bird-card library-card library-card-v5">'+image+'<div class="bird-card-body"><div class="bird-card-meta"><span>'+(source==="TBN"?"TBN 台灣名錄":"iNaturalist 全球資料")+'</span><span class="source-dot '+(source==="TBN"?"tbn":"inat")+'">'+source+'</span></div><h3>'+esc(name)+'</h3><em>'+esc(scientific)+'</em><div class="bird-tags">'+tags+'</div><p class="bird-card-taxonomy">'+esc(taxonomy||"鳥類")+'</p><div class="bird-card-actions"><button type="button" class="btn btn-outline bird-detail" data-v5-detail="'+index+'" data-v5-source="'+source+'">查看物種資料</button><a href="'+esc(url)+'" target="_blank" rel="noopener">資料來源 ↗</a></div></div></article>';
+return '<article class="bird-card library-card library-card-v5">'+image+credit+'<div class="bird-card-body"><div class="bird-card-meta"><span>'+(source==="TBN"?"TBN 台灣名錄":"iNaturalist 全球資料")+'</span><span class="source-dot '+(source==="TBN"?"tbn":"inat")+'">'+source+'</span></div><h3>'+esc(name)+'</h3><em>'+esc(scientific)+'</em><div class="bird-tags">'+tags+'</div><p class="bird-card-taxonomy">'+esc(taxonomy||"鳥類")+'</p><div class="bird-card-actions"><button type="button" class="btn btn-outline bird-detail" data-v5-detail="'+index+'" data-v5-source="'+source+'">查看物種資料</button><a href="'+esc(url)+'" target="_blank" rel="noopener">資料來源 ↗</a></div></div></article>';
 }
 function details(b,source){
 const fields=[["學名",b.scientificName||b.name],["分類目",orderLabel(b.order)],["科",b.family],["屬",b.genus],["特有性",b.endemism],["原生性",b.nativeness],["保育狀態",b.protectedStatusTW],["台灣紅皮書",b.categoryRedlistTW],["IUCN 紅皮書",b.categoryIUCN]].filter(x=>x[1]);
