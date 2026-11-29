@@ -22,6 +22,7 @@ if(stage){
  }
  function reaction(el){
   if(el.classList.contains("is-petting"))return;
+  if(typeof navigator!=="undefined"&&navigator.vibrate)navigator.vibrate(18);
   el.classList.add("is-petting");
   const rect=el.getBoundingClientRect(),srect=stage.getBoundingClientRect();
   const mark=document.createElement("span");mark.className="pet-heart";mark.textContent=["✦","♡","✧","♥"][Math.floor(Math.random()*4)];
@@ -42,7 +43,7 @@ if(stage){
    }
    if(!art)return;const r=el.getBoundingClientRect();el.style.setProperty("--look-x",Math.max(-5,Math.min(5,(e.clientX-(r.left+r.width/2))*.045))+"px");el.style.setProperty("--look-y",Math.max(-3,Math.min(3,(e.clientY-(r.top+r.height/2))*.035))+"px");
   });
-  el.addEventListener("pointerdown",e=>{if(e.button!==0&&e.pointerType==="mouse")return;e.preventDefault();const r=el.getBoundingClientRect(),s=stage.getBoundingClientRect();drag={el,id:e.pointerId,x:e.clientX,y:e.clientY,left:r.left-s.left,top:r.top-s.top,moved:false};el.setPointerCapture(e.pointerId);el.classList.add("is-held");});
+  el.addEventListener("pointerdown",e=>{if(e.button!==0&&e.pointerType==="mouse")return;e.preventDefault();const r=el.getBoundingClientRect(),s=stage.getBoundingClientRect();drag={el,id:e.pointerId,x:e.clientX,y:e.clientY,left:r.left-s.left,top:r.top-s.top,moved:false};el.setPointerCapture(e.pointerId);el.classList.add("is-held");if(e.pointerType==="touch"&&typeof navigator!=="undefined"&&navigator.vibrate)navigator.vibrate(8);});
   const finish=e=>{if(!drag||drag.el!==el||drag.id!==e.pointerId)return;const moved=drag.moved;drag=null;el.classList.remove("is-held");if(!moved)reaction(el);};
   el.addEventListener("pointerup",finish);el.addEventListener("pointercancel",finish);
   el.addEventListener("keydown",e=>{if(e.key==="Enter"||e.key===" "){e.preventDefault();reaction(el);}});
