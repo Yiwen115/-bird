@@ -147,45 +147,61 @@ function extractVisionText(result, task) {
   return findText(result);
 }
 
+function isUsableVisionText(value, prompt) {
+  const text = String(value || "").trim();
+  if (text.length < 12) return false;
+  const normalized = text.replace(/\s+/g, " ").toLowerCase();
+  const promptStart = String(prompt || "").slice(0, 36).replace(/\s+/g, " ").toLowerCase();
+  if (promptStart && normalized.includes(promptStart)) return false;
+
+  // 拒絕模型把任務指令原樣重複當成照片分析。
+  const lines = text.split(/[\n。；;]+/).map(line => line.trim()).filter(Boolean);
+  const unique = new Set(lines.map(line => line.replace(/^\d+[.、)）]\s*/, "").replace(/\s+/g, "")));
+  if (lines.length >= 3 && unique.size <= 2) return false;
+  if ((text.match(/是否有鳥類/g) || []).length >= 2) return false;
+  return true;
+}
+
 async function analyzeWithVision(image, location, env) {
-  const prompt = "請用繁體中文分析這張照片。任務是鳥類生態觀察：" +
-    "1. 先判斷畫面是否有鳥類；" +
-    "2. 描述可見的體型、羽色、嘴形、腳、姿態及其他辨識特徵；" +
-    "3. 不要自行編造物種名稱或信心百分比；" +
-    "4. 說明照片是否清楚、是否有多隻鳥及需要補充哪些角度；" +
-    "5. 提醒使用者這不是正式物種鑑定。" +
-    "觀察地點：" + String(location || "未提供").slice(0, 160) +
-    "。請使用繁體中文分段回答。";
+  // 使用短而明確的視覺問題，避免模型將冗長的多項指令照抄成答案。
+  const prompt = "請觀察圖片本身，只描述你實際看見的內容。若有鳥，請用繁體中文描述鳥的數量、相對大小、主要羽色、嘴形、姿勢和背景。若看不清楚，請明確說看不清楚。不要重述問題，不要列出任務，不要猜測無法看見的細節。觀察地點：" +
+    String(location || "未提供").slice(0, 100) + "。";
   let queryError = "";
   let captionError = "";
   let queryResult = null;
   try {
     queryResult = await env.AI.run(VISION_MODEL, {
       task: "query", image, question: prompt, reasoning: false, stream: false,
-      max_tokens: 900, temperature: 0.2
+      max_tokens: 350, temperature: 0.1
     });
     console.log("Moondream query result:", JSON.stringify(queryResult).slice(0, 3000));
     const answer = extractVisionText(queryResult, "query");
-    if (answer) return { ok: true, answer, task: "query" };
-    queryError = "Query 已執行，但沒有回傳可讀文字";
+    if (isUsableVisionText(answer, prompt)) {
+      return {
+        ok: true,
+        answer: answer + "\n\n提醒：這是照片特徵描述，不代表已完成正式鳥種鑑定。",
+        task: "query"
+      };
+    }
+    queryError = "Query 回傳內容疑似重複指令或無有效照片描述，已改用 Caption 備援";
   } catch (error) {
     queryError = errorMessage(error);
     console.error("Moondream query error:", queryError);
   }
   try {
     const captionResult = await env.AI.run(VISION_MODEL, {
-      task: "caption", image, caption_length: "long", stream: false,
-      max_tokens: 900, temperature: 0.2
+      task: "caption", image, caption_length: "short", stream: false,
+      max_tokens: 250, temperature: 0.1
     });
     console.log("Moondream caption result:", JSON.stringify(captionResult).slice(0, 3000));
     const caption = extractVisionText(captionResult, "caption");
-    if (caption) return {
+    if (isUsableVisionText(caption, prompt)) return {
       ok: true,
       answer: "【照片視覺分析】\n" + caption +
         "\n\n提醒：這是照片特徵描述，不代表已完成正式鳥種鑑定。",
       task: "caption"
     };
-    captionError = "Caption 已執行，但沒有回傳可讀文字";
+    captionError = "Caption 回傳內容疑似重複指令或沒有有效描述";
   } catch (error) {
     captionError = errorMessage(error);
     console.error("Moondream caption error:", captionError);
@@ -193,13 +209,12 @@ async function analyzeWithVision(image, location, env) {
   const fields = queryResult && typeof queryResult === "object" ? Object.keys(queryResult).join(",") : typeof queryResult;
   return {
     ok: false, answer: "", task: null,
-    error: "Moondream 視覺模型沒有回傳可讀文字。" +
-      " Query錯誤：" + (queryError || "無") +
-      "；Caption錯誤：" + (captionError || "無") +
+    error: "Moondream 沒有產生有效的照片描述。" +
+      " Query：" + (queryError || "無") +
+      "；Caption：" + (captionError || "無") +
       "；Query回傳欄位：" + fields
   };
 }
-
 async function getTaiwanBirds() {
   const first = new URL("https://www.tbn.org.tw/api/v26/taxon");
   first.searchParams.set("taxonGroup", "birds");
