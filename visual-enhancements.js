@@ -15,9 +15,10 @@ async function loadHeroBird(){
   if(!taxa.length)throw new Error("no bird photos");
   const chosen=taxa[Math.floor(Math.random()*Math.min(taxa.length,12))];
   const url=chosen.default_photo.medium_url||chosen.default_photo.square_url;
-  img.src=url;img.alt=(chosen.preferred_common_name||chosen.name||"Wild bird")+" — iNaturalist";
+  img.alt=(chosen.preferred_common_name||chosen.name||"Wild bird")+" — iNaturalist";
   img.onload=()=>img.closest(".hero-photo-frame")?.classList.add("photo-loaded");
   img.onerror=()=>img.closest(".hero-photo-frame")?.classList.add("photo-fallback");
+  img.src=url;
   const caption=img.closest(".hero-photo-frame")?.querySelector(".hero-photo-caption b");
   if(caption)caption.textContent=(chosen.preferred_common_name||chosen.name||"WILD BIRDS").toUpperCase();
  }catch(_){img.closest(".hero-photo-frame")?.classList.add("photo-fallback")}
