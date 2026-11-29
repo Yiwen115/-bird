@@ -235,13 +235,18 @@ function readBirdPhotoCache(){try{return JSON.parse(localStorage.getItem(BIRD_PH
 async function hydrateBirdCardPhotos(){
  const nodes=$('.bird-art-photo[data-scientific]');
  const cache=readBirdPhotoCache();
- const queue=nodes.filter(node=>node.dataset.scientific&&!node.dataset.photoLoaded);
+ const queue=nodes.filter(node=>!node.dataset.photoLoaded);
  let cursor=0;
  async function worker(){
   while(cursor<queue.length){
    const node=queue[cursor++];
    if(!node.isConnected)continue;
    const scientific=node.dataset.scientific;
+   if(!scientific){
+    node.dataset.photoLoaded='true';node.classList.add('bird-art-unavailable');
+    const label=node.querySelector('small');if(label)label.textContent='尚無學名，暫時無法配對照片';
+    continue;
+   }
    let photo=cache[scientific];
    if(photo===undefined){
     try{
