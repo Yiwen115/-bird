@@ -5,6 +5,29 @@ export default {
   if(request.method==='OPTIONS')return new Response(null,{headers:CORS});
   const url=new URL(request.url);
   if(url.pathname==='/api/health')return json({ok:true,service:'BirdScope AI Worker',aiBinding:!!env.AI,models:{vision:'@cf/moondream/moondream3.1-9B-A2B',text:'@cf/google/gemma-4-26b-a4b-it'}});
+  if(url.pathname==='/api/taiwan/birds'&&request.method==='GET'){
+   try{
+    const api=new URL('https://www.tbn.org.tw/api/v26/taxon');
+    api.searchParams.set('taxonGroup','birds');
+    api.searchParams.set('limit','1000');
+    const response=await fetch(api.toString(),{headers:{'Accept':'application/json','User-Agent':'BirdScope/1.0'}});
+    if(!response.ok)throw new Error('TBN API HTTP '+response.status);
+    const payload=await response.json();
+    const all=Array.isArray(payload.data)?payload.data:[];
+    const results=all.filter(x=>x.taxonRank==='種').map(x=>({
+     id:x.taxonUUID||null,name:x.vernacularName||'未提供中文名',
+     scientificName:x.simplifiedScientificName||'',rank:x.taxonRank||'',
+     family:x.family||'',order:x.order||'',genus:x.genus||'',
+     endemism:x.endemism||null,nativeness:x.nativeness||null,
+     protectedStatusTW:x.protectedStatusTW||null,
+     categoryRedlistTW:x.categoryRedlistTW||null,categoryIUCN:x.categoryIUCN||null,
+     sourceUrl:x.taxonUUID?'https://www.tbn.org.tw/taxa/'+x.taxonUUID:null
+    }));
+    return json({ok:true,source:'Taiwan Biodiversity Network (TBN) API v2.6',
+     total:results.length,rawTotal:Number(payload.meta?.total??all.length),
+     hasMore:Boolean(payload.links?.next),results});
+   }catch(e){return json({error:'台灣鳥類清單暫時無法載入：'+(e?.message||'未知錯誤')},502)}
+  }
   if(url.pathname==='/api/taiwan/species'&&request.method==='GET'){
    const q=String(url.searchParams.get('q')||'').trim().slice(0,100);
    if(q.length<2)return json({error:'請輸入至少 2 個字的鳥類名稱。'},400);
@@ -59,6 +82,6 @@ export default {
     return json({ok:true,model:'@cf/google/gemma-4-26b-a4b-it',answer:out.choices?.[0]?.message?.content||out.response||JSON.stringify(out)});
    }catch(e){return json({error:'AI 問答服務發生錯誤：'+(e?.message||'未知錯誤')},502)}
   }
-  return json({error:'Not found',routes:['GET /api/health','GET /api/taiwan/species?q=鳥名','POST /api/identify','POST /api/chat']},404);
+  return json({error:'Not found',routes:['GET /api/health','GET /api/taiwan/birds','GET /api/taiwan/species?q=鳥名','POST /api/identify','POST /api/chat']},404);
  }
 };
