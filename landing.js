@@ -5,51 +5,58 @@ function showApp(page){if(!landing||!app)return;landing.classList.add("is-hidden
 function showLanding(){if(!landing||!app)return;app.classList.remove("app-visible");landing.classList.remove("is-hidden");}
 document.querySelectorAll("[data-enter-app]").forEach(button=>button.addEventListener("click",()=>showApp(button.dataset.enterApp||"home")));
 window.addEventListener("hashchange",()=>{const page=location.hash.slice(1);if(valid.includes(page))showApp(page);});
-/* A fresh visit always starts at the welcome page, even if an old #identify hash remains. */
+/* Every fresh visit starts on the landing page, even when an old app hash remains. */
 showLanding();
-const root=document.getElementById("birdQuest");
-if(root){
- const questions=[
-  {category:"台灣常見鳥類",q:"白頭翁最容易辨認的特徵是哪一個？",a:["頭頂有一撮白色羽毛","全身鮮紅色","嘴巴又長又扁"],correct:0,why:"白頭翁的後枕有明顯白色羽冠，常出現在公園與校園。"},
-  {category:"鳥類身體構造",q:"鳥類的羽毛主要有什麼功能？",a:["只用來裝飾","保暖、飛行與防水等","用來咀嚼食物"],correct:1,why:"羽毛能協助保溫、飛行、保護身體，也有展示與溝通功能。"},
-  {category:"觀察小技巧",q:"在野外觀察鳥類時，哪一種做法比較適合？",a:["靠近鳥巢拍照","播放鳥叫聲吸引牠","保持距離、降低干擾"],correct:2,why:"保持距離、不追逐、不干擾覓食與育雛，才是友善的觀察方式。"}
- ];
- const $=id=>document.getElementById(id);let index=0,score=0,answered=false,started=false,finished=false;
- function render(){
-  answered=false;finished=false;const q=questions[index];
-  $("questStep").textContent="FIELD QUIZ　"+String(index+1).padStart(2,"0")+" / 03";
-  $("questScore").textContent="得分 "+score;$("questProgress").style.width=(index/questions.length*100)+"%";
-  $("questCategory").textContent=q.category;$("questQuestion").textContent=q.q;
-  $("questFeedback").textContent="選擇你認為正確的答案。";$("questNext").hidden=true;
-  $("questNext").textContent=index===2?"查看結果 →":"下一題 →";
-  $("questOptions").innerHTML=q.a.map((a,i)=>'<button type="button" data-answer="'+i+'">'+a+'</button>').join("");
+
+/* Bird pet playground: preset birds work immediately; personal photos are stored locally. */
+const stage=document.getElementById("birdPlayground"),upload=document.getElementById("petBirdUpload"),hint=document.getElementById("petBirdHint");
+if(stage){
+ const STORE="birdscope_pet_birds_v1";
+ const presets=[["🐦","小麻雀"],["🦜","小鸚鵡"],["🕊️","白鴿"],["🐤","小雛鳥"]];
+ let serial=0,drag=null;
+ const readPhotos=()=>{try{return JSON.parse(localStorage.getItem(STORE)||"[]")}catch(_){return []}};
+ function makeBird(emoji,name,photo){
+  const el=document.createElement("button");el.type="button";el.className="pet-bird pet-bird-custom";el.setAttribute("aria-label","摸摸"+name);
+  const art=document.createElement("span");art.className="pet-bird-art";
+  if(photo){const img=document.createElement("img");img.src=photo;img.alt=name;art.appendChild(img);el.classList.add("has-photo");}
+  else art.textContent=emoji;
+  const label=document.createElement("small");label.textContent=name;
+  el.append(art,label);el.style.left=(10+Math.random()*72)+"%";el.style.top=(23+Math.random()*49)+"%";el.dataset.id=String(++serial);
+  stage.appendChild(el);bindBird(el);return el;
  }
- function finish(){
-  finished=true;$("questStep").textContent="CHALLENGE COMPLETE";$("questProgress").style.width="100%";
-  $("questCategory").textContent="你的觀察力";$("questQuestion").textContent="你答對 "+score+" / 3 題！";
-  $("questOptions").innerHTML='<div class="quest-result-mark">'+(score===3?"✦":"✧")+'</div>';
-  $("questFeedback").textContent=score===3?"太厲害了！你已經有敏銳的觀察力。":"每一次觀察都是學習，帶著好奇心繼續探索吧！";
-  $("questNext").hidden=false;$("questNext").textContent="再玩一次 ↻";
+ function pet(el){
+  if(el.classList.contains("is-petting"))return;
+  el.classList.add("is-petting");const rect=el.getBoundingClientRect(),srect=stage.getBoundingClientRect();
+  const heart=document.createElement("span");heart.className="pet-heart";heart.textContent=["♡","♥","✦","♪","✨"][Math.floor(Math.random()*5)];
+  heart.style.left=(rect.left-srect.left+rect.width/2)+"px";heart.style.top=(rect.top-srect.top)+"px";stage.appendChild(heart);
+  setTimeout(()=>{el.classList.remove("is-petting");heart.remove()},850);
+  if(hint)hint.textContent=["啾啾！牠很喜歡你 ♡","摸摸頭，心情變好了！","拍拍翅膀～","再摸一下嘛！"][Math.floor(Math.random()*4)];
  }
- $("questOptions").addEventListener("click",e=>{
-  const btn=e.target.closest("[data-answer]");if(!btn)return;
-  if(btn.dataset.answer==="start"){started=true;index=0;score=0;render();return;}
-  if(!started||answered||finished)return;
-  answered=true;const q=questions[index],choice=Number(btn.dataset.answer),correct=choice===q.correct;if(correct)score++;
-  [...$("questOptions").querySelectorAll("button")].forEach((b,i)=>{b.disabled=true;if(i===q.correct)b.classList.add("is-correct");else if(i===choice)b.classList.add("is-wrong");});
-  $("questScore").textContent="得分 "+score;$("questFeedback").textContent=(correct?"答對了！":"記住這個線索：")+q.why;
-  $("questNext").hidden=false;
+ function bindBird(el){
+  el.addEventListener("pointerdown",e=>{if(e.button!==0&&e.pointerType==="mouse")return;e.preventDefault();const r=el.getBoundingClientRect(),s=stage.getBoundingClientRect();drag={el,id:e.pointerId,x:e.clientX,y:e.clientY,left:r.left-s.left,top:r.top-s.top,moved:false};el.setPointerCapture(e.pointerId);el.classList.add("is-held");});
+  el.addEventListener("pointermove",e=>{if(!drag||drag.el!==el||drag.id!==e.pointerId)return;const dx=e.clientX-drag.x,dy=e.clientY-drag.y;if(Math.abs(dx)+Math.abs(dy)>7)drag.moved=true;if(drag.moved){const maxX=stage.clientWidth-el.offsetWidth,maxY=stage.clientHeight-el.offsetHeight;el.style.left=Math.max(0,Math.min(maxX,drag.left+dx))+"px";el.style.top=Math.max(0,Math.min(maxY,drag.top+dy))+"px";el.style.right="auto";}});
+  const finish=e=>{if(!drag||drag.el!==el||drag.id!==e.pointerId)return;const moved=drag.moved;drag=null;el.classList.remove("is-held");if(!moved)pet(el);};
+  el.addEventListener("pointerup",finish);el.addEventListener("pointercancel",finish);
+  el.addEventListener("keydown",e=>{if(e.key==="Enter"||e.key===" "){e.preventDefault();pet(el);}});
+ }
+ stage.querySelectorAll(".pet-bird").forEach(bindBird);
+ function loadSaved(){readPhotos().forEach(p=>makeBird("🐦",p.name||"我的鳥鳥",p.data));}
+ loadSaved();
+ if(upload)upload.addEventListener("change",async()=>{
+  const files=[...upload.files].filter(f=>f.type.startsWith("image/")).slice(0,8);
+  if(!files.length)return;
+  const saved=readPhotos();
+  for(const file of files){
+   try{
+    const data=await new Promise((resolve,reject)=>{const img=new Image(),url=URL.createObjectURL(file);img.onload=()=>{const canvas=document.createElement("canvas"),scale=Math.min(1,600/Math.max(img.width,img.height));canvas.width=Math.round(img.width*scale);canvas.height=Math.round(img.height*scale);canvas.getContext("2d").drawImage(img,0,0,canvas.width,canvas.height);URL.revokeObjectURL(url);resolve(canvas.toDataURL("image/jpeg",.78));};img.onerror=reject;img.src=url;});
+    const item={name:file.name.replace(/\.[^.]+$/,"").slice(0,18)||"我的鳥鳥",data};saved.push(item);makeBird("🐦",item.name,data);
+   }catch(_){}
+  }
+  try{localStorage.setItem(STORE,JSON.stringify(saved.slice(-12)));if(hint)hint.textContent="你的鳥鳥來了！摸摸牠吧 ♡";}
+  catch(_){if(hint)hint.textContent="照片太多，請減少幾張再加入。";}
+  upload.value="";
  });
- $("questNext").addEventListener("click",()=>{
-  if(finished){index=0;score=0;started=true;render();return;}
-  if(!started){started=true;index=0;score=0;render();return;}
-  if(!answered)return;
-  if(index===questions.length-1){finish();return;}
-  index++;render();
- });
- $("questStep").textContent="FIELD QUIZ　準備開始";$("questScore").textContent="得分 0";
- $("questCategory").textContent="三題快速挑戰";$("questQuestion").textContent="你認得身邊的鳥類嗎？";
- $("questOptions").innerHTML='<button type="button" data-answer="start">開始挑戰 →</button>';
- $("questFeedback").textContent="答對可以累積分數，完成後看看你的觀察力。";
+ const reset=document.getElementById("petBirdReset");
+ if(reset)reset.addEventListener("click",()=>{stage.querySelectorAll(".pet-bird").forEach((el,i)=>{el.style.left=(10+(i*19)%76)+"%";el.style.top=(24+(i%3)*19)+"%";el.style.right="auto";});if(hint)hint.textContent="鳥鳥都回到位置了，繼續玩吧 ♡";});
 }
 })();
