@@ -6,7 +6,7 @@
 <title>BirdScope｜鳥類探索與觀察平台</title>
 <link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;600;700;800&family=Noto+Sans+TC:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css"><link rel="stylesheet" href="styles.css?v=20261130-3"><link rel="stylesheet" href="identify-results.css?v=20261130-2"><link rel="stylesheet" href="korean-theme.css?v=20261130-4">
-<link rel="stylesheet" href="landing.css?v=20261130-4">
+<link rel="stylesheet" href="landing.css?v=20261130-5">
 </head>
 <body>
 <section class="landing-page" id="landingPage" aria-label="BirdScope 首頁">
@@ -36,6 +36,16 @@
     </div>
     <div class="landing-scroll">SCROLL TO EXPLORE <span>⌄</span></div>
   </main>
+  <section class="landing-quest" id="birdQuest" aria-label="鳥類快問快答">
+    <div class="quest-intro"><span class="landing-kicker"><i></i> A LITTLE FIELD CHALLENGE</span><h2>抬頭之前，<br><em>先來猜猜牠是誰？</em></h2><p>用三道小問題暖身，看看你的鳥類觀察力有幾分。</p><div class="quest-note">3 QUESTIONS <span>·</span> NO PRESSURE <span>·</span> JUST FOR FUN</div></div>
+    <div class="quest-card">
+      <div class="quest-top"><span id="questStep">FIELD QUIZ　01 / 03</span><span id="questScore">得分 0</span></div>
+      <div class="quest-progress"><span id="questProgress"></span></div>
+      <div class="quest-body"><span class="quest-category" id="questCategory">鳥類小知識</span><h3 id="questQuestion">準備好開始挑戰了嗎？</h3><div class="quest-options" id="questOptions">
+        <button type="button" data-answer="0">開始挑戰</button>
+      </div><p class="quest-feedback" id="questFeedback" aria-live="polite">選擇答案後，就會揭曉觀察小知識。</p><button class="quest-next" id="questNext" type="button" hidden>下一題 →</button></div>
+    </div>
+  </section>
   <section class="landing-features" id="landingFeatures">
     <div class="landing-features-heading"><span>YOUR NATURE COMPANION</span><h2>讓觀察，成為一場探索。</h2><p>需要的工具都在這裡，從發現到記錄，慢慢認識身邊的鳥類。</p></div>
     <div class="landing-feature-grid">
