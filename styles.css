@@ -49,3 +49,15 @@ button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible,te
 .nav-group .nav-link{padding:9px 12px;font-size:12px}
 .nav-group .nav-link i{font-size:17px}
 @media(max-width:780px){.sidebar{height:100dvh}}
+
+.candidate-panel,.classifier-unavailable{margin:0 0 16px;padding:16px;border:1px solid #dce8df;border-radius:14px;background:#f7faf7}
+.candidate-heading{display:flex;justify-content:space-between;gap:12px;align-items:center;margin-bottom:10px;color:#1c4a3f;font-size:13px}
+.candidate-heading span{font-size:10px;color:#75877c}
+.candidate-row{display:flex;align-items:center;gap:10px;padding:10px 0;border-top:1px solid #e5ece6}
+.candidate-rank{display:grid;place-items:center;width:25px;height:25px;flex:0 0 25px;border-radius:50%;background:#e4efe7;color:#245b49;font-size:11px;font-weight:800}
+.candidate-name{display:grid;gap:3px;min-width:0;flex:1}.candidate-name b{font-size:12px;color:#183e36}.candidate-name small{font-size:10px;color:#7b8981}
+.candidate-row>strong{font-size:12px;color:#24644f;white-space:nowrap}
+.candidate-select{border:1px solid #cbdcd0;background:white;border-radius:8px;padding:6px 10px;color:#315d4b;font-size:10px;cursor:pointer}
+.candidate-select.selected{background:#1e604d;color:#fff;border-color:#1e604d}
+.classifier-unavailable{background:#fff8ed;border-color:#efdfc7;color:#795c38}
+.classifier-unavailable b{font-size:13px}.classifier-unavailable p{font-size:11px;line-height:1.8;margin:7px 0}.classifier-unavailable small{font-size:10px}
