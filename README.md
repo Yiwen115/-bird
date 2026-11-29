@@ -65,3 +65,28 @@
 - TBN API v2.6: https://www.tbn.org.tw/data/api/v26\n- iNaturalist Developers/API: https://www.inaturalist.org/pages/developers
 - iNaturalist API practices: https://www.inaturalist.org/pages/api+recommended+practices
 - Leaflet: https://leafletjs.com/
+
+
+## D. 專用鳥種分類器（第二階段；目前尚未連線）
+目前 Worker 的 Moondream 只負責「照片特徵描述」，不應將它的自由文字當成物種分類結果。這次已在 Worker 加入可選的專用分類器介面：
+- Worker 變數 `BIRD_CLASSIFIER_URL`：外部分類服務的 HTTPS POST URL。
+- Worker Secret `BIRD_CLASSIFIER_TOKEN`：選用的 Bearer Token；不可放在前端。
+- 分類服務接收 JSON：`{ "image": "data:image/jpeg;base64,...", "location": "新北市", "topK": 5 }`。
+- 分類服務回傳 JSON：`{ "candidates": [{ "scientificName": "Urocissa caerulea", "commonName": "臺灣藍鵲", "score": 0.91, "taxonId": "optional" }] }`。
+- Worker 會限制最多五筆候選，檢查分數範圍，並將分類器失敗與未設定狀態分開回傳。前端不會再從 Moondream 的散文答案猜出鳥名。
+- 尚未設定分類服務時，網站會清楚顯示「專用鳥類分類器尚未連線」，不會假裝已完成精細物種辨識。
+
+### 模型選型注意
+PlumaDINO-vits16plus-r2 的模型卡列出 10,911 種 AviList v2025b 鳥類分類，並要求輸入完整鳥體 crop；其公開測試集 Top-1/Top-5 數字不是台灣場域的實測保證。模型卡亦標示非商業授權及上游 DINOv3 授權條件。正式部署前必須確認專案用途符合授權，並加入鳥體偵測／裁切、台灣鳥種名稱對照及台灣實拍測試集。模型目前沒有現成的 Hugging Face Inference Provider，因此不能只填模型名稱就直接呼叫。
+參考：https://huggingface.co/yxsi/PlumaDINO-vits16plus-r2
+
+### 設定方式（等分類服務真正部署完成後才執行）
+在 worker 專案目錄：
+```powershell
+npx.cmd wrangler secret put BIRD_CLASSIFIER_TOKEN
+```
+依照提示貼上分類服務 Token。再於 `worker/wrangler.jsonc` 的 `vars` 加入分類服務 URL（URL 不是密碼），然後重新部署：
+```powershell
+npx.cmd wrangler deploy
+```
+不要在未取得真正可用的分類服務網址前設定假網址。
