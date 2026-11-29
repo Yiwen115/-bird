@@ -247,30 +247,36 @@ async function hydrateBirdCardPhotos(){
     const label=node.querySelector('small');if(label)label.textContent='尚無學名，暫時無法配對照片';
     continue;
    }
-   let photo=cache[scientific];
-   if(photo===undefined){
+   let photoInfo=cache[scientific];
+   if(photoInfo===undefined){
     try{
      const url='https://api.inaturalist.org/v1/taxa?taxon_id=3&rank=species&per_page=5&q='+encodeURIComponent(scientific);
      const response=await fetch(url,{headers:{'Accept':'application/json'}});
      if(!response.ok)throw new Error('photo lookup failed');
      const data=await response.json();
      const taxon=(data.results||[]).find(item=>String(item.name||'').toLowerCase()===scientific.toLowerCase());
-     photo=taxon?.default_photo?.medium_url||taxon?.default_photo?.square_url||'';
-     cache[scientific]=photo;
+     photoInfo=taxon?.default_photo?{
+      url:taxon.default_photo.medium_url||taxon.default_photo.square_url||'',
+      attribution:taxon.default_photo.attribution||''
+     }:{url:'',attribution:''};
+     cache[scientific]=photoInfo;
      try{localStorage.setItem(BIRD_PHOTO_CACHE,JSON.stringify(cache))}catch(_){}
     }catch(_){photo=''}
    }
    if(!node.isConnected)continue;
    node.dataset.photoLoaded='true';
-   if(photo){
+   const photoUrl=typeof photoInfo==='string'?photoInfo:(photoInfo?.url||'');
+   if(photoUrl){
     const card=node.closest('.bird-card');
     const img=document.createElement('img');
-    img.src=photo;img.alt=node.closest('.bird-card')?.querySelector('h3')?.textContent||'鳥類照片';
+    img.src=photoUrl;img.alt=node.closest('.bird-card')?.querySelector('h3')?.textContent||'鳥類照片';
     img.loading='lazy';img.className='bird-card-photo';
     img.onerror=()=>{img.replaceWith(node)};
     node.replaceWith(img);
     if(card&&!card.querySelector('.photo-credit')){
-     const credit=document.createElement('div');credit.className='photo-credit';credit.textContent='代表照來源：iNaturalist（依原始照片授權）';
+     const credit=document.createElement('div');credit.className='photo-credit';
+     const attribution=typeof photoInfo==='object'?(photoInfo.attribution||''):'';
+     credit.textContent=attribution?'照片來源：iNaturalist · '+attribution:'照片來源：iNaturalist（依原始照片授權）';
      img.insertAdjacentElement('afterend',credit);
     }
    }else{
