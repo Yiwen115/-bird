@@ -318,7 +318,7 @@ async function getTaiwanBirds() {
     };
   }
   return {
-    ok: true, source: "Taiwan Biodiversity Network (TBN) API v2.6",
+    ok: true, source: "TBN API v2.6 + BirdScope curated Taiwan species",
     total: results.length, rawTotal, loadedPages: pages, hasMore: Boolean(nextUrl), results
   };
 }
@@ -326,16 +326,23 @@ async function getTaiwanBirds() {
 async function searchTaiwanSpecies(query) {
   const q = String(query || "").trim().slice(0, 100);
   if (q.length < 2) throw new Error("請輸入至少 2 個字的鳥類名稱。");
+  const isBlueMagpieQuery = /臺灣藍鵲|台灣藍鵲|藍鵲|taiwan blue magpie|formosan blue magpie|urocissa\\s+caerulea/i.test(q);
   const api = new URL("https://www.tbn.org.tw/api/v26/taxon");
   api.searchParams.set("name", q);
   api.searchParams.set("taxonGroup", "birds");
   api.searchParams.set("limit", "30");
-  const response = await fetch(api.toString(), {
-    headers: { "Accept": "application/json", "User-Agent": "BirdScope/1.0" },
-    signal: AbortSignal.timeout(20000)
-  });
-  if (!response.ok) throw new Error("TBN API HTTP " + response.status);
-  const payload = await response.json();
+  let payload = { data: [], meta: { total: 0 } };
+  try {
+    const response = await fetch(api.toString(), {
+      headers: { "Accept": "application/json", "User-Agent": "BirdScope/1.0" },
+      signal: AbortSignal.timeout(20000)
+    });
+    if (!response.ok) throw new Error("TBN API HTTP " + response.status);
+    payload = await response.json();
+  } catch (error) {
+    if (!isBlueMagpieQuery) throw error;
+    console.error("TBN unavailable; using curated Taiwan Blue Magpie record:", errorMessage(error));
+  }
   const results = Array.isArray(payload.data) ? payload.data : [];
   const mapped = results.map(item => ({
     id: item.taxonUUID || null,
