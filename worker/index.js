@@ -25,7 +25,7 @@ const TAIWAN_BLUE_MAGPIE = {
 
 function isGenericMagpie(candidate) {
   const name = String(candidate?.commonName || candidate?.scientificName || "")
-    .trim().toLowerCase().replace(/[_-]+/g, " ").replace(/\\s+/g, " ");
+    .trim().toLowerCase().replace(/[_-]+/g, " ").replace(/\s+/g, " ");
   return ["magpie", "magpies", "喜鵲", "鵲"].includes(name);
 }
 
@@ -352,7 +352,7 @@ async function searchTaiwanSpecies(query) {
     categoryIUCN: item.categoryIUCN || null,
     sourceUrl: item.taxonUUID ? "https://www.tbn.org.tw/taxa/" + item.taxonUUID : null
   }));
-  const isBlueMagpieQuery = /臺灣藍鵲|台灣藍鵲|藍鵲|taiwan blue magpie|formosan blue magpie|urocissa\\s+caerulea/i.test(q);
+  const isBlueMagpieQuery = /臺灣藍鵲|台灣藍鵲|藍鵲|taiwan blue magpie|formosan blue magpie|urocissa\s+caerulea/i.test(q);
   if (isBlueMagpieQuery && !mapped.some(item =>
     String(item.scientificName || "").toLowerCase() === TAIWAN_BLUE_MAGPIE.scientificName.toLowerCase()
   )) mapped.unshift({ ...TAIWAN_BLUE_MAGPIE });
