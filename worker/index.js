@@ -91,7 +91,14 @@ export default {
        score:Number.isFinite(Number(c.score))?Math.max(0,Math.min(1,Number(c.score))):null,
        taxonId:c.taxonId?String(c.taxonId).slice(0,80):null
       })).filter(c=>c.scientificName||c.commonName):[];
-      classifier={available:candidates.length>0,status:candidates.length?'ready':'empty',candidates};
+      const allowedStatuses=['ready','empty','model_not_configured'];
+      const reportedStatus=allowedStatuses.includes(payload.status)?payload.status:'empty';
+      classifier={
+       available:candidates.length>0,
+       status:candidates.length?'ready':reportedStatus,
+       candidates,
+       ...(typeof payload.message==='string'?{message:payload.message.slice(0,240)}:{})
+      };
      }catch(e){classifier={available:false,status:'unavailable',candidates:[],error:String(e?.message||e).slice(0,180)};}
     }
     const visionModel='@cf/moondream/moondream3.1-9B-A2B';
