@@ -369,7 +369,7 @@ if($('#runIdentify'))$('#runIdentify').onclick=async()=>{
   const res=await fetch(WORKER+'/api/identify',{
    method:'POST',
    headers:{'Content-Type':'application/json'},
-   body:JSON.stringify({image:data,location:$('#identifyLocation').value})
+   body:JSON.stringify({image:data,location:$('#identifyLocation').value||(localStorage.getItem(SITE)==='全球模式'?'':localStorage.getItem(SITE))})
   });
   const responseText=await res.text();
   let json={};
