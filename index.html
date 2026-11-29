@@ -6,9 +6,47 @@
 <title>AI 全球鳥類智慧探索平台</title>
 <link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;600;700;800&family=Noto+Sans+TC:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css"><link rel="stylesheet" href="styles.css?v=20261130-3"><link rel="stylesheet" href="identify-results.css?v=20261130-2"><link rel="stylesheet" href="korean-theme.css?v=20261130-3">
+<link rel="stylesheet" href="landing.css?v=20261130-1">
 </head>
 <body>
-<div class="app-shell">
+<section class="landing-page" id="landingPage" aria-label="BirdScope 首頁">
+  <header class="landing-nav">
+    <a class="landing-brand" href="#landingPage" aria-label="BirdScope 首頁"><span class="landing-brand-mark">B</span><span><b>BirdScope</b><small>WILD BIRDS · WILD STORIES</small></span></a>
+    <nav><a href="#landingFeatures">探索功能</a><a href="https://yiwen115.github.io/-bird/#identify">直接開始辨識</a></nav>
+    <button class="landing-enter landing-enter-small" type="button" data-enter-app="home">進入平台 <span>↗</span></button>
+  </header>
+  <main class="landing-hero">
+    <div class="landing-glow landing-glow-one"></div><div class="landing-glow landing-glow-two"></div>
+    <div class="landing-copy">
+      <span class="landing-kicker"><i></i> A QUIETER WAY TO DISCOVER NATURE</span>
+      <h1>抬頭看見的，<br><em>都是自然的故事。</em></h1>
+      <p>從一張照片開始，認識鳥類、探索牠們的生活，<br class="desktop-only">把每一次相遇，留下成為自己的觀察紀錄。</p>
+      <div class="landing-actions"><button class="landing-enter" type="button" data-enter-app="home">開始探索 <span>↗</span></button><a href="#landingFeatures" class="landing-more">認識 BirdScope <span>↓</span></a></div>
+      <div class="landing-meta"><span>01　辨識鳥類</span><span>02　探索知識</span><span>03　記錄自然</span></div>
+    </div>
+    <div class="landing-scene" aria-hidden="true">
+      <div class="scene-sun"></div><div class="scene-moon"></div>
+      <div class="flight-path"></div>
+      <svg class="flight-bird bird-one" viewBox="0 0 110 56"><path d="M5 35 Q26 3 52 25 Q76 -2 105 19 Q76 15 57 43 Q34 15 5 35Z" fill="currentColor"/></svg>
+      <svg class="flight-bird bird-two" viewBox="0 0 110 56"><path d="M5 35 Q26 3 52 25 Q76 -2 105 19 Q76 15 57 43 Q34 15 5 35Z" fill="currentColor"/></svg>
+      <svg class="flight-bird bird-three" viewBox="0 0 110 56"><path d="M5 35 Q26 3 52 25 Q76 -2 105 19 Q76 15 57 43 Q34 15 5 35Z" fill="currentColor"/></svg>
+      <div class="scene-branch"><span class="branch-leaf leaf-a"></span><span class="branch-leaf leaf-b"></span><span class="branch-leaf leaf-c"></span></div>
+      <div class="scene-hill hill-back"></div><div class="scene-hill hill-front"></div>
+      <div class="scene-caption"><span>FIELD NOTES / 001</span><b>THE ART OF NOTICING</b></div>
+    </div>
+    <div class="landing-scroll">SCROLL TO EXPLORE <span>⌄</span></div>
+  </main>
+  <section class="landing-features" id="landingFeatures">
+    <div class="landing-features-heading"><span>YOUR NATURE COMPANION</span><h2>讓觀察，成為一場探索。</h2><p>需要的工具都在這裡，從發現到記錄，慢慢認識身邊的鳥類。</p></div>
+    <div class="landing-feature-grid">
+      <button type="button" data-enter-app="identify"><span class="feature-number">01</span><span class="feature-symbol">⌕</span><b>AI 照片辨識</b><small>從羽色、喙形到鳥種線索</small><i>開始辨識 ↗</i></button>
+      <button type="button" data-enter-app="assistant"><span class="feature-number">02</span><span class="feature-symbol">✧</span><b>鳥類 AI 助理</b><small>提問、追問，理解鳥類生態</small><i>與助理對話 ↗</i></button>
+      <button type="button" data-enter-app="records"><span class="feature-number">03</span><span class="feature-symbol">▤</span><b>觀察紀錄</b><small>保存地點、行為與現場筆記</small><i>建立紀錄 ↗</i></button>
+    </div>
+    <footer class="landing-footer"><span>BirdScope</span><small>NOTICE MORE. DISCOVER MORE.</small><button type="button" data-enter-app="home">進入探索平台 ↗</button></footer>
+  </section>
+</section>
+<div class="app-shell" id="appShell">
 <aside class="sidebar"><a class="brand" href="#home"><span class="brand-mark" aria-hidden="true"><svg viewBox="0 0 48 48"><path d="M8 30c7-1 10-8 14-14 2 8 7 12 17 12-5 3-10 4-16 3l-8 7 2-9-9 1Z" fill="currentColor"/><circle cx="31" cy="19" r="1.7" fill="#fff"/></svg></span><span><b>BirdScope</b><small>GLOBAL ECOLOGY</small></span></a>
 <div class="side-label">三大核心功能</div><nav id="mainNav">
 <a class="nav-link active" href="#home" data-page="home"><i>⌂</i>首頁總覽</a>
@@ -53,4 +91,5 @@
 </div></main></div>
 <div class="toast" id="toast"></div><div class="modal-backdrop hidden" id="modal"><div class="modal"><button class="modal-close" id="closeModal">×</button><div id="modalContent"></div></div></div>
 <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script><script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.4/dist/chart.umd.min.js"></script><script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script><script src="app.js?v=20261130-4"></script><script src="identify-results.js?v=20261130-1"></script><script src="assistant.js?v=20261130-3"></script><script src="birdscope-v5.js?v=20261130-2"></script><script src="visual-enhancements.js?v=20261130-2"></script>
+<script src="landing.js?v=20261130-1"></script>
 </body></html>
