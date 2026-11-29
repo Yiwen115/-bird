@@ -39,3 +39,30 @@ footer{border-color:#eee8e9;color:#a19aa3} .toast{background:#4c4353;border-radi
 @media(max-width:780px){.content{padding:20px 15px}.sidebar{box-shadow:15px 0 45px #493b4b16}.hero{padding:28px 22px;min-height:335px}.hero-art{opacity:.48}.stats-grid{gap:10px}.stat-card{padding:14px}.section-heading{margin-top:26px}}
 @media(max-width:560px){.topbar{padding:0 14px}.content{padding:19px 14px}.hero{border-radius:19px}.page-title{margin-bottom:19px}.page-title h1{font-size:27px}}
 @media(prefers-reduced-motion:no-preference){.page.active{animation:cleanPageIn .32s ease both}@keyframes cleanPageIn{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}}
+
+
+/* AI assistant: compact, guided, practical */
+.assistant-subject-panel{margin-bottom:14px;padding:18px 20px}
+.assistant-subject-panel .panel-head{margin:0;align-items:center}
+.assistant-subject-panel h3{font-size:17px;margin:0 0 5px}
+.assistant-workspace{display:grid;grid-template-columns:minmax(0,1.7fr) minmax(260px,.8fr);gap:14px;align-items:start}
+.assistant-chat-panel,.assistant-notes-panel{min-width:0}
+.assistant-prompts{display:flex;flex-wrap:wrap;gap:7px;margin:0 0 14px}
+.assistant-prompt{border:1px solid #e9e3ed;background:#faf8fc;color:#756783;border-radius:99px;padding:8px 12px;font:500 10px 'Noto Sans TC',sans-serif;cursor:pointer;transition:.2s}
+.assistant-prompt:hover{background:#eee9f4;border-color:#d9cde2;color:#5d4f70}
+.assistant-messages{min-height:220px;max-height:440px;padding:5px 2px 14px}
+.assistant-welcome{max-width:100%;background:#f7f3f8;border:1px solid #eee8f1;color:#7c7184;padding:13px 15px;font-size:11px}
+.assistant-message{font-size:12px;line-height:1.85;max-width:92%;white-space:pre-wrap}
+.assistant-message.user{background:#8877a7;color:white}
+.assistant-message.assistant{background:#f7f4f8;border:1px solid #eee9f0;color:#514a58}
+.assistant-form{align-items:stretch;margin-top:12px}
+.assistant-form textarea{min-height:72px;border-radius:12px}
+.assistant-form button{min-width:86px}
+.assistant-notes-panel{position:sticky;top:82px;padding:19px}
+.assistant-notes-panel .panel-head{margin-bottom:8px}
+.assistant-notes-panel>p{margin:0 0 12px}
+#assistantNotes{min-height:210px;line-height:1.8;resize:vertical}
+.assistant-note-actions{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-top:10px}
+.assistant-note-actions .btn{padding:8px 11px;font-size:10px}
+@media(max-width:900px){.assistant-workspace{grid-template-columns:1fr}.assistant-notes-panel{position:static}}
+@media(max-width:560px){.assistant-subject-panel{padding:14px}.assistant-subject-panel .panel-head{align-items:flex-start;gap:12px;flex-direction:column}.assistant-chat-panel,.assistant-notes-panel{padding:15px}.assistant-form{flex-direction:column}.assistant-form button{width:100%}.assistant-prompt{font-size:9px;padding:7px 10px}}
