@@ -4,7 +4,7 @@ export default {
  async fetch(request,env){
   if(request.method==='OPTIONS')return new Response(null,{headers:CORS});
   const url=new URL(request.url);
-  if(url.pathname==='/api/health')return json({ok:true,service:'BirdScope AI Worker',aiBinding:!!env.AI,models:{vision:'@cf/moondream/moondream3.1-9B-A2B',text:'@cf/google/gemma-4-26b-a4b-it'}});
+  if(url.pathname==='/api/health')return json({ok:true,service:'BirdScope AI Worker',aiBinding:!!env.AI,birdClassifierConfigured:!!env.BIRD_CLASSIFIER_URL,models:{vision:'@cf/moondream/moondream3.1-9B-A2B',text:'@cf/google/gemma-4-26b-a4b-it',birdClassifier:env.BIRD_CLASSIFIER_URL?'external-dedicated-classifier':'not-configured'}});
   if(url.pathname==='/api/taiwan/birds'&&request.method==='GET'){
    try{
     const first=new URL('https://www.tbn.org.tw/api/v26/taxon');
