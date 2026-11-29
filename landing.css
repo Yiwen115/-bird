@@ -126,3 +126,63 @@
  .landing-page *,#appShell #page-home .hero-photo-frame{animation:none!important;transition:none!important}
  .flight-bird{display:none!important}
 }
+
+
+/* FINAL HOME LAYOUT GUARD — overrides legacy global hero/sidebar rules */
+html,body{min-height:100%;overflow-x:hidden}
+#landingPage:not(.is-hidden)~#appShell{display:none!important}
+#appShell:not(.app-visible){display:none!important}
+#appShell.app-visible{display:block!important}
+#appShell>.sidebar{position:fixed!important;inset:0 auto 0 0!important;z-index:30!important}
+#appShell>.main{min-width:0!important}
+#appShell #page-home>.hero{
+ display:grid!important;
+ grid-template-columns:minmax(0,1.12fr) minmax(300px,.88fr)!important;
+ align-items:center!important;
+ gap:clamp(22px,4vw,58px)!important;
+ position:relative!important;
+ overflow:hidden!important;
+ background:linear-gradient(118deg,#173f32 0%,#20563d 58%,#39734b 100%)!important;
+ color:#fff!important;
+}
+#appShell #page-home>.hero>.hero-copy{grid-column:1!important;grid-row:1!important;position:relative!important;z-index:3!important;max-width:620px!important;min-width:0!important}
+#appShell #page-home>.hero>.hero-art{
+ grid-column:2!important;grid-row:1!important;
+ position:relative!important;inset:auto!important;
+ justify-self:stretch!important;align-self:stretch!important;
+ width:100%!important;height:330px!important;min-width:0!important;
+ display:block!important;opacity:1!important;z-index:2!important;
+}
+#appShell #page-home .hero-art>.hero-photo-frame{
+ position:absolute!important;top:0!important;right:5%!important;bottom:0!important;left:auto!important;
+ width:78%!important;height:100%!important;margin:0!important;
+ display:block!important;overflow:hidden!important;transform:none!important;animation:none!important;
+ border:4px solid #ffffff24!important;border-radius:48% 48% 12px 12px / 38% 38% 12px 12px!important;
+ box-shadow:0 20px 46px #10271c66!important;
+}
+#appShell #page-home .hero-photo-frame img{display:block!important;width:100%!important;height:100%!important;object-fit:cover!important;object-position:center!important}
+#appShell #page-home .hero-photo-caption{left:16px!important;right:12px!important;bottom:15px!important}
+#appShell #page-home .hero-art>.orbit,#appShell #page-home .hero-art>.float-tag{display:none!important}
+#appShell #page-home>.hero .hero-copy h1{color:#fffdf5!important}
+#appShell #page-home>.hero .hero-copy h1 span{color:#f2c77e!important}
+#appShell #page-home>.hero .hero-copy p{color:#e4eee5!important}
+#appShell #page-home>.hero .hero-copy .eyebrow{color:#e5c98f!important}
+#appShell #page-home>.hero .hero-actions .btn-light{background:#f0cf91!important;color:#244331!important}
+#appShell #page-home>.hero .hero-actions .btn-outline{background:#ffffff10!important;border:1px solid #ffffff70!important;color:#fff!important}
+@media(max-width:1050px){
+ #appShell #page-home>.hero{grid-template-columns:minmax(0,1fr) minmax(230px,.82fr)!important}
+ #appShell #page-home>.hero>.hero-art{height:285px!important}
+}
+@media(max-width:760px){
+ #appShell>.sidebar{transform:translateX(-105%)!important}
+ #appShell>.sidebar.open{transform:translateX(0)!important}
+ #appShell #page-home>.hero{grid-template-columns:minmax(0,1fr)!important;gap:18px!important;padding:27px 24px 22px!important}
+ #appShell #page-home>.hero>.hero-copy{grid-column:1!important;grid-row:1!important}
+ #appShell #page-home>.hero>.hero-art{grid-column:1!important;grid-row:2!important;height:245px!important;width:100%!important}
+ #appShell #page-home .hero-art>.hero-photo-frame{right:12%!important;width:62%!important}
+}
+@media(max-width:480px){
+ #appShell #page-home>.hero{padding:23px 18px 18px!important}
+ #appShell #page-home>.hero>.hero-art{height:215px!important}
+ #appShell #page-home .hero-art>.hero-photo-frame{right:10%!important;width:68%!important}
+}
