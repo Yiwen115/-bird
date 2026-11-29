@@ -189,30 +189,54 @@ function renderInsights(){
 
 async function searchBirds(q){
  if(!q.trim())return toast('請輸入鳥類名稱');
- $('#birdResults').innerHTML='<div class="empty-card">正在搜尋全球物種資料……</div>';
+ $('#birdResults').innerHTML='<div class="empty-card">正在搜尋台灣鳥種資料與全球物種資料……</div>';
+ const sections=[];
+ try{
+  const localRes=await fetch(WORKER+'/api/taiwan/species?q='+encodeURIComponent(q),{headers:{'Accept':'application/json'}});
+  const localData=await localRes.json();
+  if(localRes.ok&&(localData.results||[]).length){
+   const cards=localData.results.slice(0,12).map(b=>`
+    <article class="bird-card">
+     <div class="bird-placeholder">🇹🇼</div>
+     <div class="bird-card-body"><h3>${escapeHTML(b.name)}</h3>
+     <em>${escapeHTML(b.scientificName||'學名資料待補')}</em>
+     <p>台灣資料 · ${escapeHTML(b.rank||'分類未提供')}${b.family?' · '+escapeHTML(b.family):''}</p>
+     <p>${b.endemism?'特有性：'+escapeHTML(b.endemism)+'<br>':''}${b.protectedStatusTW?'保育類：'+escapeHTML(b.protectedStatusTW)+'<br>':''}${b.categoryRedlistTW?'台灣紅皮書：'+escapeHTML(b.categoryRedlistTW):''}</p>
+     ${b.sourceUrl?`<a href="${escapeHTML(b.sourceUrl)}" target="_blank" rel="noopener">查看 TBN 物種資料 ↗</a>`:''}
+     </div></article>`).join('');
+   sections.push(`<div class="section-heading"><h2>🇹🇼 台灣鳥類資料庫</h2><span class="tiny-label">TBN API v2.6 · ${Number(localData.count)||cards.length} 筆符合</span></div><div class="bird-grid">${cards}</div>`);
+  }else if(localRes.ok){
+   sections.push('<div class="empty-card">TBN 暫無符合的台灣鳥種資料，以下繼續搜尋全球資料。</div>');
+  }else{
+   sections.push('<div class="empty-card">台灣資料庫暫時無法連線，仍會嘗試全球資料。</div>');
+  }
+ }catch(e){
+  sections.push('<div class="empty-card">台灣資料庫暫時無法連線，仍會嘗試全球資料。</div>');
+ }
  try{
   const url='https://api.inaturalist.org/v1/taxa/autocomplete?q='+encodeURIComponent(q)+'&rank=species&per_page=18';
   const res=await fetch(url,{headers:{'Accept':'application/json'}});
-  if(!res.ok)throw Error('資料服務暫時無法連線');
+  if(!res.ok)throw Error('全球物種資料服務暫時無法連線');
   const data=await res.json();
   const birds=(data.results||[]).filter(x=>x.iconic_taxon_name==='Aves'||x.ancestor_ids?.includes(3));
-  if(!birds.length){
-   $('#birdResults').innerHTML='<div class="empty-card">沒有找到符合的鳥類資料，請試試英文學名或其他關鍵字。</div>';
-   return;
+  if(birds.length){
+   const cards=birds.slice(0,12).map(b=>{
+    const photo=b.default_photo?.medium_url||b.default_photo?.square_url||'';
+    return `<article class="bird-card">${photo?`<img src="${escapeHTML(photo)}" alt="${escapeHTML(b.preferred_common_name||b.name)}" loading="lazy">`:'<div class="bird-placeholder">🐦</div>'}
+    <div class="bird-card-body"><h3>${escapeHTML(b.preferred_common_name||b.name)}</h3>
+    <em>${escapeHTML(b.name)}</em><p>全球物種 · iNaturalist</p>
+    <a href="https://www.inaturalist.org/taxa/${Number(b.id)}" target="_blank" rel="noopener">查看物種與觀察紀錄 ↗</a>
+    </div></article>`;
+   }).join('');
+   sections.push(`<div class="section-heading" style="margin-top:22px"><h2>🌍 全球鳥類資料</h2><span class="tiny-label">iNaturalist</span></div><div class="bird-grid">${cards}</div>`);
+  }else if(!sections.some(s=>s.includes('台灣鳥類資料庫')&&s.includes('符合'))){
+   sections.push('<div class="empty-card">目前沒有找到符合的鳥類資料。請試試中文名稱或英文學名。</div>');
   }
-  $('#birdResults').innerHTML=birds.slice(0,15).map(b=>{
-   const photo=b.default_photo?.medium_url||b.default_photo?.square_url||'';
-   return `<article class="bird-card">${photo?`<img src="${photo}" alt="${escapeHTML(b.preferred_common_name||b.name)}" loading="lazy">`:'<div class="bird-placeholder">🐦</div>'}
-   <div class="bird-card-body"><h3>${escapeHTML(b.preferred_common_name||b.name)}</h3>
-   <em>${escapeHTML(b.name)}</em><p>分類：${escapeHTML(b.rank||'species')} · iNaturalist 物種資料</p>
-   <a href="https://www.inaturalist.org/taxa/${b.id}" target="_blank" rel="noopener">查看物種與觀察紀錄 ↗</a>
-   </div></article>`;
-  }).join('');
  }catch(e){
-  $('#birdResults').innerHTML=`<div class="empty-card">${escapeHTML(e.message)}。請稍後再試，或直接前往 <a href="https://www.inaturalist.org/observations" target="_blank">iNaturalist</a> 查詢。</div>`;
+  sections.push(`<div class="empty-card">${escapeHTML(e.message)}</div>`);
  }
+ $('#birdResults').innerHTML=sections.join('');
 }
-
 if($('#searchBirds'))$('#searchBirds').onclick=()=>searchBirds($('#birdSearch').value);
 if($('#birdSearch'))$('#birdSearch').addEventListener('keydown',e=>{
  if(e.key==='Enter')searchBirds($('#birdSearch').value);
