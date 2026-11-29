@@ -4,7 +4,7 @@ const WORKER="https://birdscope-ai-worker.yiwen951127.workers.dev";
 const $=s=>document.querySelector(s);
 const esc=v=>String(v??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const orderNames={Accipitriformes:"鷹形目",Anseriformes:"雁形目",Apodiformes:"雨燕目",Caprimulgiformes:"夜鷹目",Charadriiformes:"鴴形目",Ciconiiformes:"鸛形目",Columbiformes:"鴿形目",Coraciiformes:"佛法僧目",Cuculiformes:"杜鵑目",Falconiformes:"隼形目",Galliformes:"雞形目",Gaviiformes:"潛鳥目",Gruiformes:"鶴形目",Passeriformes:"雀形目",Pelecaniformes:"鵜形目",Piciformes:"鴷形目",Podicipediformes:"䴙䴘目",Procellariiformes:"鸌形目",Psittaciformes:"鸚形目",Sphenisciformes:"企鵝目",Strigiformes:"鴞形目",Suliformes:"鰹鳥目"};
-const state={all:[],global:[],filtered:[],query:"",filter:"all",loaded:false,loading:false};
+const state={all:[],master:[],global:[],masterGlobal:[],filtered:[],query:"",filter:"all",loaded:false,loading:false};
 const orderLabel=o=>orderNames[o]||o||"未分類";
 function filteredRows(){
 let rows=state.all;
@@ -60,13 +60,13 @@ const host=$("#birdResults");if(host)host.innerHTML='<div class="empty-card"><sp
 try{
 const r=await fetch(WORKER+"/api/taiwan/birds",{headers:{"Accept":"application/json"}});const d=await r.json();
 if(!r.ok||!Array.isArray(d.results))throw Error(d.error||"TBN 鳥類清單載入失敗");
-state.all=d.results.filter(b=>b.rank==="種");state.loaded=true;await loadGlobal().catch(()=>{state.global=[];});renderFilters();render();
+state.master=d.results.filter(b=>b.rank==="種");state.all=state.master.slice();state.loaded=true;try{birdLibraryState.loaded=true;birdLibraryState.taiwan=state.all;}catch(_){}await loadGlobal().catch(()=>{state.global=[];});state.masterGlobal=state.global.slice();try{birdLibraryState.global=state.global;}catch(_){}renderFilters();render();
 }catch(e){if(host)host.innerHTML='<div class="empty-card">'+esc(e.message)+'<br><button type="button" class="btn btn-outline" id="birdscopeRetry" style="margin-top:12px">重新載入</button></div>';$("#birdscopeRetry")?.addEventListener("click",loadAll);}
 finally{state.loading=false;}
 }
 async function search(query){
 state.query=query.trim();state.filter="all";
-if(!state.query){renderFilters();render();return;}
+if(!state.query){state.all=state.master.slice();state.global=state.masterGlobal.slice();renderFilters();render();return;}
 const host=$("#birdResults");if(host)host.innerHTML='<div class="empty-card">正在搜尋台灣與全球鳥類……</div>';
 const jobs=[];
 if(state.query.length>=2)jobs.push(fetch(WORKER+"/api/taiwan/species?q="+encodeURIComponent(state.query)).then(async r=>{const d=await r.json();if(!r.ok)throw Error(d.error||"TBN 搜尋失敗");return d.results||[];}));
@@ -74,7 +74,7 @@ else jobs.push(Promise.resolve(state.all.filter(b=>(b.name||"").includes(state.q
 jobs.push(loadGlobal(state.query).then(()=>state.global));
 const settled=await Promise.allSettled(jobs);
 state.all=settled[0].status==="fulfilled"?settled[0].value.filter(b=>!b.rank||b.rank==="種"):[];
-if(settled[1].status!=="fulfilled")state.global=[];
+if(settled[1].status!=="fulfilled")state.global=[];try{birdLibraryState.taiwan=state.all;birdLibraryState.global=state.global;birdLibraryState.loaded=true;}catch(_){}
 if(settled.every(x=>x.status!=="fulfilled")){if(host)host.innerHTML='<div class="empty-card">目前無法連線到鳥類資料來源，請稍後再試。</div>';return;}
 renderFilters();render();
 }
