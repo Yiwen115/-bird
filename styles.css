@@ -527,3 +527,5 @@ body{background:var(--paper);color:#33413a;font-family:'Noto Sans TC','Noto Sans
 .tag-b{left:auto;right:34%;bottom:12%}
 @media(max-width:1050px){.tag-b{right:33%;left:auto}}
 @media(max-width:780px){.tag-b{left:4%;right:auto;bottom:5%}}
+
+.bird-card.reveal-item.in-view:hover,.library-card-v5.reveal-item.in-view:hover{transform:translateY(-7px)}
