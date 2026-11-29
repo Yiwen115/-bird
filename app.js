@@ -369,7 +369,7 @@ if($('#runIdentify'))$('#runIdentify').onclick=async()=>{
   const res=await fetch(WORKER+'/api/identify',{
    method:'POST',
    headers:{'Content-Type':'application/json'},
-   body:JSON.stringify({image:data,location:$('#identifyLocation').value||(localStorage.getItem(SITE)==='全球模式'?'':localStorage.getItem(SITE))})
+   body:JSON.stringify({image:data,location:$('#identifyLocation').value||(localStorage.getItem(SITE)==='全球模式'?'台灣（全球＋台灣雙重比對）':(localStorage.getItem(SITE)||'台灣'))})
   });
   const responseText=await res.text();
   let json={};
@@ -387,7 +387,7 @@ if($('#runIdentify'))$('#runIdentify').onclick=async()=>{
   if(json.ok===false)throw Error(String(json.error||'辨識服務暫時無法完成，請稍後再試。'));
   const answer=readableVisionText(json.answer||json.result||json.vision);
   const candidates=Array.isArray(json.classifier?.candidates)?json.classifier.candidates.slice(0,5):[];
-  const enriched=candidates.map(c=>({...c,...birdCandidateNames(c)}));
+  const enriched=candidates.map(c=>({...c,...birdCandidateNames(c)})).filter(c=>c.score===null||c.score===undefined||c.score===''||Number(c.score)>0).slice(0,5);
   const first=enriched[0]||null;
   const speciesGuess=first?.chinese||'待確認鳥種';
   const detail=[
@@ -398,9 +398,10 @@ if($('#runIdentify'))$('#runIdentify').onclick=async()=>{
    species:speciesGuess,scientific:first?.scientific||'',detail,confirmed:false,candidates:enriched
   }));
   const candidateHtml=enriched.length?
-   '<section class="candidate-panel candidate-panel-clean"><div class="candidate-heading"><b>可能的鳥種</b><span>依模型相似度排序</span></div>'+
+   '<section class="candidate-panel candidate-panel-clean"><div class="candidate-heading"><b>可能的鳥種</b><span>依分類器回傳排序</span></div>'+
    enriched.map((c,i)=>{
-    const score=Number(c.score);
+    const hasScore=c.score!==null&&c.score!==undefined&&c.score!=='';
+    const score=hasScore?Number(c.score):NaN;
     const percent=Number.isFinite(score)?(score<=1?score*100:score):null;
     return '<div class="candidate-row"><span class="candidate-rank">'+(i+1)+'</span><div class="candidate-name"><b>'+escapeHTML(c.chinese)+'</b>'+
      (c.english?'<small>'+escapeHTML(c.english)+'</small>':'')+
