@@ -4,22 +4,27 @@ const WORKER="https://birdscope-ai-worker.yiwen951127.workers.dev";
 const $=s=>document.querySelector(s);
 const esc=v=>String(v??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const orderNames={Accipitriformes:"鷹形目",Anseriformes:"雁形目",Apodiformes:"雨燕目",Caprimulgiformes:"夜鷹目",Charadriiformes:"鴴形目",Ciconiiformes:"鸛形目",Columbiformes:"鴿形目",Coraciiformes:"佛法僧目",Cuculiformes:"杜鵑目",Falconiformes:"隼形目",Galliformes:"雞形目",Gaviiformes:"潛鳥目",Gruiformes:"鶴形目",Passeriformes:"雀形目",Pelecaniformes:"鵜形目",Piciformes:"鴷形目",Podicipediformes:"䴙䴘目",Procellariiformes:"鸌形目",Psittaciformes:"鸚形目",Sphenisciformes:"企鵝目",Strigiformes:"鴞形目",Suliformes:"鰹鳥目"};
+const birdGroups={
+ raptor:{label:"猛禽",orders:["Accipitriformes","Falconiformes"]},
+ water:{label:"水鳥",orders:["Anseriformes","Charadriiformes","Ciconiiformes","Pelecaniformes","Gruiformes","Podicipediformes","Suliformes","Gaviiformes","Procellariiformes"]},
+ songbird:{label:"鳴禽",orders:["Passeriformes"]},
+ owl:{label:"夜行性鳥類",orders:["Strigiformes","Caprimulgiformes"]}
+};
 const state={all:[],master:[],global:[],masterGlobal:[],filtered:[],query:"",filter:"all",loaded:false,loading:false};
 const orderLabel=o=>orderNames[o]||o||"未分類";
 function filteredRows(){
 let rows=state.all;
 if(state.filter==="endemic")rows=rows.filter(b=>String(b.endemism||"").includes("特有"));
 else if(state.filter==="protected")rows=rows.filter(b=>Boolean(b.protectedStatusTW));
-else if(state.filter.startsWith("order:")){const o=state.filter.slice(6);rows=rows.filter(b=>b.order===o);}
+else if(birdGroups[state.filter])rows=rows.filter(b=>birdGroups[state.filter].orders.includes(b.order));
+else if(state.filter==="other"){const grouped=new Set(Object.values(birdGroups).flatMap(g=>g.orders));rows=rows.filter(b=>!grouped.has(b.order));}
 return rows;
 }
 function renderFilters(){
 const host=$("#birdFilters");if(!host)return;
-const counts=new Map();state.all.forEach(b=>{if(b.order)counts.set(b.order,(counts.get(b.order)||0)+1);});
-const orders=[...counts.entries()].sort((a,b)=>b[1]-a[1]);
-const base=[["all","全部鳥類",state.all.length],["endemic","台灣特有種",state.all.filter(b=>String(b.endemism||"").includes("特有")).length],["protected","保育類",state.all.filter(b=>Boolean(b.protectedStatusTW)).length]];
-host.innerHTML=base.map(x=>'<button type="button" class="chip filter-chip-v5 '+(state.filter===x[0]?"active":"")+'" data-v5-filter="'+esc(x[0])+'"><span>'+esc(x[1])+'</span><small>'+Number(x[2]).toLocaleString("zh-TW")+'</small></button>').join("")+
-orders.map(x=>'<button type="button" class="chip filter-chip-v5 '+(state.filter==="order:"+x[0]?"active":"")+'" data-v5-filter="order:'+esc(x[0])+'"><span>'+esc(orderLabel(x[0]))+'</span><small>'+x[1]+'</small></button>').join("");
+const count=fn=>state.all.filter(fn).length;
+const base=[["all","全部鳥類",state.all.length],["raptor","猛禽",count(b=>birdGroups.raptor.orders.includes(b.order))],["water","水鳥",count(b=>birdGroups.water.orders.includes(b.order))],["songbird","鳴禽",count(b=>birdGroups.songbird.orders.includes(b.order))],["owl","夜行性鳥類",count(b=>birdGroups.owl.orders.includes(b.order))],["endemic","台灣特有種",count(b=>String(b.endemism||"").includes("特有"))],["protected","保育類",count(b=>Boolean(b.protectedStatusTW))],["other","其他鳥類",count(b=>!Object.values(birdGroups).some(g=>g.orders.includes(b.order)))]];
+host.innerHTML=base.map(x=>'<button type="button" class="chip filter-chip-v5 '+(state.filter===x[0]?"active":"")+'" data-v5-filter="'+esc(x[0])+'"><span>'+esc(x[1])+'</span><small>'+Number(x[2]).toLocaleString("zh-TW")+'</small></button>').join("");
 }
 function card(b,source,index){
 const name=b.name||b.preferred_common_name||b.scientificName||"未命名鳥種";
