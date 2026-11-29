@@ -248,3 +248,40 @@ html,body{min-height:100%;overflow-x:hidden}
  .pet-bird.has-photo .pet-bird-art{width:62px;height:62px}
  .pet-bird-one{left:3%;top:49%}.pet-bird-two{left:29%;top:25%}.pet-bird-three{left:54%;top:51%}.pet-bird-four{left:77%;top:29%}
 }
+
+
+/* Realistic bird photo petting experience */
+.bird-play{background:linear-gradient(180deg,#f4f2e9 0%,#e7eee3 100%)}
+.bird-play-heading h2 span{color:#7f9a71}
+.bird-playground{height:490px;background:linear-gradient(180deg,#dce9e1 0%,#f3f0e5 72%,#d5e2cc 100%);border-color:#d3dfd2}
+.pet-bird{width:150px;height:178px;padding:7px;border-radius:48% 48% 22px 22px;background:linear-gradient(145deg,#ffffffd9,#f6f5e9d9);border:1px solid #ffffffb8;box-shadow:0 12px 28px #253d3020;backdrop-filter:blur(5px);gap:7px;transition:box-shadow .25s,filter .25s,transform .25s}
+.pet-bird-art{position:relative;width:100%;height:132px;display:block;overflow:hidden;border-radius:46% 46% 15px 15px;background:#dce6d9;filter:none;transform-origin:50% 75%;box-shadow:inset 0 0 0 1px #ffffff88;transition:transform .22s ease,filter .22s ease}
+.pet-bird-art img{display:block;width:100%;height:100%;object-fit:cover;object-position:center 48%;pointer-events:none;user-select:none;filter:saturate(1.04) contrast(1.02);transition:transform .22s ease,filter .22s ease}
+.pet-bird-art:after{content:"";position:absolute;inset:0;background:linear-gradient(145deg,#ffffff30,transparent 42%,#203a241c);pointer-events:none}
+.pet-bird small{opacity:1;transform:none;padding:3px 10px;background:#fffefa;color:#49654e;font-size:10px;box-shadow:none}
+.pet-bird:hover,.pet-bird.is-looking{z-index:5;box-shadow:0 18px 34px #263f302b}
+.pet-bird.is-looking .pet-bird-art img{transform:scale(1.07) translate(var(--look-x,0px),var(--look-y,0px));filter:saturate(1.12) contrast(1.04)}
+.pet-bird.is-looking .pet-bird-art{transform:rotate(1.5deg)}
+.pet-bird.is-held{z-index:10;box-shadow:0 24px 42px #203a2d40;transform:scale(1.04) rotate(-2deg)}
+.pet-bird.is-held .pet-bird-art{transform:scale(.96,.98) rotate(-2deg)}
+.pet-bird.is-petting .pet-bird-art{animation:realBirdPet .72s cubic-bezier(.2,.8,.25,1)}
+.pet-bird.has-photo .pet-bird-art{width:100%;height:132px;border:0;border-radius:46% 46% 15px 15px;box-shadow:inset 0 0 0 1px #ffffff88;background:#dce6d9}
+.pet-bird.has-photo .pet-bird-art img{width:100%;height:100%;object-fit:cover}
+.pet-bird-custom{width:150px;height:178px}
+.pet-heart{color:#d28d73}
+@keyframes realBirdPet{0%{transform:scale(1)}18%{transform:scale(.96,1.02) rotate(-3deg)}42%{transform:scale(1.04,.97) rotate(2deg)}68%{transform:scale(.99,1.01)}100%{transform:scale(1)}}
+.pet-photo-note{color:#758276}
+@media(max-width:760px){
+ .bird-playground{height:460px}
+ .pet-bird,.pet-bird-custom{width:112px;height:142px;padding:6px}
+ .pet-bird-art,.pet-bird.has-photo .pet-bird-art{height:104px}
+ .pet-bird-art img{object-fit:cover}
+ .pet-bird small{font-size:9px}
+ .pet-bird-one{left:4%;top:42%}.pet-bird-two{left:34%;top:18%}.pet-bird-three{left:59%;top:44%}.pet-bird-four{left:72%;top:17%}
+}
+@media(max-width:480px){
+ .bird-playground{height:420px}
+ .pet-bird,.pet-bird-custom{width:94px;height:126px;padding:5px}
+ .pet-bird-art,.pet-bird.has-photo .pet-bird-art{height:91px}
+ .pet-bird small{font-size:8px;padding:3px 7px}
+}
