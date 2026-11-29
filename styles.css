@@ -519,3 +519,6 @@ body{background:var(--paper);color:#33413a;font-family:'Noto Sans TC','Noto Sans
 .analysis-spinner{width:48px;height:48px;border:1px solid #c5cfbd;border-right-color:#355f48;border-bottom-color:#355f48;position:relative}
 .analysis-spinner:after{content:"";position:absolute;inset:9px;border:1px solid #9caf9b;border-radius:50%}
 @keyframes spinMark{to{transform:rotate(360deg)}}
+
+.library-more{align-items:center;gap:12px;flex-wrap:wrap;margin:28px 0 14px}
+.library-more span{font-size:10px;color:#899184;letter-spacing:.3px}
