@@ -20,7 +20,14 @@
   $('#assistantContext').textContent=context?.detail||'可從照片辨識帶入鳥種，或直接開始提問。';
  }
  function setContext(species,detail){
-  context={species:String(species||'待確認鳥種').slice(0,100),detail:String(detail||'').slice(0,5000)};
+  const last=readStored('birdscope_last_identification',{});
+  context={
+   species:String(species||last.species||'待確認鳥種').slice(0,100),
+   scientific:String(last.scientific||'').slice(0,160),
+   detail:String(detail||last.detail||'').slice(0,5000),
+   location:String(last.location||$('#identifyLocation')?.value||'').slice(0,180),
+   candidates:Array.isArray(last.candidates)?last.candidates.slice(0,5):[]
+  };
   localStorage.setItem(CTX,JSON.stringify(context));render();
  }
  window.BirdScopeAssistant={setContext,open:()=>{if(typeof go==='function')go('assistant');render()}};
@@ -58,8 +65,27 @@
   const btn=$('#assistantSend');btn.disabled=true;btn.textContent='AI 思考中…';
   const pending=document.createElement('div');pending.className='assistant-message assistant';pending.textContent='正在整理鳥類資料與回答…';$('#assistantMessages').append(pending);
   try{
+   const activeContext=context||readStored(CTX,null)||{};
+   const latest=readStored('birdscope_last_identification',{});
+   const notesText=notes?.value||'';
+   const contextPayload={
+    species:activeContext.species||latest.species||'',
+    scientific:activeContext.scientific||latest.scientific||'',
+    detail:activeContext.detail||latest.detail||'',
+    location:activeContext.location||$('#identifyLocation')?.value||'',
+    candidates:activeContext.candidates||latest.candidates||[],
+    notes:notesText
+   };
+   const contextLines=[];
+   if(contextPayload.species)contextLines.push('目前研究鳥種：'+contextPayload.species);
+   if(contextPayload.scientific)contextLines.push('學名：'+contextPayload.scientific);
+   if(contextPayload.location)contextLines.push('拍攝／觀察地點：'+contextPayload.location);
+   if(contextPayload.detail)contextLines.push('照片辨識與可見特徵：'+contextPayload.detail);
+   if(contextPayload.candidates.length)contextLines.push('辨識候選：'+contextPayload.candidates.slice(0,5).map(c=>[c.chinese||c.commonName||c.name,c.scientific||c.scientificName].filter(Boolean).join(' / ')).join('；'));
+   if(notesText.trim())contextLines.push('使用者現場觀察備註：'+notesText);
+   const messageWithContext=question+(contextLines.length?'\n\n【本次提問的觀察背景】\n'+contextLines.join('\n'):'');
    const recent=messages.slice(-12).map(m=>({role:m.role,content:m.content}));
-   const r=await fetch(WORKER+'/api/chat',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({message:question,context:context?{...context,notes:notes?.value||''}:{notes:notes?.value||''},history:recent})});
+   const r=await fetch(WORKER+'/api/chat',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({message:messageWithContext,context:contextPayload,history:recent})});
    const d=await r.json();if(!r.ok)throw Error(d.error||'AI 服務暫時無法使用');
    messages.push({role:'assistant',content:d.answer||'目前沒有回答內容。'});save();
   }catch(err){messages.push({role:'assistant',content:'目前無法連線到 AI：'+err.message+'。請稍後再試。'});save()}
