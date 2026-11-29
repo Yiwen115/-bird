@@ -2,7 +2,7 @@
 const $=s=>document.querySelector(s), $$=s=>[...document.querySelectorAll(s)];
 
 const STORE='birdscope_records_v2', SOUNDS='birdscope_sounds_v2', SITE='birdscope_site_v2';
-const WORKER='https://birdscope-ai-worker.yiwen951127.workers.dev';
+const WORKER='https://bird.yiwen951127.workers.dev';
 
 function readStoredArray(key){try{const value=JSON.parse(localStorage.getItem(key)||'[]');return Array.isArray(value)?value:[]}catch(_){return []}}
 let records=readStoredArray(STORE),
