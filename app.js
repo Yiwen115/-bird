@@ -319,7 +319,7 @@ function fileToDataURL(f){
 // AI 鳥類照片辨識：固定使用已部署的 Cloudflare Worker
 function birdCandidateNames(candidate){
  const raw=String(candidate.commonName||candidate.name||candidate.scientificName||'').trim();
- const key=raw.toLowerCase().replace(/[’‘]/g,"'").replace(/\\s+/g,' ');
+ const key=raw.toLowerCase().replace(/[’‘]/g,"'").replace(/\s+/g,' ');
  const aliases={
   "steller's jay":{zh:'冠藍鴉',scientific:'Cyanocitta stelleri'},
   "steller’s jay":{zh:'冠藍鴉',scientific:'Cyanocitta stelleri'},
@@ -329,10 +329,10 @@ function birdCandidateNames(candidate){
   "green jay":{zh:'綠松鴉',scientific:'Cyanocorax yncas'}
  };
  const alias=aliases[key]||{};
- const chinese=/[\\u4e00-\\u9fff]/.test(raw)?raw:(candidate.chineseName||alias.zh||'');
+ const chinese=/[\u4e00-\u9fff]/.test(raw)?raw:(candidate.chineseName||alias.zh||'');
  return {
   chinese:chinese||raw||'待確認鳥種',
-  english:/[\\u4e00-\\u9fff]/.test(raw)?(candidate.englishName||''):raw,
+  english:/[\u4e00-\u9fff]/.test(raw)?(candidate.englishName||''):raw,
   scientific:candidate.scientificName||alias.scientific||''
  };
 }
