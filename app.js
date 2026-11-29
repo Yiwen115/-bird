@@ -363,8 +363,20 @@ if($('#runIdentify'))$('#runIdentify').onclick=async()=>{
    headers:{'Content-Type':'application/json'},
    body:JSON.stringify({image:data,location:$('#identifyLocation').value})
   });
-  const json=await res.json();
-  if(!res.ok)throw Error(json.userMessage||'目前無法完成照片分析，請稍後重試或換一張清晰照片。');
+  const responseText=await res.text();
+  let json={};
+  try{json=responseText?JSON.parse(responseText):{};}catch(parseError){
+   console.error('BirdScope API returned non-JSON:',res.status,responseText.slice(0,500));
+   throw Error('辨識服務回應格式異常（HTTP '+res.status+'），請稍後再試。');
+  }
+  if(!res.ok){
+   console.error('BirdScope identify API error:',res.status,json);
+   const serverMessage=String(json.error||json.message||'').replace(/^Workers AI 辨識服務發生錯誤：/,'');
+   throw Error(serverMessage?
+    '辨識服務暫時無法完成：'+serverMessage:
+    '辨識服務暫時無法完成（HTTP '+res.status+'），請稍後再試。');
+  }
+  if(json.ok===false)throw Error(String(json.error||'辨識服務暫時無法完成，請稍後再試。'));
   const answer=readableVisionText(json.answer||json.result||json.vision);
   const candidates=Array.isArray(json.classifier?.candidates)?json.classifier.candidates.slice(0,5):[];
   const enriched=candidates.map(c=>({...c,...birdCandidateNames(c)}));
@@ -422,9 +434,10 @@ if($('#runIdentify'))$('#runIdentify').onclick=async()=>{
   };
   $('#aiStatus').textContent='分析完成';
  }catch(e){
-  $('#identifyResult').innerHTML='<div class="result-placeholder"><span>⚠️</span><b>這張照片暫時無法完成分析</b><p>請確認照片中有清楚可見的鳥，並嘗試更換光線充足、對焦清晰的照片。</p></div>';
+  const reason=String(e?.message||'未知錯誤');
+  $('#identifyResult').innerHTML='<div class="result-placeholder"><span>⚠️</span><b>這次辨識沒有完成</b><p>'+escapeHTML(reason)+'</p><p class="small muted">如果稍後仍無法辨識，請把這段錯誤訊息傳給我們。</p></div>';
   $('#aiStatus').textContent='請重新嘗試';
-  console.warn('BirdScope identification failed:',e);
+  console.error('BirdScope identification failed:',e);
  }finally{
   btn.disabled=false;btn.textContent='✧ 開始 AI 辨識';
  }
