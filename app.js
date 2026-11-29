@@ -437,7 +437,7 @@ if($('#runIdentify'))$('#runIdentify').onclick=async()=>{
    const saved=JSON.parse(localStorage.getItem('birdscope_last_identification')||'{}');
    const regionalDetail='區域物種參考：'+s.name+'（'+s.scientificName+'）。'+(s.note||'')+' 此為參考候選，並非 Nyckel 分類器已確認結果。';
    localStorage.setItem('birdscope_last_identification',JSON.stringify({
-    ...saved,species:s.name,scientific:s.scientificName,detail:(saved.detail||'')+'\\n'+regionalDetail,
+    ...saved,species:s.name,scientific:s.scientificName,detail:(saved.detail||'')+'\n'+regionalDetail,
     confirmed:false,selectedRegionalSuggestion:true
    }));
    toast('已選擇「'+s.name+'」作為觀察候選，仍待確認');
