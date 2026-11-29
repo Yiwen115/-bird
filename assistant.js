@@ -4,6 +4,8 @@
  const KEY='birdscope_ai_chat_v3',CTX='birdscope_ai_context_v3';
  const $=s=>document.querySelector(s);
  let messages=JSON.parse(localStorage.getItem(KEY)||'[]');
+  // 舊資料若為 null 或非陣列，改用空對話清單，避免 render() 的 forEach 出錯。
+  if(!Array.isArray(messages))messages=[];
  let context=JSON.parse(localStorage.getItem(CTX)||'null');
  const save=()=>localStorage.setItem(KEY,JSON.stringify(messages.slice(-60)));
  const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
