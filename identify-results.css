@@ -1,0 +1,60 @@
+/* BirdScope AI identification report — editorial field-journal layout */
+#page-identify .identify-layout{grid-template-columns:minmax(280px,.78fr) minmax(0,1.42fr);align-items:start;gap:22px}
+#page-identify .upload-panel{position:sticky;top:22px}
+#page-identify .result-panel{padding:0;overflow:hidden;background:#f8f7f1;border:1px solid #d9ddd2;box-shadow:0 18px 48px rgba(28,48,38,.09)}
+#page-identify .result-panel>.panel-head{padding:24px 26px 18px;margin:0;border-bottom:1px solid #e2e3d9;background:#fff}
+#page-identify .result-panel>.panel-head h3{font-size:21px;letter-spacing:-.04em}
+#page-identify #aiStatus{border-radius:99px;background:#e8efe7;color:#315d46;padding:7px 12px;font-size:11px;font-weight:700}
+#page-identify #identifyResult{padding:22px 24px 26px}
+#page-identify .identify-report{display:flex;flex-direction:column;gap:16px;animation:identifyReportIn .55s cubic-bezier(.2,.75,.25,1) both}
+@keyframes identifyReportIn{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:translateY(0)}}
+#page-identify .identify-report-head{display:grid;grid-template-columns:minmax(150px,.78fr) minmax(0,1.22fr);gap:18px;align-items:stretch}
+#page-identify .identify-report-photo{position:relative;min-height:230px;overflow:hidden;border-radius:17px;background:#dce4d9;isolation:isolate}
+#page-identify .identify-report-photo:after{content:"";position:absolute;inset:35% 0 0;background:linear-gradient(transparent,rgba(12,29,22,.48));z-index:1;pointer-events:none}
+#page-identify .identify-report-photo img{width:100%;height:100%;min-height:230px;position:absolute;inset:0;object-fit:cover;display:block;transition:transform .8s cubic-bezier(.2,.7,.2,1)}
+#page-identify .identify-report-photo:hover img{transform:scale(1.045)}
+#page-identify .identify-report-photo.no-photo{display:flex;align-items:center;justify-content:center;color:#536c59;font-size:10px;letter-spacing:.18em;font-weight:800}
+#page-identify .identify-photo-tag{position:absolute;z-index:2;bottom:13px;left:14px;color:#fff;font-size:10px;letter-spacing:.08em;font-weight:700}
+#page-identify .identify-lead-card{margin:0;padding:21px 22px;border-radius:17px;background:#183e34;color:#f8f5e9;display:flex;flex-direction:column;justify-content:center;min-width:0;position:relative;overflow:hidden}
+#page-identify .identify-lead-card:after{content:"";position:absolute;width:190px;height:190px;border:1px solid rgba(232,210,151,.19);border-radius:50%;right:-88px;top:-92px;box-shadow:0 0 0 22px rgba(232,210,151,.035),0 0 0 46px rgba(232,210,151,.025);pointer-events:none}
+#page-identify .identify-lead-label{font-size:10px;letter-spacing:.16em;text-transform:uppercase;color:#d9c78f;font-weight:800}
+#page-identify .identify-lead-card h3{font-size:clamp(25px,3vw,38px);line-height:1.18;letter-spacing:-.05em;color:#fff;margin:13px 0 5px;position:relative;z-index:1}
+#page-identify .identify-lead-card p{margin:0;color:#dce7dc;font-size:13px}
+#page-identify .identify-lead-card em{font-size:12px;color:#c3d1c3;margin-top:8px}
+#page-identify .identify-caution{align-self:flex-start;margin-top:18px;padding:6px 10px;border:1px solid rgba(231,207,143,.42);border-radius:99px;color:#f1d99a;font-size:10px;font-weight:700;letter-spacing:.06em}
+#page-identify .identify-report-section{padding:18px 19px;border:1px solid #e1e2d8;border-radius:15px;background:#fff;min-width:0}
+#page-identify .candidate-heading{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:13px}
+#page-identify .candidate-heading b,#page-identify .vision-summary h4{font-size:14px;color:#244637;letter-spacing:-.02em}
+#page-identify .candidate-heading span{font-size:10px;color:#8b9186;text-align:right}
+#page-identify .candidate-row-designed{display:grid;grid-template-columns:30px minmax(0,1fr) minmax(42px,auto);align-items:center;gap:8px;padding:12px 0;border-top:1px solid #eef0e9}
+#page-identify .candidate-rank{width:25px;height:25px;border-radius:8px;background:#edf1e9;color:#49634e;display:grid;place-items:center;font-size:11px;font-weight:800}
+#page-identify .candidate-name{display:flex;flex-direction:column;gap:3px;min-width:0}
+#page-identify .candidate-name b{font-size:14px;color:#253d32}
+#page-identify .candidate-name small{font-size:10px;color:#7e887e;overflow-wrap:anywhere}
+#page-identify .candidate-name .candidate-latin{font-style:italic;color:#9a9d91}
+#page-identify .candidate-row-designed>strong{font-size:12px;color:#345e46;text-align:right;font-variant-numeric:tabular-nums}
+#page-identify .candidate-meter{grid-column:2/4;height:4px;border-radius:99px;background:#edf0e9;overflow:hidden;margin:0 0 2px}
+#page-identify .candidate-meter i{height:100%;display:block;border-radius:inherit;background:linear-gradient(90deg,#9aaa79,#d0b875);transform-origin:left;animation:candidateBarIn .7s .12s both}
+@keyframes candidateBarIn{from{transform:scaleX(.05)}to{transform:scaleX(1)}}
+#page-identify .candidate-select{grid-column:3;grid-row:1;border-radius:99px;padding:6px 10px;font-size:10px}
+#page-identify .candidate-row-designed>strong{grid-column:3;grid-row:1;margin-right:54px}
+#page-identify .candidate-note{font-size:10px;line-height:1.65;color:#9a8b69;background:#faf7ed;border-radius:9px;padding:9px 11px;margin:12px 0 0}
+#page-identify .regional-species-row{display:flex;justify-content:space-between;gap:14px;padding:13px 0;border-top:1px solid #eef0e9}
+#page-identify .regional-species-row>div{min-width:0}
+#page-identify .regional-species-row b{font-size:13px;color:#304c3b}
+#page-identify .regional-species-row small{display:block;margin-top:3px;color:#849083;font-size:10px}
+#page-identify .regional-species-row p{font-size:11px;line-height:1.65;color:#6d776c;margin:7px 0}
+#page-identify .regional-species-row a{font-size:10px;color:#52765b}
+#page-identify .vision-summary-designed{background:#f0f2eb;border-color:#e2e6dc}
+#page-identify .vision-summary-designed p{font-size:12px;line-height:1.9;color:#59665b;margin:8px 0 0;white-space:normal}
+#page-identify .identify-report-actions{display:flex;gap:10px;flex-wrap:wrap;padding-top:3px}
+#page-identify .identify-report-actions .btn{flex:1;min-width:145px;justify-content:center}
+#page-identify .classifier-unavailable{border:1px dashed #d9c9a4;background:#faf7ee;border-radius:14px;padding:18px}
+#page-identify .classifier-unavailable b{color:#6b5834;font-size:13px}
+#page-identify .classifier-unavailable p{font-size:11px;color:#82775f;line-height:1.7}
+#page-identify .result-placeholder{padding:34px 20px!important;min-height:260px;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;color:#788276}
+#page-identify .result-placeholder b{font-size:15px;color:#415b49;margin-top:12px}
+#page-identify .result-placeholder p{max-width:320px;font-size:12px;line-height:1.8}
+@media(max-width:980px){#page-identify .identify-layout{grid-template-columns:1fr}#page-identify .upload-panel{position:static}#page-identify .identify-report-head{grid-template-columns:minmax(130px,.7fr) minmax(0,1.3fr)}}
+@media(max-width:560px){#page-identify .result-panel>.panel-head{padding:19px 17px 14px}#page-identify #identifyResult{padding:14px}#page-identify .identify-report-head{grid-template-columns:1fr}#page-identify .identify-report-photo{min-height:210px;max-height:280px}#page-identify .identify-report-photo img{min-height:210px}#page-identify .identify-lead-card{min-height:190px;padding:20px}#page-identify .identify-report-section{padding:15px 13px}#page-identify .candidate-row-designed{grid-template-columns:26px minmax(0,1fr) auto;gap:7px}#page-identify .candidate-row-designed>strong{margin-right:0;grid-column:3;grid-row:1}#page-identify .candidate-select{grid-column:2/4;grid-row:3;justify-self:end}#page-identify .candidate-meter{grid-column:2/4}#page-identify .regional-species-row{flex-direction:column}#page-identify .identify-report-actions{flex-direction:column}#page-identify .identify-report-actions .btn{width:100%}}
+@media(prefers-reduced-motion:reduce){#page-identify .identify-report,#page-identify .candidate-meter i{animation:none!important}#page-identify .identify-report-photo img{transition:none}}
