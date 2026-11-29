@@ -40,3 +40,12 @@ button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible,te
 @media(max-width:1000px){.library-grid-v5{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media(max-width:780px){.library-grid-v5{grid-template-columns:repeat(2,minmax(0,1fr))}.library-card-v5>img,.library-card-v5>.bird-art{height:155px}.filter-title{align-items:flex-start}}
 @media(max-width:520px){.library-grid-v5{grid-template-columns:1fr}.library-search{flex-direction:column}.library-search .btn{width:100%}.library-card-v5>img,.library-card-v5>.bird-art{height:190px}.library-summary-v5{align-items:flex-start;gap:10px}}
+
+/* Proposal-aligned three-part navigation */
+.sidebar{overflow-y:auto;scrollbar-width:thin;scrollbar-color:#ffffff30 transparent}
+.sidebar nav{display:flex;flex-direction:column;gap:14px}
+.nav-group{display:grid;gap:4px}
+.nav-group-label{font-size:9px;letter-spacing:1px;color:#91b2a5;padding:4px 12px 5px}
+.nav-group .nav-link{padding:9px 12px;font-size:12px}
+.nav-group .nav-link i{font-size:17px}
+@media(max-width:780px){.sidebar{height:100dvh}}
