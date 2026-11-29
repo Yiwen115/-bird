@@ -59,6 +59,6 @@ export default {
     return json({ok:true,model:'@cf/google/gemma-4-26b-a4b-it',answer:out.choices?.[0]?.message?.content||out.response||JSON.stringify(out)});
    }catch(e){return json({error:'AI 問答服務發生錯誤：'+(e?.message||'未知錯誤')},502)}
   }
-  return json({error:'Not found',routes:['GET /api/health','POST /api/identify','POST /api/chat']},404);
+  return json({error:'Not found',routes:['GET /api/health','GET /api/taiwan/species?q=鳥名','POST /api/identify','POST /api/chat']},404);
  }
 };
