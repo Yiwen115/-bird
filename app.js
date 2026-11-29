@@ -31,7 +31,7 @@ function go(page){
  $$('.nav-link').forEach(a=>a.classList.toggle('active',a.dataset.page===page));
  if($('#crumb'))$('#crumb').textContent=({
  home:'首頁總覽',discover:'全球鳥類圖鑑',identify:'AI 照片辨識',
- map:'全球生態地圖',records:'數位調查紀錄',sound:'鳥鳴聲景',
+ assistant:'AI 鳥類研究助理',map:'全球生態地圖',records:'數位調查紀錄',sound:'鳥鳴聲景',
  learn:'互動教材',insights:'生態數據分析'
  })[page]||'首頁總覽';
  $('.sidebar')?.classList.remove('open');
