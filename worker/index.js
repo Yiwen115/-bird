@@ -383,11 +383,27 @@ async function chatWithAI(body, env) {
   const history = Array.isArray(body.history) ? body.history.slice(-12)
     .filter(item => ["user", "assistant"].includes(item.role) && typeof item.content === "string")
     .map(item => ({ role: item.role, content: item.content.slice(0, 3000) })) : [];
+  // body.message 是前端整理過的最新提問，必須覆蓋歷史最後一則 user，
+  // 否則歷史中未附辨識上下文的原始問題會讓模型忽略最新內容。
+  if (history.length && history[history.length - 1].role === "user") {
+    history[history.length - 1] = { role: "user", content: prompt };
+  } else {
+    history.push({ role: "user", content: prompt });
+  }
+  const candidateText = Array.isArray(context?.candidates)
+    ? context.candidates.slice(0, 5).map(item =>
+        [item.chinese || item.commonName || item.name, item.scientific || item.scientificName]
+          .filter(Boolean).join(" / ")
+      ).filter(Boolean).join("；")
+    : "";
   const contextText = context
-    ? "\n目前研究鳥種：" + String(context.species || "待確認").slice(0, 100) +
+    ? "\n目前研究鳥種：" + String(context.species || "未指定").slice(0, 100) +
+      "\n學名：" + String(context.scientific || "").slice(0, 160) +
+      "\n拍攝／觀察地點：" + String(context.location || "").slice(0, 180) +
       "\n辨識上下文：" + String(context.detail || "").slice(0, 3000) +
+      (candidateText ? "\n辨識候選：" + candidateText.slice(0, 1000) : "") +
       (context.notes ? "\n使用者現場觀察備註：" + String(context.notes).slice(0, 2000) : "")
-    : (context?.notes ? "\n使用者現場觀察備註：" + String(context.notes).slice(0, 2000) : "");
+    : "";
   const messages = [{ role: "system", content: system + contextText }];
   if (history.length) {
     messages.push(...history);
