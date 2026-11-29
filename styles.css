@@ -101,3 +101,95 @@ button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible,te
 .regional-species-row a{font-size:11px;color:#39745a;text-decoration:none}
 .regional-species-row .regional-select{flex-shrink:0;align-self:center}
 @media(max-width:520px){.regional-species-row{flex-direction:column}.regional-species-row .regional-select{align-self:flex-start}}
+
+
+/* ===== BirdScope soft Korean editorial refresh ===== */
+:root{
+ --ink:#343b38;--green:#6f9181;--green2:#e8eee8;--orange:#d99c91;
+ --paper:#f8f7f4;--muted:#929a94;--line:#eceae5;--white:#fff;
+ --shadow:0 10px 30px rgba(67,73,65,.055);
+}
+body{background:#f8f7f4;color:#424944;font-family:'Noto Sans KR','Noto Sans TC',sans-serif;letter-spacing:-.15px}
+.sidebar{background:#fff;color:#414943;border-right:1px solid #eeece7;box-shadow:4px 0 24px #41494308}
+.brand{color:#37433c;padding-bottom:34px}
+.brand-mark{background:#f3e8e5;color:#9a746d;border-radius:15px}
+.brand small{color:#a6aaa3;letter-spacing:2.1px}
+.side-label,.nav-group-label{color:#b0aaa1}
+.nav-link{color:#7c847e;border-radius:12px}
+.nav-link i{color:#a4aaa3}
+.nav-link:hover,.nav-link.active{background:#f4f1ed;color:#495c50}
+.nav-link.active{box-shadow:inset 3px 0 #d9a49a}
+.location-card{border:1px solid #eeece7;background:#faf9f6;color:#58635b}
+.location-card small{color:#9b9f98}
+.pulse{background:#91b5a0;box-shadow:0 0 0 4px #91b5a01c}
+.side-ghost{border-color:#e8e5de;color:#7d827b;background:#faf9f6;border-radius:12px}
+.main{background:#f8f7f4}
+.topbar{background:#ffffffeb;border-bottom-color:#eeece7}
+.breadcrumb b{color:#586e61}
+.status-pill{background:#eef3ed;color:#698575;border-radius:30px}
+.avatar{background:#f2e6e2;color:#98756e}
+.content{max-width:1480px;padding-top:34px}
+.hero{background:linear-gradient(118deg,#e9eee8 0%,#f5e9e5 100%);border:1px solid #e8e7df;border-radius:25px;color:#48534b;min-height:320px}
+.hero .eyebrow{color:#8c9b8e}
+.hero h1{color:#414b44;font-weight:700;letter-spacing:-1.2px}
+.hero h1 span{color:#bd887e}
+.hero p{color:#77827a}
+.hero .btn-outline{border-color:#c9c9bd;color:#657268}
+.orbit{border-color:#ffffffa8}.orbit-two{border-color:#ffffff91}
+.bird-emoji{filter:drop-shadow(0 18px 20px #7e8d7a22)}
+.float-tag{background:#ffffffd9;color:#64766a;border:1px solid #ffffff;border-radius:13px;box-shadow:0 8px 24px #7c887b12}
+.btn{border-radius:999px;padding:11px 19px;letter-spacing:.1px}
+.btn-primary{background:#789786;color:white;box-shadow:0 5px 14px #78978625}
+.btn-primary:hover{background:#688977}
+.btn-outline{border-color:#deded5;color:#6b766d;background:#fff}
+.btn-light{background:#fff;color:#687c6e}
+.section-heading{margin-top:36px}
+.section-heading h2,.page-title h1{color:#46554a;letter-spacing:-.6px}
+.stat-card,.panel{border-color:#eeece7;border-radius:18px;box-shadow:0 8px 26px rgba(72,78,69,.045)}
+.stat-card{background:#fff;padding:19px}
+.stat-icon{border-radius:12px}
+.home-grid{gap:16px}
+.quick-item{border-radius:15px;background:#faf9f6;border-color:#eeece7}
+.quick-item:hover{background:#f2f3ed;border-color:#dfe6dc}
+.page-title{margin-bottom:24px}
+.page-title h1{font-size:27px;font-weight:700}
+.page-title p{color:#929991}
+.title-illustration{background:#f2e8e3;border-radius:20px}
+.library-intro,.filter-panel{border:1px solid #eeece7;border-radius:17px;background:#fff}
+.library-live{color:#789181}
+.input,select.input,.textarea{border:1px solid #e8e6df;border-radius:12px;background:#fff;color:#4b554e}
+.input:focus,.textarea:focus{outline:none;border-color:#a7b9aa;box-shadow:0 0 0 3px #a7b9aa20}
+.chip{border-radius:999px;border-color:#e9e6df;background:#fff;color:#7e877f}
+.chip.active{background:#eaf0e9;border-color:#dce7dc;color:#607d69}
+.bird-card{border:1px solid #eeece7;border-radius:17px;box-shadow:0 7px 22px #555c4e08;overflow:hidden}
+.bird-card:hover{transform:translateY(-3px);box-shadow:0 13px 30px #555c4e12}
+.bird-card-body{padding:16px}
+.bird-card h3{color:#48574c}
+.bird-tag{border-radius:99px;background:#f0f2ec;color:#7b8c7b}
+.dropzone{border:1.5px dashed #d8ddd3;border-radius:18px;background:#fbfaf7}
+.dropzone:hover{border-color:#9db3a1;background:#f8faf6}
+.upload-symbol{background:#f1e7e2;color:#b07e75;border-radius:50%}
+.result-panel{background:#fff}
+.result-placeholder{border-radius:16px;background:#faf9f6;color:#8b948c}
+.identify-lead{background:linear-gradient(135deg,#edf2eb,#f8eeeb);border-color:#e7e9df;border-radius:18px}
+.identify-lead h3{color:#526c5a}
+.candidate-panel-clean,.regional-species-panel,.vision-summary{border-color:#eeece7;border-radius:16px}
+.candidate-rank{background:#edf1e9;color:#718875}
+.candidate-select{border-color:#e6e5dd;border-radius:999px;color:#748678}
+.candidate-select.selected{background:#789786;border-color:#789786}
+.vision-summary{background:#fbfaf7}
+.field-label{color:#6d796f}
+.data-table{border-radius:14px;overflow:hidden}
+.data-table th{background:#f4f3ee;color:#758076}
+.data-table td{border-color:#efede7}
+.modal-card,.modal-content{border-radius:22px}
+a{transition:color .2s}
+@media(max-width:780px){
+ .sidebar{background:#fff;box-shadow:12px 0 35px #303a3020}
+ .content{padding:22px 16px}
+ .hero{padding:28px 24px;min-height:290px}
+ .hero-art{opacity:.45;right:-10%;width:55%}
+ .hero h1{font-size:27px}
+ .topbar{padding:0 16px}
+ .status-pill{display:none}
+}
