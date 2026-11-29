@@ -330,14 +330,24 @@ if($('#runIdentify'))$('#runIdentify').onclick=async()=>{
   });
   const json=await res.json();
   if(!res.ok)throw Error(json.error||'AI 辨識失敗');
-  const answer=json.answer||json.result||JSON.stringify(json,null,2);
-  const speciesGuess=(answer.match(/(?:可能物種|可能是|鳥種|辨識結果)[:：]?([^\\n。；]+)/)||[])[1]?.trim()||'待確認鳥種';
-  localStorage.setItem('birdscope_last_identification',JSON.stringify({species:speciesGuess,detail:answer}));
-  $('#identifyResult').innerHTML=`<div class="result-text">${escapeHTML(answer)}</div>
-  <p class="small muted">模型：${escapeHTML(json.model||'Cloudflare Workers AI')} · AI 結果為候選判讀，請再以可靠資料查證。</p>
-  <button class="btn btn-outline" id="saveIdentified" style="margin-top:10px">將辨識結果帶入調查表</button>
-  <button class="btn btn-primary" id="discussIdentified" style="margin:10px 0 0 8px">與 AI 深入討論這隻鳥</button>`;
-  $('#discussIdentified').onclick=()=>{window.BirdScopeAssistant?.setContext(speciesGuess,answer);window.BirdScopeAssistant?.open()};
+  const answer=json.answer||json.result||'視覺模型未提供文字說明。';
+  const candidates=Array.isArray(json.classifier?.candidates)?json.classifier.candidates:[];
+  const speciesGuess=candidates[0]?.commonName||candidates[0]?.scientificName||'待確認鳥種';
+  const candidateHtml=candidates.length?'<section class="candidate-panel"><div class="candidate-heading"><b>專用鳥類分類模型 · 前五名候選</b><span>模型排序，非最終鑑定</span></div>'+candidates.map((c,i)=>'<div class="candidate-row"><span class="candidate-rank">'+(i+1)+'</span><div class="candidate-name"><b>'+escapeHTML(c.commonName||'未提供中文名')+'</b><small>'+escapeHTML(c.scientificName||'學名待補')+'</small></div><strong>'+(c.score===null?'—':(c.score*100).toFixed(1)+'%')+'</strong><button type="button" class="candidate-select" data-candidate="'+i+'">選用</button></div>').join('')+'<p class="small muted">分數是分類模型輸出，不等於經台灣野外資料校準的正確率。</p></section>':'<section class="classifier-unavailable"><b>專用鳥類分類器尚未連線</b><p>目前先由視覺模型分析鳥類外觀與可見特徵；這不是精細物種分類，因此不會將模型文字猜測當成辨識結果。</p><small>分類器狀態：'+escapeHTML(json.classifier?.status||'not_configured')+'</small></section>';
+  const detail=answer+(candidates.length?'\\n分類模型候選：'+candidates.map(c=>(c.commonName||'')+' '+(c.scientificName||'')+' '+(c.score??'')).join('；'):'\\n目前尚無專用物種分類結果。');
+  localStorage.setItem('birdscope_last_identification',JSON.stringify({species:speciesGuess,detail,confirmed:false,candidates}));
+  $('#identifyResult').innerHTML=candidateHtml+'<div class="result-text"><b>照片特徵分析</b><br>'+escapeHTML(answer)+'</div>'+
+  '<p class="small muted">視覺模型：'+escapeHTML(json.model||'Cloudflare Workers AI')+' · 分類器：'+(json.classifier?.available?'已連線':'尚未設定')+' · 所有候選都需人工確認。</p>'+
+  '<button class="btn btn-outline" id="saveIdentified" style="margin-top:10px">將選定鳥種帶入調查表</button>'+
+  '<button class="btn btn-primary" id="discussIdentified" style="margin:10px 0 0 8px">與 AI 深入討論</button>';
+  $('.candidate-select').forEach(b=>b.onclick=()=>{
+   const c=candidates[Number(b.dataset.candidate)];if(!c)return;
+   $('.candidate-select').forEach(x=>x.classList.remove('selected'));b.classList.add('selected');
+   const chosen=c.commonName||c.scientificName||'待確認鳥種';
+   localStorage.setItem('birdscope_last_identification',JSON.stringify({species:chosen,scientific:c.scientificName||'',detail,confirmed:false,candidates,selectedIndex:Number(b.dataset.candidate)}));
+   toast('已選擇候選鳥種：'+chosen+'；尚未經人工確認');
+  });
+  $('#discussIdentified').onclick=()=>{window.BirdScopeAssistant?.setContext(speciesGuess,detail);window.BirdScopeAssistant?.open()};
   $('#saveIdentified').onclick=()=>{
    const first=answer.split(/[\n。；]/)[0].replace(/^.*?(可能物種|可能是|鳥種|辨識結果)[:：]?/,'').trim().slice(0,50);
    $('#recSpecies').value=first||'待確認鳥種';
