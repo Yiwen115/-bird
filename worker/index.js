@@ -71,8 +71,31 @@ export default {
     const body=await request.json();const image=body.image;
     if(typeof image!=='string'||!image.startsWith('data:image/'))return json({error:'請提供 base64 圖片資料。'},400);
     if(image.length>12_000_000)return json({error:'圖片太大，請壓縮至 8MB 以下。'},413);
-    const answer=await env.AI.run('@cf/moondream/moondream3.1-9B-A2B',{task:'query',image,question:`請用繁體中文分析這張照片。任務是鳥類生態觀察：1.先判斷畫面是否有鳥類；2.描述可見的體型、羽色、嘴形、腳、姿態及其他辨識特徵；3.列出最多三個可能物種（若無法可靠判斷，請明確說未知，不要猜測）；4.說明需要哪些角度、地點或聲音資訊才能確認；5.提醒使用者這不是正式物種鑑定。觀察地點：${String(body.location||'未提供').slice(0,160)}。請分段回答，勿捏造信心百分比。`,reasoning:false,max_tokens:900,temperature:0.2});
-    return json({ok:true,model:'@cf/moondream/moondream3.1-9B-A2B',answer:answer.answer||answer.caption||JSON.stringify(answer)});
+    // Optional dedicated bird classifier. The endpoint must return
+    // { candidates: [{ scientificName, commonName, score, taxonId? }] }.
+    // Keep its token in a Worker secret; never expose it to the browser.
+    let classifier={available:false,status:'not_configured',candidates:[]};
+    if(env.BIRD_CLASSIFIER_URL){
+     try{
+      const headers={'Content-Type':'application/json'};
+      if(env.BIRD_CLASSIFIER_TOKEN)headers.Authorization='Bearer '+env.BIRD_CLASSIFIER_TOKEN;
+      const response=await fetch(env.BIRD_CLASSIFIER_URL,{
+       method:'POST',headers,body:JSON.stringify({image,location:String(body.location||'').slice(0,160),topK:5}),
+       signal:AbortSignal.timeout(25000)
+      });
+      if(!response.ok)throw new Error('分類服務 HTTP '+response.status);
+      const payload=await response.json();
+      const candidates=Array.isArray(payload.candidates)?payload.candidates.slice(0,5).map(c=>({
+       scientificName:String(c.scientificName||'').slice(0,120),
+       commonName:String(c.commonName||'').slice(0,100),
+       score:Number.isFinite(Number(c.score))?Math.max(0,Math.min(1,Number(c.score))):null,
+       taxonId:c.taxonId?String(c.taxonId).slice(0,80):null
+      })).filter(c=>c.scientificName||c.commonName):[];
+      classifier={available:candidates.length>0,status:candidates.length?'ready':'empty',candidates};
+     }catch(e){classifier={available:false,status:'unavailable',candidates:[],error:String(e?.message||e).slice(0,180)};}
+    }
+    const answer=await env.AI.run('@cf/moondream/moondream3.1-9B-A2B',{task:'query',image,question:`請用繁體中文分析這張照片。任務是鳥類生態觀察：1.先判斷畫面是否有鳥類；2.描述可見的體型、羽色、嘴形、腳、姿態及其他辨識特徵；3.不要自行編造物種名稱或信心百分比；4.說明照片是否清楚、是否有多隻鳥及需要補充哪些角度；5.提醒使用者這不是正式物種鑑定。觀察地點：${String(body.location||'未提供').slice(0,160)}。請分段回答。`,reasoning:false,max_tokens:900,temperature:0.2});
+    return json({ok:true,model:'@cf/moondream/moondream3.1-9B-A2B',answer:answer.answer||answer.caption||JSON.stringify(answer),classifier});
    }catch(e){return json({error:'Workers AI 辨識服務發生錯誤：'+(e?.message||'未知錯誤')},502)}
   }
   if(url.pathname==='/api/chat'&&request.method==='POST'){
