@@ -1,7 +1,7 @@
 /* BirdScope AI V3 - persistent, bird-aware chat UI */
 (()=>{
  const WORKER='https://bird.yiwen951127.workers.dev';
- const KEY='birdscope_ai_chat_v3',CTX='birdscope_ai_context_v3';
+ const KEY='birdscope_ai_chat_v3',CTX='birdscope_ai_context_v3',NOTE='birdscope_field_notes_v1';
  const $=s=>document.querySelector(s);
  function readStored(key,fallback){try{const value=JSON.parse(localStorage.getItem(key)||'null');return value??fallback}catch(_){return fallback}}
  let messages=readStored(KEY,[]);
@@ -13,11 +13,11 @@
  const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
  function render(){
   const host=$('#assistantMessages');if(!host)return;
-  host.innerHTML=messages.length?'': '<div class="assistant-welcome">你好！可以問我鳥類的棲地、食物、繁殖、遷徙、辨識特徵或生態調查方法。</div>';
+  host.innerHTML=messages.length?'': '<div class="assistant-welcome">想了解哪一種鳥？可以從上方問題開始。</div>';
   messages.forEach(m=>{const el=document.createElement('div');el.className='assistant-message '+(m.role==='user'?'user':'assistant');el.textContent=m.content;host.append(el)});
   host.scrollTop=host.scrollHeight;
   $('#assistantSubject').textContent=context?.species||'尚未指定研究鳥種';
-  $('#assistantContext').textContent=context?.detail||'你可以先到「AI 照片辨識」分析照片，再把辨識結果帶到這裡討論。';
+  $('#assistantContext').textContent=context?.detail||'可從照片辨識帶入鳥種，或直接開始提問。';
  }
  function setContext(species,detail){
   context={species:String(species||'待確認鳥種').slice(0,100),detail:String(detail||'').slice(0,5000)};
@@ -28,6 +28,25 @@
   const raw=localStorage.getItem('birdscope_last_identification');
   if(!raw){alert('尚無最近的辨識結果，請先到 AI 照片辨識分析照片。');return}
   try{const d=JSON.parse(raw);setContext(d.species,d.detail)}catch(e){alert('無法讀取辨識結果，請重新辨識。')}
+ });
+ const notes=$('#assistantNotes');
+ if(notes){
+  notes.value=localStorage.getItem(NOTE)||'';
+  notes.addEventListener('input',()=>{
+   localStorage.setItem(NOTE,notes.value);
+   const status=$('#assistantNotesStatus');if(status)status.textContent='已自動儲存';
+  });
+ }
+ $('#assistantCopyNotes')?.addEventListener('click',async()=>{
+  const value=notes?.value||'';
+  if(!value.trim()){alert('目前沒有備註可以複製。');return}
+  try{await navigator.clipboard.writeText(value);$('#assistantNotesStatus').textContent='已複製備註'}
+  catch(_){notes.focus();notes.select();document.execCommand('copy');$('#assistantNotesStatus').textContent='已複製備註'}
+ });
+ $('#assistantPrompts')?.addEventListener('click',e=>{
+  const button=e.target.closest('.assistant-prompt');if(!button)return;
+  const input=$('#assistantInput');if(!input)return;
+  input.value=button.textContent.trim();input.focus();
  });
  $('#assistantClear')?.addEventListener('click',()=>{
   if(!confirm('確定清除這個瀏覽器中的 AI 對話紀錄？'))return;
