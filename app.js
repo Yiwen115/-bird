@@ -340,9 +340,9 @@ if($('#runIdentify'))$('#runIdentify').onclick=async()=>{
   '<p class="small muted">視覺模型：'+escapeHTML(json.model||'Cloudflare Workers AI')+' · 分類器：'+(json.classifier?.available?'已連線':'尚未設定')+' · 所有候選都需人工確認。</p>'+
   '<button class="btn btn-outline" id="saveIdentified" style="margin-top:10px">將選定鳥種帶入調查表</button>'+
   '<button class="btn btn-primary" id="discussIdentified" style="margin:10px 0 0 8px">與 AI 深入討論</button>';
-  $('.candidate-select').forEach(b=>b.onclick=()=>{
+  $$('.candidate-select').forEach(b=>b.onclick=()=>{
    const c=candidates[Number(b.dataset.candidate)];if(!c)return;
-   $('.candidate-select').forEach(x=>x.classList.remove('selected'));b.classList.add('selected');
+   $$('.candidate-select').forEach(x=>x.classList.remove('selected'));b.classList.add('selected');
    const chosen=c.commonName||c.scientificName||'待確認鳥種';
    localStorage.setItem('birdscope_last_identification',JSON.stringify({species:chosen,scientific:c.scientificName||'',detail,confirmed:false,candidates,selectedIndex:Number(b.dataset.candidate)}));
    toast('已選擇候選鳥種：'+chosen+'；尚未經人工確認');
