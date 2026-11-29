@@ -273,9 +273,13 @@ if($('#runIdentify'))$('#runIdentify').onclick=async()=>{
   const json=await res.json();
   if(!res.ok)throw Error(json.error||'AI 辨識失敗');
   const answer=json.answer||json.result||JSON.stringify(json,null,2);
+  const speciesGuess=(answer.match(/(?:可能物種|可能是|鳥種|辨識結果)[:：]?([^\\n。；]+)/)||[])[1]?.trim()||'待確認鳥種';
+  localStorage.setItem('birdscope_last_identification',JSON.stringify({species:speciesGuess,detail:answer}));
   $('#identifyResult').innerHTML=`<div class="result-text">${escapeHTML(answer)}</div>
   <p class="small muted">模型：${escapeHTML(json.model||'Cloudflare Workers AI')} · AI 結果為候選判讀，請再以可靠資料查證。</p>
-  <button class="btn btn-outline" id="saveIdentified" style="margin-top:10px">將辨識結果帶入調查表</button>`;
+  <button class="btn btn-outline" id="saveIdentified" style="margin-top:10px">將辨識結果帶入調查表</button>
+  <button class="btn btn-primary" id="discussIdentified" style="margin:10px 0 0 8px">與 AI 深入討論這隻鳥</button>`;
+  $('#discussIdentified').onclick=()=>{window.BirdScopeAssistant?.setContext(speciesGuess,answer);window.BirdScopeAssistant?.open()};
   $('#saveIdentified').onclick=()=>{
    const first=answer.split(/[\n。；]/)[0].replace(/^.*?(可能物種|可能是|鳥種|辨識結果)[:：]?/,'').trim().slice(0,50);
    $('#recSpecies').value=first||'待確認鳥種';
