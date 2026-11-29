@@ -410,7 +410,7 @@ function createClassifierFallback(classifier, vision) {
     (top.score !== null ? "\n分類器分數：" + (top.score * 100).toFixed(1) + "%" : "") +
     "\n\n照片特徵分析暫時無法取得。\nMoondream 狀態：" +
     (vision.error || "視覺分析暫時無法完成") +
-    "\n\n請注意：分類器候選結果仍需人工核對，不代表正式物種鑑定。";
+    "\n\n以上為照片初步辨識候選，可搭配外觀特徵與拍攝地點進一步縮小範圍。";
 }
 
 export default {
