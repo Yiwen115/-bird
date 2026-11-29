@@ -323,7 +323,15 @@ function birdCandidateNames(candidate){
  const aliases={
   "steller's jay":{zh:'冠藍鴉',scientific:'Cyanocitta stelleri'},
   "steller’s jay":{zh:'冠藍鴉',scientific:'Cyanocitta stelleri'},
-  "magpie":{zh:'喜鵲（種類待確認）',scientific:'',scientificLabel:'此名稱未細分到單一物種'},
+  "magpie":{zh:'鵲類（種類待確認）',scientific:'',scientificLabel:'Nyckel 僅回傳 Magpie，尚未細分物種'},
+  "magpies":{zh:'鵲類（種類待確認）',scientific:'',scientificLabel:'Nyckel 僅回傳 Magpie，尚未細分物種'},
+  "taiwan blue magpie":{zh:'臺灣藍鵲',scientific:'Urocissa caerulea'},
+  "formosan blue magpie":{zh:'臺灣藍鵲',scientific:'Urocissa caerulea'},
+  "formosan magpie":{zh:'臺灣藍鵲',scientific:'Urocissa caerulea'},
+  "oriental magpie":{zh:'喜鵲',scientific:'Pica serica'},
+  "azure-winged magpie":{zh:'灰喜鵲',scientific:'Cyanopica cyanus'},
+  "gray treepie":{zh:'樹鵲',scientific:'Dendrocitta formosae'},
+  "blue magpie":{zh:'藍鵲類（種類待確認）',scientific:'',scientificLabel:'此名稱未細分到單一物種'},
   "bluebird":{zh:'藍鳥類（種類待確認）',scientific:'',scientificLabel:'此名稱未細分到單一物種'},
   "blue jay":{zh:'藍松鴉',scientific:'Cyanocitta cristata'},
   "green jay":{zh:'綠松鴉',scientific:'Cyanocorax yncas'}
@@ -401,6 +409,11 @@ if($('#runIdentify'))$('#runIdentify').onclick=async()=>{
    }).join('')+
    '<p class="candidate-note">分數僅供候選排序參考，不代表物種鑑定正確率。</p></section>':
    '<section class="classifier-unavailable classifier-unavailable-clean"><b>暫時沒有找到合適的鳥種候選</b><p>請嘗試使用鳥體完整、對焦清楚且光線充足的照片重新辨識。</p></section>';
+  const regionalSuggestions=Array.isArray(json.speciesSuggestions)?json.speciesSuggestions:[];
+  const regionalHtml=regionalSuggestions.length?
+   '<section class="candidate-panel regional-species-panel"><div class="candidate-heading"><b>台灣地區物種參考</b><span>非模型分類結果，不代表已確認</span></div>'+
+   regionalSuggestions.map((s,i)=>'<div class="regional-species-row"><div><b>'+escapeHTML(s.name)+'</b><small>'+escapeHTML(s.englishName||'')+'</small><small class="candidate-latin">'+escapeHTML(s.scientificName||'')+'</small><p>'+escapeHTML(s.note||'')+'</p><a href="'+escapeHTML(s.sourceUrl||'#')+'" target="_blank" rel="noopener">查閱物種資料 ↗</a></div><button type="button" class="candidate-select regional-select" data-regional-candidate="'+i+'">選作觀察候選</button></div>').join('')+
+   '</section>':'';
   const visionHtml=answer?
    '<section class="vision-summary"><h4>照片觀察</h4><p>'+escapeHTML(answer).replace(/\n/g,'<br>')+'</p></section>':
    '<section class="vision-summary vision-summary-muted"><h4>照片觀察</h4><p>這次沒有取得足夠的外觀描述；你仍可先參考上方候選，或上傳更清晰的照片再次分析。</p></section>';
@@ -409,15 +422,25 @@ if($('#runIdentify'))$('#runIdentify').onclick=async()=>{
     (first.english?'<p>'+escapeHTML(first.english)+'</p>':'')+
     (first.scientific?'<em>'+escapeHTML(first.scientific)+'</em>':'')+
     '<span class="identify-caution">尚待核對</span></div>':'')+
-   candidateHtml+visionHtml+
+   candidateHtml+regionalHtml+visionHtml+
    '<div class="identify-actions"><button class="btn btn-outline" id="saveIdentified">帶入觀察紀錄</button><button class="btn btn-primary" id="discussIdentified">詢問 AI 鳥類助理</button></div>';
-  $$('.candidate-select').forEach(b=>b.onclick=()=>{
+  $('.candidate-select[data-candidate]').forEach(b=>b.onclick=()=>{
    const index=Number(b.dataset.candidate),c=enriched[index];if(!c)return;
    $$('.candidate-select').forEach(x=>x.classList.remove('selected'));b.classList.add('selected');
    localStorage.setItem('birdscope_last_identification',JSON.stringify({
     species:c.chinese,scientific:c.scientific,detail,confirmed:false,candidates:enriched,selectedIndex:index
    }));
    toast('已選擇「'+c.chinese+'」，仍待確認');
+  });
+  $('.regional-select').forEach(b=>b.onclick=()=>{
+   const s=regionalSuggestions[Number(b.dataset.regionalCandidate)];if(!s)return;
+   const saved=JSON.parse(localStorage.getItem('birdscope_last_identification')||'{}');
+   const regionalDetail='區域物種參考：'+s.name+'（'+s.scientificName+'）。'+(s.note||'')+' 此為參考候選，並非 Nyckel 分類器已確認結果。';
+   localStorage.setItem('birdscope_last_identification',JSON.stringify({
+    ...saved,species:s.name,scientific:s.scientificName,detail:(saved.detail||'')+'\\n'+regionalDetail,
+    confirmed:false,selectedRegionalSuggestion:true
+   }));
+   toast('已選擇「'+s.name+'」作為觀察候選，仍待確認');
   });
   $('#discussIdentified').onclick=()=>{
    const saved=JSON.parse(localStorage.getItem('birdscope_last_identification')||'{}');
