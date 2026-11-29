@@ -326,7 +326,7 @@ async function getTaiwanBirds() {
 async function searchTaiwanSpecies(query) {
   const q = String(query || "").trim().slice(0, 100);
   if (q.length < 2) throw new Error("請輸入至少 2 個字的鳥類名稱。");
-  const isBlueMagpieQuery = /臺灣藍鵲|台灣藍鵲|藍鵲|taiwan blue magpie|formosan blue magpie|urocissa\\s+caerulea/i.test(q);
+  const isBlueMagpieQuery = /臺灣藍鵲|台灣藍鵲|藍鵲|taiwan blue magpie|formosan blue magpie|urocissa\s+caerulea/i.test(q);
   const api = new URL("https://www.tbn.org.tw/api/v26/taxon");
   api.searchParams.set("name", q);
   api.searchParams.set("taxonGroup", "birds");
@@ -359,7 +359,6 @@ async function searchTaiwanSpecies(query) {
     categoryIUCN: item.categoryIUCN || null,
     sourceUrl: item.taxonUUID ? "https://www.tbn.org.tw/taxa/" + item.taxonUUID : null
   }));
-  const isBlueMagpieQuery = /臺灣藍鵲|台灣藍鵲|藍鵲|taiwan blue magpie|formosan blue magpie|urocissa\s+caerulea/i.test(q);
   if (isBlueMagpieQuery && !mapped.some(item =>
     String(item.scientificName || "").toLowerCase() === TAIWAN_BLUE_MAGPIE.scientificName.toLowerCase()
   )) mapped.unshift({ ...TAIWAN_BLUE_MAGPIE });
