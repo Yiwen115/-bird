@@ -193,3 +193,99 @@ a{transition:color .2s}
  .topbar{padding:0 16px}
  .status-pill{display:none}
 }
+
+
+/* BirdScope 2026 visual polish: readable identification workspace + real guide photos */
+.identify-layout{
+ display:grid;grid-template-columns:minmax(280px,.78fr) minmax(0,1.22fr);
+ align-items:start;gap:22px
+}
+.upload-panel,.result-panel{padding:24px;border-radius:22px}
+.upload-panel{position:sticky;top:86px}
+.result-panel{min-width:0;min-height:520px}
+.result-panel>.panel-head{padding-bottom:16px;margin-bottom:18px;border-bottom:1px solid #f0eee8}
+.result-panel .panel-head h3{font-size:17px;letter-spacing:-.3px}
+#identifyResult{display:grid;gap:14px}
+.identify-lead{
+ position:relative;padding:25px 24px;margin:0;border:1px solid #e9e7df;
+ background:linear-gradient(135deg,#edf2eb 0%,#f8eeeb 100%);border-radius:20px;
+ box-shadow:0 10px 28px rgba(82,91,78,.06)
+}
+.identify-lead:after{content:"BIRDSCOPE · FIELD NOTE";position:absolute;right:18px;top:18px;font-size:8px;letter-spacing:1.3px;color:#a1aaa0}
+.identify-lead-label{font-size:10px;letter-spacing:1px;color:#879889;text-transform:uppercase}
+.identify-lead h3{font-size:28px;margin:10px 0 4px;color:#526b5a;letter-spacing:-.8px}
+.identify-lead p{font-size:13px;margin:0;color:#77877a}
+.identify-lead em{font-size:12px;color:#929b91}
+.identify-caution{background:#fff;border:1px solid #eee8db;color:#a17c54;padding:6px 11px;border-radius:30px}
+.candidate-panel-clean,.regional-species-panel,.vision-summary{
+ padding:19px 20px;margin:0;border:1px solid #eeece7;border-radius:18px;background:#fff;
+ box-shadow:0 7px 22px rgba(72,78,69,.035)
+}
+.candidate-heading{margin-bottom:12px}
+.candidate-heading b{font-size:14px;color:#52675a}
+.candidate-heading span{font-size:10px;color:#a0a59d}
+.candidate-row{
+ display:grid;grid-template-columns:30px minmax(0,1fr) auto auto;align-items:center;
+ gap:12px;padding:13px 0;border-top:1px solid #f0efe9
+}
+.candidate-rank{width:28px;height:28px;background:#f1f2ec;color:#81917e;font-size:11px}
+.candidate-name{gap:4px}
+.candidate-name b{font-size:13px;color:#4d5e51}
+.candidate-name small{font-size:10px;color:#939b92}
+.candidate-row>strong{font-size:13px;color:#718c79;font-variant-numeric:tabular-nums}
+.candidate-select{padding:7px 13px;background:#faf9f6;border-color:#e9e6df;color:#718477;font-size:10px}
+.candidate-select:hover{background:#edf2eb;border-color:#dce6dc}
+.candidate-select.selected{background:#789786;color:white;border-color:#789786}
+.candidate-note{margin-top:12px;padding-top:10px;border-top:1px solid #f0efe9;color:#a0a49c;font-size:10px}
+.vision-summary{background:#faf9f6}
+.vision-summary h4{font-size:13px;letter-spacing:.2px;color:#687e6e;margin-bottom:9px}
+.vision-summary p{font-size:12px;line-height:2;color:#68736b}
+.identify-actions{padding-top:3px}
+.identify-actions .btn{min-height:43px;padding-inline:20px}
+.bird-grid{grid-template-columns:repeat(3,minmax(0,1fr));gap:20px}
+.bird-card{display:flex;flex-direction:column;background:#fff;border-radius:18px;overflow:hidden;border:1px solid #eeece7;box-shadow:0 7px 24px rgba(72,78,69,.045);transition:transform .2s,box-shadow .2s}
+.bird-card:hover{transform:translateY(-4px);box-shadow:0 15px 32px rgba(72,78,69,.09)}
+.bird-card>img,.bird-card>.bird-art{display:block;width:100%;height:205px;object-fit:cover}
+.bird-card-photo{display:block;width:100%;height:205px;object-fit:cover;background:#f1f1eb}
+.bird-art-photo{
+ display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;
+ color:#9aab9b;background:linear-gradient(145deg,#edf1e9,#f8f0eb);
+}
+.bird-art-photo>span{display:grid;place-items:center;width:54px;height:54px;border-radius:50%;background:#ffffffb8;color:#91a391;font-size:25px}
+.bird-art-photo small{font-size:10px;color:#929e91}
+.bird-art-unavailable{background:linear-gradient(145deg,#f3f1eb,#f7f5f0)}
+.bird-card-body{display:flex;flex:1;flex-direction:column;padding:17px}
+.bird-card-meta{margin-bottom:10px}
+.bird-card h3{font-size:16px;line-height:1.5;color:#4b5c50}
+.bird-card em{font-size:11px;color:#929b91}
+.bird-card-taxonomy{font-size:10px;color:#9aa198}
+.bird-card-actions{margin-top:auto}
+.photo-credit{font-size:9px;background:#faf9f6;color:#a0a49c;padding:7px 12px}
+.library-section{margin-top:34px}
+.library-section-head{margin-bottom:17px}
+.library-section-head h2{font-size:19px;color:#4e6153}
+.library-section-head p{font-size:11px;color:#9ba198}
+@media(max-width:1050px){
+ .identify-layout{grid-template-columns:minmax(250px,.72fr) minmax(0,1.28fr);gap:15px}
+ .upload-panel,.result-panel{padding:18px}
+ .bird-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+}
+@media(max-width:780px){
+ .identify-layout{grid-template-columns:1fr}
+ .upload-panel{position:static}
+ .result-panel{min-height:0}
+ .bird-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:13px}
+ .bird-card>img,.bird-card>.bird-art,.bird-card-photo{height:165px}
+}
+@media(max-width:520px){
+ .upload-panel,.result-panel{padding:15px;border-radius:17px}
+ .identify-lead{padding:20px 17px}
+ .identify-lead:after{display:none}
+ .identify-lead h3{font-size:24px}
+ .candidate-panel-clean,.regional-species-panel,.vision-summary{padding:15px}
+ .candidate-row{grid-template-columns:26px minmax(0,1fr) auto;gap:8px}
+ .candidate-row>strong{grid-column:2;grid-row:2;font-size:11px}
+ .candidate-select{grid-column:3;grid-row:1 / span 2}
+ .bird-grid{grid-template-columns:1fr}
+ .bird-card>img,.bird-card>.bird-art,.bird-card-photo{height:220px}
+}
