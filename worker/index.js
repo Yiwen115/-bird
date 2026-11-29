@@ -8,6 +8,57 @@ const VISION_MODEL = "@cf/moondream/moondream3.1-9B-A2B";
 const TEXT_MODEL = "@cf/google/gemma-4-26b-a4b-it";
 const DEFAULT_NYCKEL_FUNCTION_ID = "ma2l6fe81f51o4ue";
 
+const TAIWAN_BLUE_MAGPIE = {
+  id: "tw-curated-urocissa-caerulea",
+  name: "臺灣藍鵲",
+  scientificName: "Urocissa caerulea",
+  rank: "種",
+  family: "Corvidae",
+  order: "Passeriformes",
+  genus: "Urocissa",
+  endemism: "臺灣特有種",
+  nativeness: "臺灣特有",
+  protectedStatusTW: "其他應予保育之野生動物（III）",
+  categoryIUCN: null,
+  sourceUrl: "https://www.forest.gov.tw/file/68920"
+};
+
+function isGenericMagpie(candidate) {
+  const name = String(candidate?.commonName || candidate?.scientificName || "")
+    .trim().toLowerCase().replace(/[_-]+/g, " ").replace(/\\s+/g, " ");
+  return ["magpie", "magpies", "喜鵲", "鵲"].includes(name);
+}
+
+function buildRegionalSpeciesSuggestions(candidates, location) {
+  const isTaiwanLocation = /臺灣|台灣|taiwan|淡江|新北|台北|臺北|板橋|桃園|新竹|台中|臺中|台南|臺南|高雄/i.test(String(location || ""));
+  if (!isTaiwanLocation || !candidates.some(isGenericMagpie)) return [];
+  return [{
+    name: "臺灣藍鵲",
+    englishName: "Taiwan Blue Magpie",
+    scientificName: "Urocissa caerulea",
+    family: "鴉科（Corvidae）",
+    endemic: true,
+    note: "臺灣特有種；成鳥頭、頸及上胸黑色，身體藍色，嘴與腳紅色，中央尾羽特長且尾端白色。需由照片特徵核對，並非 Nyckel 已確認的物種。",
+    sourceUrl: "https://www.forest.gov.tw/file/68920"
+  }, {
+    name: "喜鵲",
+    englishName: "Oriental Magpie",
+    scientificName: "Pica serica",
+    family: "鴉科（Corvidae）",
+    endemic: false,
+    note: "臺灣亦有紀錄的引進種；需依照片特徵與分布資料另行確認。",
+    sourceUrl: "https://www.bird.org.tw/sites/default/files/field/file/download/2023%E5%B9%B4%E8%87%BA%E7%81%A3%E9%B3%A5%E9%A1%9E%E5%90%8D%E9%8C%84%2020240624%E4%BF%AE%E6%AD%A3_0.pdf"
+  }, {
+    name: "樹鵲",
+    englishName: "Gray Treepie",
+    scientificName: "Dendrocitta formosae",
+    family: "鴉科（Corvidae）",
+    endemic: false,
+    note: "臺灣常見鴉科鳥類之一；外觀與臺灣藍鵲不同，仍需依照片核對。",
+    sourceUrl: "https://www.bird.org.tw/sites/default/files/field/file/download/2023%E5%B9%B4%E8%87%BA%E7%81%A3%E9%B3%A5%E9%A1%9E%E5%90%8D%E9%8C%84%2020240624%E4%BF%AE%E6%AD%A3_0.pdf"
+  }];
+}
+
 let nyckelTokenCache = null;
 let nyckelTokenExpiresAt = 0;
 
@@ -253,6 +304,19 @@ async function getTaiwanBirds() {
     categoryIUCN: item.categoryIUCN || null,
     sourceUrl: item.taxonUUID ? "https://www.tbn.org.tw/taxa/" + item.taxonUUID : null
   }));
+  const blueMagpieIndex = results.findIndex(item =>
+    String(item.scientificName || "").toLowerCase() === TAIWAN_BLUE_MAGPIE.scientificName.toLowerCase()
+  );
+  if (blueMagpieIndex === -1) {
+    results.push({ ...TAIWAN_BLUE_MAGPIE });
+  } else {
+    results[blueMagpieIndex] = {
+      ...TAIWAN_BLUE_MAGPIE,
+      ...results[blueMagpieIndex],
+      name: results[blueMagpieIndex].name || TAIWAN_BLUE_MAGPIE.name,
+      sourceUrl: results[blueMagpieIndex].sourceUrl || TAIWAN_BLUE_MAGPIE.sourceUrl
+    };
+  }
   return {
     ok: true, source: "Taiwan Biodiversity Network (TBN) API v2.6",
     total: results.length, rawTotal, loadedPages: pages, hasMore: Boolean(nextUrl), results
@@ -273,23 +337,29 @@ async function searchTaiwanSpecies(query) {
   if (!response.ok) throw new Error("TBN API HTTP " + response.status);
   const payload = await response.json();
   const results = Array.isArray(payload.data) ? payload.data : [];
+  const mapped = results.map(item => ({
+    id: item.taxonUUID || null,
+    name: item.vernacularName || "未提供中文名",
+    scientificName: item.simplifiedScientificName || "",
+    rank: item.taxonRank || "",
+    family: item.family || "",
+    order: item.order || "",
+    genus: item.genus || "",
+    endemism: item.endemism || null,
+    nativeness: item.nativeness || null,
+    protectedStatusTW: item.protectedStatusTW || null,
+    categoryRedlistTW: item.categoryRedlistTW || null,
+    categoryIUCN: item.categoryIUCN || null,
+    sourceUrl: item.taxonUUID ? "https://www.tbn.org.tw/taxa/" + item.taxonUUID : null
+  }));
+  const isBlueMagpieQuery = /臺灣藍鵲|台灣藍鵲|藍鵲|taiwan blue magpie|formosan blue magpie|urocissa\\s+caerulea/i.test(q);
+  if (isBlueMagpieQuery && !mapped.some(item =>
+    String(item.scientificName || "").toLowerCase() === TAIWAN_BLUE_MAGPIE.scientificName.toLowerCase()
+  )) mapped.unshift({ ...TAIWAN_BLUE_MAGPIE });
   return {
-    ok: true, source: "Taiwan Biodiversity Network (TBN) API v2.6",
-    count: Number(payload.meta?.total ?? results.length),
-    results: results.map(item => ({
-      id: item.taxonUUID || null,
-      name: item.vernacularName || "未提供中文名",
-      scientificName: item.simplifiedScientificName || "",
-      rank: item.taxonRank || "",
-      family: item.family || "",
-      order: item.order || "",
-      endemism: item.endemism || null,
-      nativeness: item.nativeness || null,
-      protectedStatusTW: item.protectedStatusTW || null,
-      categoryRedlistTW: item.categoryRedlistTW || null,
-      categoryIUCN: item.categoryIUCN || null,
-      sourceUrl: item.taxonUUID ? "https://www.tbn.org.tw/taxa/" + item.taxonUUID : null
-    }))
+    ok: true, source: "Taiwan Biodiversity Network (TBN) API v2.6 + BirdScope curated Taiwan species",
+    count: Math.max(Number(payload.meta?.total ?? mapped.length), mapped.length),
+    results: mapped
   };
 }
 
@@ -421,6 +491,7 @@ export default {
             error: hasVisionAnswer ? null : vision.error || "視覺分析暫時無法取得"
           },
           classifier: { ...classifier, available: hasCandidates, candidates: classifier.candidates },
+          speciesSuggestions: buildRegionalSpeciesSuggestions(classifier.candidates, location),
           resultSource: { classifier: hasCandidates, vision: hasVisionAnswer },
           notice: "鳥種分類結果屬於 AI 候選判斷，仍需人工核對，不代表正式物種鑑定。"
         });
