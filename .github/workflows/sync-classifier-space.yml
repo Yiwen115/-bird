@@ -1,0 +1,23 @@
+name: Sync BirdScope Classifier to Hugging Face
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - "classifier/**"
+      - ".github/workflows/sync-classifier-space.yml"
+  workflow_dispatch:
+
+jobs:
+  sync:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Mirror classifier folder to its dedicated Space
+        uses: huggingface/hub-sync@v0.3.0
+        with:
+          github_repo_id: ${{ github.repository }}
+          huggingface_repo_id: Yiwen115/birdscope-classifier-api
+          hf_token: ${{ secrets.HF_CLASSIFIER_TOKEN }}
+          space_sdk: docker
+          subdirectory: classifier
