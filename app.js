@@ -8,6 +8,9 @@ let records=JSON.parse(localStorage.getItem(STORE)||'[]'),
 sounds=JSON.parse(localStorage.getItem(SOUNDS)||'[]'),
 selectedImage=null,map=null,mapLayer=null,publicLayer=null,
 recorder=null,chunks=[],recStart=0,recInterval=null,charts=[];
+// 防止舊版或損壞的 localStorage 將清單存成 null，導致 forEach 崩潰。
+if(!Array.isArray(records))records=[];
+if(!Array.isArray(sounds))sounds=[];
 
 const save=()=>localStorage.setItem(STORE,JSON.stringify(records));
 const saveSounds=()=>localStorage.setItem(SOUNDS,JSON.stringify(sounds));
