@@ -40,6 +40,7 @@ function go(page){
  if(page==='sound')renderSounds();
  if(page==='insights')renderInsights();
  if(page==='home')renderHome();
+ if(page==='discover'&&!birdLibraryState.loaded)searchBirds('');
  location.hash=page;
 }
 
@@ -187,64 +188,96 @@ function renderInsights(){
  },options:{responsive:true,scales:{r:{beginAtZero:true,ticks:{precision:0}}}}}));
 }
 
+const birdLibraryState={filter:'all',page:1,globalPage:1,taiwan:[],global:[],loaded:false,query:''};
+const birdOrders={
+ raptor:['Accipitriformes','Falconiformes'],
+ water:['Anseriformes','Charadriiformes','Ciconiiformes','Pelecaniformes','Gruiformes','Podicipediformes','Suliformes','Gaviiformes','Procellariiformes'],
+ songbird:['Passeriformes'],owl:['Strigiformes']
+};
+function birdFilter(list){
+ const f=birdLibraryState.filter;
+ if(f==='endemic')return list.filter(b=>(b.endemism||'').includes('特有'));
+ if(f==='protected')return list.filter(b=>Boolean(b.protectedStatusTW));
+ if(birdOrders[f])return list.filter(b=>birdOrders[f].includes(b.order));
+ return list;
+}
+function birdCard(b,source){
+ const name=escapeHTML(b.name||b.preferred_common_name||b.scientificName||'未命名鳥種');
+ const scientific=escapeHTML(b.scientificName||b.name||'');
+ const photo=b.photo||'';
+ const image=photo?'<img src="'+escapeHTML(photo)+'" alt="'+name+'" loading="lazy">':'<div class="bird-art"><span>🐦</span><small>BirdScope species</small></div>';
+ const tags=[];
+ if(b.endemism)tags.push('<span class="bird-tag endemic">'+escapeHTML(b.endemism)+'</span>');
+ if(b.protectedStatusTW)tags.push('<span class="bird-tag protected">保育類</span>');
+ if(b.family)tags.push('<span class="bird-tag">'+escapeHTML(b.family)+'</span>');
+ const meta=source==='TBN'?'台灣物種名錄':'全球鳥類資料';
+ const link=b.sourceUrl||('https://www.inaturalist.org/taxa/'+Number(b.id));
+ return '<article class="bird-card library-card">'+image+'<div class="bird-card-body"><div class="bird-card-meta"><span>'+meta+'</span><span class="source-dot '+(source==='TBN'?'tbn':'inat')+'">'+source+'</span></div><h3>'+name+'</h3><em>'+scientific+'</em><div class="bird-tags">'+tags.join('')+'</div><p class="bird-card-taxonomy">'+escapeHTML([b.order,b.family].filter(Boolean).join(' · ')||b.rank||'鳥類')+'</p><div class="bird-card-actions"><button class="btn btn-outline bird-detail" data-source="'+source+'" data-bird="'+encodeURIComponent(JSON.stringify(b))+'">物種資訊</button><a href="'+escapeHTML(link)+'" target="_blank" rel="noopener">原始資料 ↗</a></div></div></article>';
+}
+function renderBirdDetails(b,source){
+ const fields=[['學名',b.scientificName||b.name],['分類目',b.order],['科',b.family],['屬',b.genus],['特有性',b.endemism],['原生性',b.nativeness],['台灣保育類',b.protectedStatusTW],['台灣紅皮書',b.categoryRedlistTW],['IUCN 紅皮書',b.categoryIUCN]].filter(x=>x[1]);
+ const rows=fields.map(x=>'<div class="detail-row"><span>'+escapeHTML(x[0])+'</span><b>'+escapeHTML(x[1])+'</b></div>').join('');
+ const url=b.sourceUrl||('https://www.inaturalist.org/taxa/'+Number(b.id));
+ showModal('<div class="bird-detail-modal"><span class="eyebrow dark">BIRDSCOPE SPECIES PROFILE</span><h2>'+escapeHTML(b.name||b.preferred_common_name||'鳥類物種')+'</h2><p class="species-latin">'+escapeHTML(b.scientificName||b.name||'')+'</p><div class="detail-table">'+(rows||'<p>此來源未提供更多分類欄位。</p>')+'</div><p class="muted small">資料來源：'+(source==='TBN'?'TBN 台灣生物多樣性網絡':'iNaturalist')+'。物種鑑定及保育狀態請以原始資料庫最新資訊為準。</p><div class="bird-detail-actions"><a class="btn btn-outline" href="'+escapeHTML(url)+'" target="_blank" rel="noopener">查看原始物種頁面 ↗</a><button class="btn btn-primary" id="askAboutBird">詢問 AI 這種鳥</button></div></div>');
+ const ask=$('#askAboutBird');if(ask)ask.onclick=()=>{window.BirdScopeAssistant?.setContext(b.name||b.preferred_common_name||b.scientificName,'物種資料：'+(b.scientificName||'')+'；分類：'+(b.order||'')+'；科：'+(b.family||''));window.BirdScopeAssistant?.open();$('#closeModal')?.click();};
+}
+function bindBirdDetailButtons(){
+ $$('.bird-detail').forEach(btn=>btn.onclick=()=>{try{renderBirdDetails(JSON.parse(decodeURIComponent(btn.dataset.bird)),btn.dataset.source)}catch(e){toast('無法開啟物種資料')}});
+}
+function renderBirdLibrary(){
+ const host=$('#birdResults');if(!host)return;
+ if(birdLibraryState.query){
+  const taiwan=birdLibraryState.taiwan.map(b=>birdCard(b,'TBN')).join('');
+  const global=birdLibraryState.global.map(b=>birdCard(b,'iNat')).join('');
+  host.innerHTML='<div class="library-section"><div class="library-section-head"><div><span class="eyebrow dark">TAIWAN SPECIES INDEX</span><h2>🇹🇼 台灣鳥類資料</h2></div><span class="tiny-label">'+birdLibraryState.taiwan.length+' 筆結果</span></div><div class="bird-grid">'+(taiwan||'<div class="empty-card">TBN 沒有找到符合的台灣鳥種。</div>')+'</div></div><div class="library-section"><div class="library-section-head"><div><span class="eyebrow dark">GLOBAL SPECIES INDEX</span><h2>🌍 全球鳥類資料</h2></div><span class="tiny-label">iNaturalist</span></div><div class="bird-grid">'+(global||'<div class="empty-card">全球資料庫沒有找到符合的鳥種。</div>')+'</div></div>';
+  bindBirdDetailButtons();return;
+ }
+ const filtered=birdFilter(birdLibraryState.taiwan);
+ const shown=filtered.slice(0,birdLibraryState.page*24);
+ const global=birdLibraryState.filter==='all'?birdLibraryState.global.slice(0,birdLibraryState.globalPage*24):[];
+ const count=birdLibraryState.taiwan.length;
+ const filterLabel=({all:'全部鳥類',endemic:'台灣特有種',protected:'保育類',raptor:'猛禽',water:'水鳥',songbird:'鳴禽',owl:'夜行性鳥類'})[birdLibraryState.filter];
+ host.innerHTML='<div class="library-summary"><div><b>'+filterLabel+'</b><p>台灣鳥類名錄 · TBN API v2.6</p></div><strong>'+filtered.length.toLocaleString('zh-TW')+' <small>種符合</small></strong></div><div class="bird-grid">'+(shown.map(b=>birdCard(b,'TBN')).join('')||'<div class="empty-card">此分類目前沒有符合的台灣鳥種。</div>')+'</div>'+(shown.length<filtered.length?'<div class="library-more"><button class="btn btn-outline" id="moreTaiwanBirds">載入更多台灣鳥種</button></div>':'')+(birdLibraryState.filter==='all'?'<div class="library-section"><div class="library-section-head"><div><span class="eyebrow dark">GLOBAL DISCOVERY</span><h2>🌍 全球熱門鳥種</h2><p>依 iNaturalist 物種觀察熱度整理</p></div><span class="tiny-label">iNaturalist</span></div><div class="bird-grid">'+(global.map(b=>birdCard(b,'iNat')).join('')||'<div class="empty-card">全球鳥類資料暫時無法載入。</div>')+'</div>'+(birdLibraryState.global.length>=birdLibraryState.globalPage*24?'<div class="library-more"><button class="btn btn-outline" id="moreGlobalBirds">載入更多全球鳥種</button></div>':'')+'</div>':'');
+ const moreTW=$('#moreTaiwanBirds');if(moreTW)moreTW.onclick=()=>{birdLibraryState.page++;renderBirdLibrary()};
+ const moreGlobal=$('#moreGlobalBirds');if(moreGlobal)moreGlobal.onclick=async()=>{birdLibraryState.globalPage++;await loadGlobalBirds(false);renderBirdLibrary()};
+ bindBirdDetailButtons();
+}
+async function loadTaiwanBirds(){
+ const r=await fetch(WORKER+'/api/taiwan/birds',{headers:{'Accept':'application/json'}});
+ const d=await r.json();if(!r.ok)throw Error(d.error||'TBN 鳥類清單載入失敗');
+ birdLibraryState.taiwan=d.results||[];
+}
+async function loadGlobalBirds(reset){
+ if(reset){birdLibraryState.global=[];birdLibraryState.globalPage=1;}
+ const page=birdLibraryState.globalPage;
+ const url='https://api.inaturalist.org/v1/taxa?taxon_id=3&rank=species&per_page=24&page='+page+'&order_by=observations_count&order=desc';
+ const r=await fetch(url,{headers:{'Accept':'application/json'}});if(!r.ok)throw Error('iNaturalist 全球鳥類資料暫時無法連線');
+ const d=await r.json();
+ const rows=(d.results||[]).filter(x=>x.iconic_taxon_name==='Aves').map(x=>({id:x.id,name:x.preferred_common_name||x.name,scientificName:x.name,photo:x.default_photo?.medium_url||x.default_photo?.square_url||'',family:x.ancestors?.slice(-1)?.[0]?.name||'',sourceUrl:'https://www.inaturalist.org/taxa/'+x.id,attribution:x.default_photo?.attribution||''}));
+ birdLibraryState.global=reset?rows:birdLibraryState.global.concat(rows);
+}
 async function searchBirds(q){
- if(!q.trim())return toast('請輸入鳥類名稱');
- $('#birdResults').innerHTML='<div class="empty-card">正在搜尋台灣鳥種資料與全球物種資料……</div>';
- const sections=[];
+ const query=(q||'').trim();birdLibraryState.query=query;birdLibraryState.page=1;
+ const host=$('#birdResults');if(!host)return;
+ host.innerHTML='<div class="empty-card"><span class="loading-mark">🐦</span><br>正在整理台灣與全球鳥類資料……</div>';
  try{
-  const localRes=await fetch(WORKER+'/api/taiwan/species?q='+encodeURIComponent(q),{headers:{'Accept':'application/json'}});
-  const localData=await localRes.json();
-  if(localRes.ok&&(localData.results||[]).length){
-   const cards=localData.results.slice(0,12).map(b=>`
-    <article class="bird-card">
-     <div class="bird-placeholder">🇹🇼</div>
-     <div class="bird-card-body"><h3>${escapeHTML(b.name)}</h3>
-     <em>${escapeHTML(b.scientificName||'學名資料待補')}</em>
-     <p>台灣資料 · ${escapeHTML(b.rank||'分類未提供')}${b.family?' · '+escapeHTML(b.family):''}</p>
-     <p>${b.endemism?'特有性：'+escapeHTML(b.endemism)+'<br>':''}${b.protectedStatusTW?'保育類：'+escapeHTML(b.protectedStatusTW)+'<br>':''}${b.categoryRedlistTW?'台灣紅皮書：'+escapeHTML(b.categoryRedlistTW):''}</p>
-     ${b.sourceUrl?`<a href="${escapeHTML(b.sourceUrl)}" target="_blank" rel="noopener">查看 TBN 物種資料 ↗</a>`:''}
-     </div></article>`).join('');
-   sections.push(`<div class="section-heading"><h2>🇹🇼 台灣鳥類資料庫</h2><span class="tiny-label">TBN API v2.6 · ${Number(localData.count)||cards.length} 筆符合</span></div><div class="bird-grid">${cards}</div>`);
-  }else if(localRes.ok){
-   sections.push('<div class="empty-card">TBN 暫無符合的台灣鳥種資料，以下繼續搜尋全球資料。</div>');
+  if(query){
+   const jobs=[fetch(WORKER+'/api/taiwan/species?q='+encodeURIComponent(query)).then(async r=>{const d=await r.json();if(!r.ok)throw Error(d.error||'TBN 查詢失敗');return d;}),fetch('https://api.inaturalist.org/v1/taxa/autocomplete?q='+encodeURIComponent(query)+'&taxon_id=3&rank=species&per_page=24').then(async r=>{if(!r.ok)throw Error('iNaturalist 查詢失敗');return r.json();})];
+   const settled=await Promise.allSettled(jobs);
+   const td=settled[0].status==='fulfilled'?settled[0].value:null;
+   birdLibraryState.taiwan=(td?.results||[]).filter(b=>b.rank==='種');
+   const gd=settled[1].status==='fulfilled'?settled[1].value:null;
+   birdLibraryState.global=(gd?.results||[]).filter(x=>x.iconic_taxon_name==='Aves'||x.ancestor_ids?.includes(3)).map(x=>({id:x.id,name:x.preferred_common_name||x.name,scientificName:x.name,photo:x.default_photo?.medium_url||x.default_photo?.square_url||'',sourceUrl:'https://www.inaturalist.org/taxa/'+x.id}));
+   if(!td&&!gd)throw Error('台灣與全球鳥類資料庫目前都無法連線');
   }else{
-   sections.push('<div class="empty-card">台灣資料庫暫時無法連線，仍會嘗試全球資料。</div>');
+   await Promise.all([loadTaiwanBirds(),loadGlobalBirds(true)]);birdLibraryState.loaded=true;
   }
- }catch(e){
-  sections.push('<div class="empty-card">台灣資料庫暫時無法連線，仍會嘗試全球資料。</div>');
- }
- try{
-  const url='https://api.inaturalist.org/v1/taxa/autocomplete?q='+encodeURIComponent(q)+'&rank=species&per_page=18';
-  const res=await fetch(url,{headers:{'Accept':'application/json'}});
-  if(!res.ok)throw Error('全球物種資料服務暫時無法連線');
-  const data=await res.json();
-  const birds=(data.results||[]).filter(x=>x.iconic_taxon_name==='Aves'||x.ancestor_ids?.includes(3));
-  if(birds.length){
-   const cards=birds.slice(0,12).map(b=>{
-    const photo=b.default_photo?.medium_url||b.default_photo?.square_url||'';
-    return `<article class="bird-card">${photo?`<img src="${escapeHTML(photo)}" alt="${escapeHTML(b.preferred_common_name||b.name)}" loading="lazy">`:'<div class="bird-placeholder">🐦</div>'}
-    <div class="bird-card-body"><h3>${escapeHTML(b.preferred_common_name||b.name)}</h3>
-    <em>${escapeHTML(b.name)}</em><p>全球物種 · iNaturalist</p>
-    <a href="https://www.inaturalist.org/taxa/${Number(b.id)}" target="_blank" rel="noopener">查看物種與觀察紀錄 ↗</a>
-    </div></article>`;
-   }).join('');
-   sections.push(`<div class="section-heading" style="margin-top:22px"><h2>🌍 全球鳥類資料</h2><span class="tiny-label">iNaturalist</span></div><div class="bird-grid">${cards}</div>`);
-  }else if(!sections.some(s=>s.includes('台灣鳥類資料庫')&&s.includes('符合'))){
-   sections.push('<div class="empty-card">目前沒有找到符合的鳥類資料。請試試中文名稱或英文學名。</div>');
-  }
- }catch(e){
-  sections.push(`<div class="empty-card">${escapeHTML(e.message)}</div>`);
- }
- $('#birdResults').innerHTML=sections.join('');
+  renderBirdLibrary();
+ }catch(e){host.innerHTML='<div class="empty-card">'+escapeHTML(e.message)+'<br><button class="btn btn-outline" id="retryBirdSearch" style="margin-top:12px">重新載入</button></div>';$('#retryBirdSearch')?.addEventListener('click',()=>searchBirds(query));}
 }
 if($('#searchBirds'))$('#searchBirds').onclick=()=>searchBirds($('#birdSearch').value);
-if($('#birdSearch'))$('#birdSearch').addEventListener('keydown',e=>{
- if(e.key==='Enter')searchBirds($('#birdSearch').value);
-});
-$$('[data-query]').forEach(b=>b.onclick=()=>{
- $$('.chip[data-query]').forEach(x=>x.classList.remove('active'));
- b.classList.add('active');$('#birdSearch').value=b.dataset.query;searchBirds(b.dataset.query);
-});
+if($('#birdSearch'))$('#birdSearch').addEventListener('keydown',e=>{if(e.key==='Enter')searchBirds($('#birdSearch').value)});
+$$('[data-filter]').forEach(b=>b.onclick=()=>{$$('[data-filter]').forEach(x=>x.classList.remove('active'));b.classList.add('active');birdLibraryState.filter=b.dataset.filter;birdLibraryState.page=1;if(birdLibraryState.loaded&&!birdLibraryState.query)renderBirdLibrary();else searchBirds($('#birdSearch')?.value||'')});
 
 if($('#chooseImage'))$('#chooseImage').onclick=()=>$('#birdImage').click();
 if($('#dropzone')){
