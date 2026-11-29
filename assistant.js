@@ -3,10 +3,12 @@
  const WORKER='https://birdscope-ai-worker.yiwen951127.workers.dev';
  const KEY='birdscope_ai_chat_v3',CTX='birdscope_ai_context_v3';
  const $=s=>document.querySelector(s);
- let messages=JSON.parse(localStorage.getItem(KEY)||'[]');
-  // 舊資料若為 null 或非陣列，改用空對話清單，避免 render() 的 forEach 出錯。
-  if(!Array.isArray(messages))messages=[];
- let context=JSON.parse(localStorage.getItem(CTX)||'null');
+ function readStored(key,fallback){try{const value=JSON.parse(localStorage.getItem(key)||'null');return value??fallback}catch(_){return fallback}}
+ let messages=readStored(KEY,[]);
+ // 損壞或舊版儲存資料不得阻止 AI 助理啟動。
+ if(!Array.isArray(messages))messages=[];
+ let context=readStored(CTX,null);
+ if(!context||typeof context!=='object'||Array.isArray(context))context=null;
  const save=()=>localStorage.setItem(KEY,JSON.stringify(messages.slice(-60)));
  const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
  function render(){

@@ -4,13 +4,12 @@ const $=s=>document.querySelector(s), $$=s=>[...document.querySelectorAll(s)];
 const STORE='birdscope_records_v2', SOUNDS='birdscope_sounds_v2', SITE='birdscope_site_v2';
 const WORKER='https://birdscope-ai-worker.yiwen951127.workers.dev';
 
-let records=JSON.parse(localStorage.getItem(STORE)||'[]'),
-sounds=JSON.parse(localStorage.getItem(SOUNDS)||'[]'),
+function readStoredArray(key){try{const value=JSON.parse(localStorage.getItem(key)||'[]');return Array.isArray(value)?value:[]}catch(_){return []}}
+let records=readStoredArray(STORE),
+sounds=readStoredArray(SOUNDS),
 selectedImage=null,map=null,mapLayer=null,publicLayer=null,
 recorder=null,chunks=[],recStart=0,recInterval=null,charts=[];
-// 防止舊版或損壞的 localStorage 將清單存成 null，導致 forEach 崩潰。
-if(!Array.isArray(records))records=[];
-if(!Array.isArray(sounds))sounds=[];
+// readStoredArray 同時處理 null、非陣列與損壞的 JSON，避免啟動時整個頁面崩潰。
 
 const save=()=>localStorage.setItem(STORE,JSON.stringify(records));
 const saveSounds=()=>localStorage.setItem(SOUNDS,JSON.stringify(sounds));
