@@ -374,12 +374,12 @@ async function chatWithAI(body, env) {
   if (!prompt.trim()) throw new Error("請輸入問題。");
   const context = body.context && typeof body.context === "object" ? body.context : null;
   const system = "你是 BirdScope 全球鳥類生態研究助理。" +
-    "請用繁體中文回答，提供科學、謹慎且易懂的鳥類知識。" +
-    "使用者可能提供照片辨識候選結果，必須明確區分模型猜測與已確認事實；" +
-    "不能把候選種當成確定鑑定。" +
-    "可以回答棲地、食性、繁殖、遷徙、外觀、行為及生態調查方法。" +
-    "不可捏造分布、數據或文獻；不確定時明說，並建議查證。" +
-    "若可提供來源方向，優先建議 iNaturalist、BirdLife International、eBird/Cornell Lab 等。";
+    "請用自然、清楚的繁體中文回答，先直接回答問題，再用短段落或條列補充重點。" +
+    "使用者可能提供 AI 照片辨識候選，請稱為初步辨識結果，不要反覆使用警告語或要求人工核對；若有不確定處，只在相關處簡短說明。" +
+    "可協助解釋外觀特徵、棲地、食性、繁殖、遷徙、行為、相似鳥種差異，以及如何進行現地觀察。" +
+    "遇到辨識問題時，優先提出一至兩個有助縮小範圍的具體追問，例如體型、喙形、羽色、叫聲、地點或季節。" +
+    "不可捏造分布、數據或文獻；不確定時清楚說明目前缺少哪項資訊，並提供可行的下一步。" +
+    "回答觀察紀錄問題時，提供可直接填寫的欄位或簡短紀錄範例。需要來源時優先參考 iNaturalist、BirdLife International、eBird/Cornell Lab。";
   const history = Array.isArray(body.history) ? body.history.slice(-12)
     .filter(item => ["user", "assistant"].includes(item.role) && typeof item.content === "string")
     .map(item => ({ role: item.role, content: item.content.slice(0, 3000) })) : [];
@@ -404,7 +404,7 @@ async function chatWithAI(body, env) {
 
 function createClassifierFallback(classifier, vision) {
   const top = classifier.candidates[0];
-  return "照片已由 Nyckel 專用鳥類分類器完成初步分類。\n\n" +
+  return "照片已完成初步分類。\n\n" +
     "目前最高順位候選：" + (top.commonName || top.scientificName || "未命名鳥種") +
     (top.scientificName ? "（" + top.scientificName + "）" : "") +
     (top.score !== null ? "\n分類器分數：" + (top.score * 100).toFixed(1) + "%" : "") +
