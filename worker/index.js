@@ -94,8 +94,25 @@ export default {
       classifier={available:candidates.length>0,status:candidates.length?'ready':'empty',candidates};
      }catch(e){classifier={available:false,status:'unavailable',candidates:[],error:String(e?.message||e).slice(0,180)};}
     }
-    const answer=await env.AI.run('@cf/moondream/moondream3.1-9B-A2B',{task:'query',image,question:`請用繁體中文分析這張照片。任務是鳥類生態觀察：1.先判斷畫面是否有鳥類；2.描述可見的體型、羽色、嘴形、腳、姿態及其他辨識特徵；3.不要自行編造物種名稱或信心百分比；4.說明照片是否清楚、是否有多隻鳥及需要補充哪些角度；5.提醒使用者這不是正式物種鑑定。觀察地點：${String(body.location||'未提供').slice(0,160)}。請分段回答。`,reasoning:false,max_tokens:900,temperature:0.2});
-    return json({ok:true,model:'@cf/moondream/moondream3.1-9B-A2B',answer:answer.answer||answer.caption||JSON.stringify(answer),classifier});
+    const visionModel='@cf/moondream/moondream3.1-9B-A2B';
+    const prompt=`請用繁體中文分析這張照片。任務是鳥類生態觀察：1.先判斷畫面是否有鳥類；2.描述可見的體型、羽色、嘴形、腳、姿態及其他辨識特徵；3.不要自行編造物種名稱或信心百分比；4.說明照片是否清楚、是否有多隻鳥及需要補充哪些角度；5.提醒使用者這不是正式物種鑑定。觀察地點：${String(body.location||'未提供').slice(0,160)}。請分段回答。`;
+    let vision=await env.AI.run(visionModel,{task:'query',image,question:prompt,reasoning:false,max_tokens:900,temperature:0.2});
+    // Workers AI may return an empty/non-string field; never display {} as a successful analysis.
+    let answerText=typeof vision==='string'?vision:
+      (typeof vision?.answer==='string'?vision.answer:
+      typeof vision?.caption==='string'?vision.caption:
+      typeof vision?.response==='string'?vision.response:
+      typeof vision?.output_text==='string'?vision.output_text:
+      typeof vision?.reasoning?.text==='string'?vision.reasoning.text:'');
+    if(!answerText.trim()){
+     vision=await env.AI.run(visionModel,{task:'caption',image,caption_length:'long',max_tokens:900,temperature:0.2});
+     answerText=typeof vision==='string'?vision:
+      (typeof vision?.caption==='string'?vision.caption:
+      typeof vision?.answer==='string'?vision.answer:
+      typeof vision?.response==='string'?vision.response:'');
+    }
+    if(!answerText.trim())throw new Error('視覺模型目前沒有回傳可讀的分析文字，請稍後重試或換一張清晰照片。');
+    return json({ok:true,model:visionModel,answer:answerText,classifier});
    }catch(e){return json({error:'Workers AI 辨識服務發生錯誤：'+(e?.message||'未知錯誤')},502)}
   }
   if(url.pathname==='/api/chat'&&request.method==='POST'){
