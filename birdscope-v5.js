@@ -54,7 +54,8 @@ const tw=rows.map((b,i)=>card(b,"TBN",i)).join("");
 const global=state.filter!=="all"?"":state.global.map((b,i)=>card(b,"iNat",i)).join("");
 host.innerHTML='<div class="library-summary library-summary-v5"><div><span class="eyebrow dark">TAIWAN FIRST · LIVE INDEX</span><b>'+title+'</b><p>分類依 TBN 實際回傳的分類目動態建立，不顯示不存在的類別</p></div><strong>'+rows.length.toLocaleString("zh-TW")+' <small>筆符合</small></strong></div><div class="bird-grid library-grid-v5">'+(tw||'<div class="empty-card">目前沒有符合條件的台灣鳥種。請切換分類或清除搜尋。</div>')+'</div>'+
 (global?'<section class="library-section library-global-v5"><div class="library-section-head"><div><span class="eyebrow dark">GLOBAL DISCOVERY</span><h2>全球鳥類探索</h2><p>iNaturalist 公開物種與照片資料</p></div><span class="tiny-label">'+state.global.length+' 筆</span></div><div class="bird-grid library-grid-v5">'+global+'</div></section>':"")+
-'<p class="source-note">分類以 TBN API v2.6 的實際分類目為準；全球照片及觀察資訊來自 iNaturalist，請保留原始來源與授權資訊。</p>';\nwindow.hydrateBirdCardPhotos?.();
+'<p class="source-note">分類以 TBN API v2.6 的實際分類目為準；全球照片及觀察資訊來自 iNaturalist，請保留原始來源與授權資訊。</p>';
+window.hydrateBirdCardPhotos?.();
 }
 async function loadGlobal(query){
 const url=query?"https://api.inaturalist.org/v1/taxa/autocomplete?q="+encodeURIComponent(query)+"&taxon_id=3&rank=species&per_page=24":"https://api.inaturalist.org/v1/taxa?taxon_id=3&rank=species&per_page=12&page=1&order_by=observations_count&order=desc";
