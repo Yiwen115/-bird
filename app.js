@@ -261,7 +261,7 @@ async function hydrateBirdCardPhotos(){
      }:{url:'',attribution:''};
      cache[scientific]=photoInfo;
      try{localStorage.setItem(BIRD_PHOTO_CACHE,JSON.stringify(cache))}catch(_){}
-    }catch(_){photo=''}
+    }catch(_){photoInfo={url:'',attribution:''}}
    }
    if(!node.isConnected)continue;
    node.dataset.photoLoaded='true';
@@ -271,7 +271,7 @@ async function hydrateBirdCardPhotos(){
     const img=document.createElement('img');
     img.src=photoUrl;img.alt=node.closest('.bird-card')?.querySelector('h3')?.textContent||'鳥類照片';
     img.loading='lazy';img.className='bird-card-photo';
-    img.onerror=()=>{img.replaceWith(node)};
+    img.onerror=()=>{const label=node.querySelector('small');if(label)label.textContent='照片載入失敗';node.classList.add('bird-art-unavailable');img.replaceWith(node)};
     node.replaceWith(img);
     if(card&&!card.querySelector('.photo-credit')){
      const credit=document.createElement('div');credit.className='photo-credit';
