@@ -225,7 +225,7 @@ function renderBirdDetails(b,source){
  const ask=$('#askAboutBird');if(ask)ask.onclick=()=>{window.BirdScopeAssistant?.setContext(b.name||b.preferred_common_name||b.scientificName,'物種資料：'+(b.scientificName||'')+'；分類：'+(b.order||'')+'；科：'+(b.family||''));window.BirdScopeAssistant?.open();$('#closeModal')?.click();};
 }
 function bindBirdDetailButtons(){
- $('.bird-detail').forEach(btn=>btn.onclick=()=>{try{renderBirdDetails(JSON.parse(decodeURIComponent(btn.dataset.bird)),btn.dataset.source)}catch(e){toast('無法開啟物種資料')}});
+ $$('.bird-detail').forEach(btn=>btn.onclick=()=>{try{renderBirdDetails(JSON.parse(decodeURIComponent(btn.dataset.bird)),btn.dataset.source)}catch(e){toast('無法開啟物種資料')}});
 }
 
 // TBN 名錄本身沒有照片欄位；以學名向 iNaturalist 查找同一物種的代表照。
@@ -233,7 +233,7 @@ function bindBirdDetailButtons(){
 const BIRD_PHOTO_CACHE='birdscope_species_photo_cache_v1';
 function readBirdPhotoCache(){try{return JSON.parse(localStorage.getItem(BIRD_PHOTO_CACHE)||'{}')}catch(_){return {}}}
 async function hydrateBirdCardPhotos(){
- const nodes=$('.bird-art-photo[data-scientific]');
+ const nodes=$$('.bird-art-photo[data-scientific]');
  const cache=readBirdPhotoCache();
  const queue=nodes.filter(node=>!node.dataset.photoLoaded);
  let cursor=0;
