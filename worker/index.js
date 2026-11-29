@@ -108,15 +108,43 @@ async function identifyWithNyckel(image, env) {
 }
 
 function extractVisionText(result, task) {
-  if (typeof result === "string") return result.trim();
-  if (!result || typeof result !== "object") return "";
-  const fields = task === "caption"
-    ? ["caption", "answer", "response", "output_text"]
-    : ["answer", "response", "output_text", "caption"];
-  for (const field of fields) {
-    if (typeof result[field] === "string" && result[field].trim()) return result[field].trim();
+  // Workers AI 直接回傳 answer/caption；部分 SDK 或包裝層會再包一層 result/data/output。
+  // 同時支援 content array，避免模型其實有輸出、但前端解析不到。
+  const preferred = task === "caption"
+    ? ["caption", "answer", "response", "output_text", "description", "text"]
+    : ["answer", "response", "output_text", "caption", "description", "text"];
+
+  function findText(value, depth = 0) {
+    if (depth > 5 || value == null) return "";
+    if (typeof value === "string") return value.trim();
+    if (Array.isArray(value)) {
+      for (const item of value) {
+        const found = findText(item, depth + 1);
+        if (found) return found;
+      }
+      return "";
+    }
+    if (typeof value !== "object") return "";
+
+    for (const key of preferred) {
+      const candidate = value[key];
+      if (typeof candidate === "string" && candidate.trim()) return candidate.trim();
+    }
+    // 常見多模態格式：[{type:"text", text:"..."}]
+    if (Array.isArray(value.content)) {
+      const found = findText(value.content, depth + 1);
+      if (found) return found;
+    }
+    for (const key of ["result", "data", "output", "message", "choices"]) {
+      if (value[key] !== undefined) {
+        const found = findText(value[key], depth + 1);
+        if (found) return found;
+      }
+    }
+    return "";
   }
-  return "";
+
+  return findText(result);
 }
 
 async function analyzeWithVision(image, location, env) {
