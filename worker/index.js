@@ -385,8 +385,9 @@ async function chatWithAI(body, env) {
     .map(item => ({ role: item.role, content: item.content.slice(0, 3000) })) : [];
   const contextText = context
     ? "\n目前研究鳥種：" + String(context.species || "待確認").slice(0, 100) +
-      "\n辨識上下文：" + String(context.detail || "").slice(0, 3000)
-    : "";
+      "\n辨識上下文：" + String(context.detail || "").slice(0, 3000) +
+      (context.notes ? "\n使用者現場觀察備註：" + String(context.notes).slice(0, 2000) : "")
+    : (context?.notes ? "\n使用者現場觀察備註：" + String(context.notes).slice(0, 2000) : "");
   const messages = [{ role: "system", content: system + contextText }];
   if (history.length) {
     messages.push(...history);
