@@ -3,7 +3,7 @@
 本專案依照《里山里海校園生態智慧探險家》及《系統介面設計說明圖》整合，淡江大學是可選調查場域之一，圖鑑與公開資料搜尋不受地點限制。
 
 ## 功能
-- 台灣優先鳥類圖鑑：Cloudflare Worker 代理 TBN API v2.6，查詢台灣鳥類分類、學名、特有性、保育類與紅皮書資訊；同時以 iNaturalist 補充全球鳥種及照片。
+- 台灣優先鳥類圖鑑：Cloudflare Worker 代理 TBN API v2.6，載入台灣鳥類物種清單與分類、學名、特有性、保育類及紅皮書資訊；支援搜尋、特有種／保育類／猛禽／水鳥／鳴禽／貓頭鷹分類篩選與物種資料卡。\n- 全球鳥類探索：iNaturalist 提供全球熱門鳥種、照片、學名及物種頁面；搜尋時與 TBN 結果並列顯示。照片來源資訊會盡可能一併呈現。
 - AI 照片辨識：Cloudflare Workers AI Moondream 3.1；描述可見特徵並列出可能候選，不將 AI 猜測當正式鑑定。
 - 生態觀察地圖：Leaflet + OpenStreetMap；顯示本機 GPS 紀錄，可載入地圖中心附近 iNaturalist 公開鳥類觀察。
 - 數位調查表：日期、時間、數量、Point Count、行為、天氣、棲地、GPS、CSV 匯出。
@@ -43,10 +43,10 @@
 ## C. 前端連接 Worker
 1. 開啟網站 → AI 照片辨識 → 選擇圖片 → 開始 AI 辨識。
 2. 第一次會出現 Worker URL 設定框，貼上部署成功的 `workers.dev` HTTPS 網址。
-3. Worker URL 只儲存在目前瀏覽器的 LocalStorage。
+3. 前端已固定連接專案的 Cloudflare Worker URL；若自行部署不同 Worker，請同步修改 `app.js` 的 `WORKER` 常數。
 
 ## API
-- `GET /api/health`：檢查 Worker 與 AI Binding。
+- `GET /api/health`：檢查 Worker 與 AI Binding。\n- `GET /api/taiwan/birds`：載入 TBN 台灣鳥類物種索引（最多 1000 筆 API 回傳上限）。\n- `GET /api/taiwan/species?q=鳥名`：依名稱搜尋 TBN 鳥類物種。
 - `POST /api/identify`：JSON `{ "image": "data:image/jpeg;base64,...", "location": "淡江大學" }`。
 - `POST /api/chat`：JSON `{ "message": "請解釋鳥類 Point Count 方法" }`。
 
