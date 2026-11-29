@@ -1,6 +1,6 @@
 /* BirdScope AI V3 - persistent, bird-aware chat UI */
 (()=>{
- const WORKER='https://birdscope-ai-worker.yiwen951127.workers.dev';
+ const WORKER='https://bird.yiwen951127.workers.dev';
  const KEY='birdscope_ai_chat_v3',CTX='birdscope_ai_context_v3';
  const $=s=>document.querySelector(s);
  function readStored(key,fallback){try{const value=JSON.parse(localStorage.getItem(key)||'null');return value??fallback}catch(_){return fallback}}
