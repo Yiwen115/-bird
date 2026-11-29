@@ -10,7 +10,7 @@ const birdGroups={
  songbird:{label:"鳴禽",orders:["Passeriformes"]},
  owl:{label:"夜行性鳥類",orders:["Strigiformes","Caprimulgiformes"]}
 };
-const state={all:[],master:[],global:[],masterGlobal:[],filtered:[],query:"",filter:"all",loaded:false,loading:false,searchSeq:0};
+const state={all:[],master:[],global:[],masterGlobal:[],filtered:[],query:"",filter:"all",loaded:false,loading:false,searchSeq:0,page:1};
 const orderLabel=o=>orderNames[o]||o||"未分類";
 function filteredRows(){
 let rows=state.all;
@@ -50,10 +50,12 @@ function render(){
 const host=$("#birdResults");if(!host)return;
 const rows=filteredRows();state.filtered=rows;
 const title=state.query?"「"+esc(state.query)+"」的搜尋結果":"台灣鳥類名錄";
-const tw=rows.map((b,i)=>card(b,"TBN",i)).join("");
+const visibleRows=rows.slice(0,state.page*30);
+const tw=visibleRows.map((b,i)=>card(b,"TBN",i)).join("");
 const global=state.filter!=="all"?"":state.global.map((b,i)=>card(b,"iNat",i)).join("");
 host.innerHTML='<div class="library-summary library-summary-v5"><div><span class="eyebrow dark">TAIWAN FIRST · LIVE INDEX</span><b>'+title+'</b><p>分類依 TBN 實際回傳的分類目動態建立，不顯示不存在的類別</p></div><strong>'+rows.length.toLocaleString("zh-TW")+' <small>筆符合</small></strong></div><div class="bird-grid library-grid-v5">'+(tw||'<div class="empty-card">目前沒有符合條件的台灣鳥種。請切換分類或清除搜尋。</div>')+'</div>'+
 (global?'<section class="library-section library-global-v5"><div class="library-section-head"><div><span class="eyebrow dark">GLOBAL DISCOVERY</span><h2>全球鳥類探索</h2><p>iNaturalist 公開物種與照片資料</p></div><span class="tiny-label">'+state.global.length+' 筆</span></div><div class="bird-grid library-grid-v5">'+global+'</div></section>':"")+
+(visibleRows.length<rows.length?'<div class="library-more"><button type="button" class="btn btn-outline" data-load-more-birds>載入更多鳥種　＋</button><span>目前顯示 '+visibleRows.length+' / '+rows.length+' 種</span></div>':'')+
 '<p class="source-note">分類以 TBN API v2.6 的實際分類目為準；全球照片及觀察資訊來自 iNaturalist，請保留原始來源與授權資訊。</p>';
 window.hydrateBirdCardPhotos?.();
 }
@@ -74,7 +76,7 @@ finally{state.loading=false;}
 }
 async function search(query){
 const requestId=++state.searchSeq;
-state.query=query.trim();state.filter="all";
+state.query=query.trim();state.filter="all";state.page=1;
 if(!state.query){state.all=state.master.slice();state.global=state.masterGlobal.slice();renderFilters();render();return;}
 const host=$("#birdResults");if(host)host.innerHTML='<div class="empty-card">正在搜尋台灣與全球鳥類……</div>';
 const jobs=[];
@@ -90,10 +92,10 @@ renderFilters();render();
 }
 function wire(){
 const filters=$("#birdFilters");
-filters?.addEventListener("click",e=>{const btn=e.target.closest("[data-v5-filter]");if(!btn)return;e.preventDefault();e.stopImmediatePropagation();state.filter=btn.dataset.v5Filter;renderFilters();render();},true);
+filters?.addEventListener("click",e=>{const btn=e.target.closest("[data-v5-filter]");if(!btn)return;e.preventDefault();e.stopImmediatePropagation();state.filter=btn.dataset.v5Filter;state.page=1;renderFilters();render();},true);
 $("#searchBirds")?.addEventListener("click",e=>{e.preventDefault();e.stopImmediatePropagation();search($("#birdSearch")?.value||"");},true);
 $("#birdSearch")?.addEventListener("keydown",e=>{if(e.key!=="Enter")return;e.preventDefault();e.stopImmediatePropagation();search(e.currentTarget.value||"");},true);
-$("#birdResults")?.addEventListener("click",e=>{const btn=e.target.closest("[data-v5-detail]");if(!btn)return;const i=Number(btn.dataset.v5Detail);const b=btn.dataset.v5Source==="TBN"?state.filtered[i]:state.global[i];if(b)details(b,btn.dataset.v5Source);});
+$("#birdResults")?.addEventListener("click",e=>{const more=e.target.closest("[data-load-more-birds]");if(more){state.page++;render();return;}const btn=e.target.closest("[data-v5-detail]");if(!btn)return;const i=Number(btn.dataset.v5Detail);const b=btn.dataset.v5Source==="TBN"?state.filtered[i]:state.global[i];if(b)details(b,btn.dataset.v5Source);});
 $("#closeModal")?.addEventListener("click",()=>$("#modal")?.classList.add("hidden"));
 }
 if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",()=>{wire();loadAll();});
