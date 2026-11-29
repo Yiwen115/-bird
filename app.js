@@ -424,7 +424,7 @@ if($('#runIdentify'))$('#runIdentify').onclick=async()=>{
     '<span class="identify-caution">尚待核對</span></div>':'')+
    candidateHtml+regionalHtml+visionHtml+
    '<div class="identify-actions"><button class="btn btn-outline" id="saveIdentified">帶入觀察紀錄</button><button class="btn btn-primary" id="discussIdentified">詢問 AI 鳥類助理</button></div>';
-  $('.candidate-select[data-candidate]').forEach(b=>b.onclick=()=>{
+  $$('.candidate-select[data-candidate]').forEach(b=>b.onclick=()=>{
    const index=Number(b.dataset.candidate),c=enriched[index];if(!c)return;
    $$('.candidate-select').forEach(x=>x.classList.remove('selected'));b.classList.add('selected');
    localStorage.setItem('birdscope_last_identification',JSON.stringify({
@@ -432,7 +432,7 @@ if($('#runIdentify'))$('#runIdentify').onclick=async()=>{
    }));
    toast('已選擇「'+c.chinese+'」，仍待確認');
   });
-  $('.regional-select').forEach(b=>b.onclick=()=>{
+  $$('.regional-select').forEach(b=>b.onclick=()=>{
    const s=regionalSuggestions[Number(b.dataset.regionalCandidate)];if(!s)return;
    const saved=JSON.parse(localStorage.getItem('birdscope_last_identification')||'{}');
    const regionalDetail='區域物種參考：'+s.name+'（'+s.scientificName+'）。'+(s.note||'')+' 此為參考候選，並非 Nyckel 分類器已確認結果。';
