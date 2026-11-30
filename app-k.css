@@ -191,3 +191,6 @@ body.app-on{background:var(--sky)!important}
 .app-shell .recorder-panel canvas{background:#fff7c2!important;border:3px solid var(--ink);border-radius:20px!important}
 .app-shell .sound-item{border:3px solid var(--ink)!important;border-radius:20px;margin-bottom:10px;background:#fff}
 .app-shell .assistant-welcome{font-weight:700;font-size:14px}
+
+.app-shell .avatar{display:grid;place-items:center;cursor:pointer}
+.app-shell .avatar svg{width:17px;height:17px;display:block}
