@@ -41,6 +41,7 @@ async function search(){
   if(data.error)throw new Error(data.error);
   const items=(data.recordings||[]).filter(x=>x.file).slice(0,8);
   render(items);
+  if(state.ambient&&items.length)scheduleAmbient();
   if(!items.length)notice('目前沒有找到符合條件的高品質錄音');
  }catch(e){results.innerHTML='<div class="empty-state">搜尋失敗：'+safe(e.message)+'。請確認 API Key，或稍後再試。</div>'}
 }
