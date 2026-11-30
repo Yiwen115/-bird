@@ -465,14 +465,14 @@ function readableVisionText(value){
 async function ensureTraditionalChineseObservation(value){
  const source=readableVisionText(value);
  if(!source)return '';
- const cjk=(source.match(/[\\u4e00-\\u9fff]/g)||[]).length;
+ const cjk=(source.match(/[一-鿿]/g)||[]).length;
  const latin=(source.match(/[A-Za-z]{3,}/g)||[]).length;
- if(cjk>=4&&cjk>=latin*.35)return source;
+ if(cjk>=8&&cjk>=latin*.45)return source;
  try{
   const response=await fetch(WORKER+'/api/chat',{
    method:'POST',
    headers:{'Content-Type':'application/json'},
-   body:JSON.stringify({message:'請將以下鳥類照片觀察內容忠實整理並翻譯成自然的繁體中文。保留鳥類英文俗名、學名、數字與可觀察到的細節；不要新增原文沒有的資訊，不要加開場白，只輸出繁體中文觀察內容。\\n\\n'+source.slice(0,3500)})
+   body:JSON.stringify({message:'請將以下鳥類照片觀察內容忠實整理並翻譯成自然的繁體中文。保留鳥類英文俗名、學名、數字與可觀察到的細節；不要新增原文沒有的資訊，不要加開場白，只輸出繁體中文觀察內容。\n\n'+source.slice(0,3500)})
   });
   if(!response.ok)return source;
   const data=await response.json();
