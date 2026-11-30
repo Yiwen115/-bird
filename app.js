@@ -521,13 +521,13 @@ if($('#runIdentify'))$('#runIdentify').onclick=async()=>{
    '<div class="identify-actions"><button class="btn btn-outline" id="saveIdentified">帶入觀察紀錄</button><button class="btn btn-primary" id="discussIdentified">詢問 AI 鳥類助理</button></div>';
   $$('.candidate-select[data-candidate]').forEach(b=>b.onclick=()=>{
    const index=Number(b.dataset.candidate),c=enriched[index];if(!c)return;
-   $$('.candidate-select').forEach(x=>x.classList.remove('selected'));b.classList.add('selected');
+   $$$('.candidate-select').forEach(x=>x.classList.remove('selected'));b.classList.add('selected');
    localStorage.setItem('birdscope_last_identification',JSON.stringify({
     species:c.chinese,scientific:c.scientific,detail,location:$('#identifyLocation').value||'',confirmed:false,candidates:enriched,selectedIndex:index
    }));
    toast('已選擇「'+c.chinese+'」');
   });
-  $('.visual-select').forEach(b=>b.onclick=()=>{
+  $$('.visual-select').forEach(b=>b.onclick=()=>{
    const index=Number(b.dataset.visualCandidate),c=visualEnriched[index];if(!c)return;
    $('.candidate-select').forEach(x=>x.classList.remove('selected'));b.classList.add('selected');
    localStorage.setItem('birdscope_last_identification',JSON.stringify({
