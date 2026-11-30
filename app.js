@@ -481,7 +481,7 @@ if($('#runIdentify'))$('#runIdentify').onclick=async()=>{
    visualEnriched.length?'另一視覺模型候選：'+visualEnriched.map(c=>[c.chinese,c.english,c.scientific].filter(Boolean).join(' / ')).join('；'):''
   ].filter(Boolean).join('\n');
   localStorage.setItem('birdscope_last_identification',JSON.stringify({
-   species:speciesGuess,scientific:first?.scientific||'',detail,location:$('#identifyLocation').value||'',confirmed:false,candidates:enriched
+   species:speciesGuess,scientific:first?.scientific||'',detail,location:$('#identifyLocation').value||'',confirmed:false,candidates:enriched,visualCandidates:visualEnriched
   }));
   const candidateHtml=enriched.length?
    '<section class="candidate-panel candidate-panel-clean"><div class="candidate-heading"><b>可能的鳥種</b><span>依分類器回傳排序</span></div>'+
