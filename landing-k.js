@@ -64,60 +64,60 @@ const cards=document.getElementById("klCards");
 if(cards)cards.innerHTML=birds.map(b=>`<div class="kc" role="button" tabindex="0" aria-label="翻開${b[1]}"><span class="kc-in"><span class="kc-f" style="background:${b[3]}"><span class="kc-emoji">${b[0]}</span><span><b>${b[1]}</b><br><small>${b[2]}</small></span></span><span class="kc-b"><h4>${b[1]}</h4><p>${b[4]}</p><i>${b[2]}</i></span></span></div>`).join("");
 if(cards){cards.addEventListener("click",e=>{const c=e.target.closest(".kc");if(c)c.classList.toggle("flip")});cards.addEventListener("keydown",e=>{if(e.key!=="Enter"&&e.key!==" ")return;const c=e.target.closest(".kc");if(c){e.preventDefault();c.classList.toggle("flip")}})}
 
-/* hidden easter egg: tap the hero bird five times */
-const secretBird=document.getElementById("klBirdChar");
-let secretTaps=0,secretReset=null;
-function openLoveEgg(){
- if(document.getElementById("loveEgg"))return;
- const modal=document.createElement("div");
- modal.id="loveEgg";modal.className="love-egg";
- modal.innerHTML=`
-  <div class="love-egg-backdrop" data-love-close></div>
-  <section class="love-egg-card" role="dialog" aria-modal="true" aria-labelledby="loveEggTitle">
-   <button class="love-egg-close" type="button" aria-label="Close" data-love-close>×</button>
-   <div class="love-egg-sparkle" aria-hidden="true">✦　♡　✦</div>
-   <div class="love-egg-bird" aria-hidden="true">🐦</div>
-   <p class="love-egg-kicker">A LITTLE SECRET FOR YOU</p>
-   <h2 id="loveEggTitle">YiWen 的愛</h2>
-   <p class="love-egg-copy">偷偷藏在 BirdScope 裡的一點點心意。<br>收集 5 顆愛心，讓小鳥帶著愛出發吧！</p>
-   <div class="love-egg-game" id="loveEggGame">
-    <div class="love-egg-progress"><span id="loveEggCount">0</span><span> / 5 hearts</span></div>
-    <div class="love-egg-hearts" id="loveEggHearts"></div>
-   </div>
-   <p class="love-egg-win" id="loveEggWin" hidden>把愛送給每一隻遇見的鳥 ♡</p>
-   <button class="love-egg-start" id="loveEggStart" type="button">開始收集愛心</button>
-   <p class="love-egg-foot">Made with love · BirdScope</p>
-  </section>`;
- document.body.appendChild(modal);
- const close=()=>modal.remove();
- modal.querySelectorAll("[data-love-close]").forEach(b=>b.addEventListener("click",close));
- const esc=e=>{if(e.key==="Escape"){close();removeEventListener("keydown",esc)}};
- addEventListener("keydown",esc);
- const hearts=document.getElementById("loveEggHearts"),count=document.getElementById("loveEggCount");
- const startBtn=document.getElementById("loveEggStart"),win=document.getElementById("loveEggWin");
- let collected=0;
- startBtn.addEventListener("click",()=>{
-  collected=0;count.textContent="0";win.hidden=true;hearts.innerHTML="";
-  startBtn.hidden=true;
-  const positions=[[12,22],[34,8],[58,26],[78,9],[45,55]];
-  positions.forEach(([x,y],i)=>{
-   const heart=document.createElement("button");heart.type="button";heart.className="love-heart";heart.textContent="♡";
-   heart.style.left=x+"%";heart.style.top=y+"%";heart.style.animationDelay=(i*.12)+"s";
-   heart.setAttribute("aria-label","Collect a heart");
-   heart.addEventListener("click",()=>{
-    if(heart.disabled)return;heart.disabled=true;heart.classList.add("collected");heart.textContent="♥";
-    collected++;count.textContent=String(collected);
-    if(collected===5){win.hidden=false;startBtn.hidden=false;startBtn.textContent="再玩一次";modal.classList.add("love-egg-complete")}
-   });
-   hearts.appendChild(heart);
-  });
- });
-}
-if(secretBird)secretBird.addEventListener("click",()=>{
- secretTaps++;
- clearTimeout(secretReset);
- secretReset=setTimeout(()=>secretTaps=0,3500);
- if(secretTaps>=5){secretTaps=0;openLoveEgg()}
-});
+/* old popup egg removed; site-wide details are initialized below */
 })();
 (()=>{const nav=document.querySelector(".kl-nav");if(!nav)return;const f=()=>nav.classList.toggle("scrolled",scrollY>40);addEventListener("scroll",f,{passive:true});f()})();
+
+
+/* BirdScope: site-wide micro easter eggs */
+(()=>{"use strict";
+ const $=s=>document.querySelector(s);
+ const reduce=matchMedia("(prefers-reduced-motion: reduce)").matches;
+ let burstTimer=0,logoHits=0,idleTimer=0,noteTimer;
+ const style=document.createElement("style");
+ style.textContent=`
+ .bs-secret-layer{position:fixed;inset:0;z-index:9998;pointer-events:none;overflow:hidden}
+ .bs-feather{position:absolute;top:-12vh;font-size:clamp(18px,2.8vw,32px);opacity:0;filter:drop-shadow(0 3px 5px #24334a30);animation:bsFeatherFall var(--dur,4.8s) cubic-bezier(.2,.65,.3,1) forwards}
+ @keyframes bsFeatherFall{0%{transform:translate3d(0,-8vh,0) rotate(-35deg);opacity:0}12%{opacity:.9}85%{opacity:.85}100%{transform:translate3d(var(--drift,40px),112vh,0) rotate(420deg);opacity:0}}
+ body.bs-night .kl{background:#172638!important;color:#f3f0df!important}
+ body.bs-night .kl-hero{background:linear-gradient(145deg,#172638,#263d55 58%,#35465b)!important;color:#fff}
+ body.bs-night .kl-hero .kl-title,body.bs-night .kl-hero .kl-sub,body.bs-night .kl-hint{color:#fff}
+ body.bs-night .kl-blob{opacity:.18;filter:blur(10px)}
+ body.bs-night .kl-marquee,body.bs-night .kl-world,body.bs-night .kl-footer{background:#101c2b!important}
+ body.bs-night .kl-nav nav{background:#ffffff20}
+ body.bs-night .kl-nav nav a{color:#fff}
+ body.bs-night .kl-nav nav a:hover{background:#ffe45c;color:#172638}
+ body.bs-night .app-shell.app-visible{background:#e8edf0}
+ body.bs-night .app-shell.app-visible .sidebar{background:#172638;color:#eef3f1}
+ body.bs-night .app-shell.app-visible .topbar{background:#e8edf0}
+ .bs-secret-note{position:fixed;left:50%;bottom:26px;z-index:10000;transform:translate(-50%,18px);opacity:0;background:#172638;color:#fff;padding:11px 18px;border-radius:99px;font:700 13px/1.4 system-ui,sans-serif;box-shadow:0 10px 35px #14223635;transition:.35s;pointer-events:none;white-space:nowrap}
+ .bs-secret-note.show{opacity:1;transform:translate(-50%,0)}
+ .bs-idle-feather{position:fixed;right:24px;bottom:24px;z-index:80;width:42px;height:42px;border:1px solid #d7dce3;background:#ffffffdf;backdrop-filter:blur(12px);border-radius:50%;font-size:20px;cursor:pointer;box-shadow:0 5px 18px #15243a18;opacity:0;transform:translateY(10px);transition:.35s}
+ .bs-idle-feather.show{opacity:.82;transform:none}
+ .bs-idle-feather:hover{transform:rotate(-22deg) scale(1.12)}
+ body.bs-field-soft .app-shell.app-visible .content{background:#f4f0e5}
+ body.bs-field-soft .app-shell.app-visible .panel{box-shadow:0 8px 28px #82765b16;border-color:#d8d0bd}
+ @media(prefers-reduced-motion:reduce){.bs-feather{animation:none!important;display:none}.bs-secret-note{transition:none}}
+ `;
+ document.head.appendChild(style);
+ const layer=document.createElement("div");layer.className="bs-secret-layer";layer.setAttribute("aria-hidden","true");document.body.appendChild(layer);
+ const note=document.createElement("div");note.className="bs-secret-note";note.setAttribute("aria-live","polite");document.body.appendChild(note);
+ function whisper(message){note.textContent=message;note.classList.add("show");clearTimeout(noteTimer);noteTimer=setTimeout(()=>note.classList.remove("show"),2600)}
+ function featherRain(n=22){if(reduce)return;const glyphs=["✦","🪶","✧","·"];for(let i=0;i<n;i++){const f=document.createElement("span");f.className="bs-feather";f.textContent=glyphs[i%glyphs.length];f.style.left=(Math.random()*100)+"vw";f.style.setProperty("--dur",(3.2+Math.random()*3.8)+"s");f.style.setProperty("--drift",((Math.random()-.5)*180)+"px");f.style.animationDelay=(Math.random()*.9)+"s";layer.appendChild(f);setTimeout(()=>f.remove(),8500)}}
+ function nightMode(){document.body.classList.toggle("bs-night");const on=document.body.classList.contains("bs-night");whisper(on?"夜間觀察模式，星星出來了。":"天亮了，繼續探索吧。");if(on){featherRain(9);setTimeout(()=>document.body.classList.remove("bs-night"),18000)}}
+ // Four quick taps on either brand mark shift the whole site into dusk mode.
+ [$(".kl-logo"),$(".brand")].filter(Boolean).forEach(el=>el.addEventListener("click",()=>{logoHits++;clearTimeout(burstTimer);burstTimer=setTimeout(()=>logoHits=0,2200);if(logoHits>=4){logoHits=0;nightMode()}}));
+ // Double-click the giant footer word for a page-wide feather breeze.
+ const footer=$(".kl-footer-word");if(footer)footer.addEventListener("dblclick",()=>{featherRain(34);whisper("有一陣風，帶來了幾根羽毛。")});
+ // Hidden keyboard sequence: type BIRD outside text fields.
+ let typed="";addEventListener("keydown",e=>{if(e.target.matches("input,textarea,select,[contenteditable=true]")||e.key.length!==1)return;typed=(typed+e.key.toLowerCase()).slice(-4);if(typed==="bird"){typed="";featherRain(42);whisper("你發現了藏在風裡的羽毛。")}});
+ // A feather appears only after a quiet pause; touching it releases a small breeze.
+ const idle=document.createElement("button");idle.type="button";idle.className="bs-idle-feather";idle.textContent="🪶";idle.setAttribute("aria-label","一根悄悄出現的羽毛");document.body.appendChild(idle);
+ let idleShown=false;
+ function resetIdle(){clearTimeout(idleTimer);if(idleShown){idle.classList.remove("show");idleShown=false}idleTimer=setTimeout(()=>{idle.classList.add("show");idleShown=true},42000)}
+ idle.addEventListener("click",()=>{idle.classList.remove("show");idleShown=false;featherRain(18);whisper("原來你也注意到它了。");resetIdle()});
+ ["pointerdown","keydown","scroll","touchstart"].forEach(ev=>addEventListener(ev,resetIdle,{passive:true}));resetIdle();
+ // Three taps on the field-status pill briefly switch the app into a softer field-note palette.
+ const status=$(".status-pill");let statusHits=0,statusTimer;
+ if(status)status.addEventListener("click",()=>{statusHits++;clearTimeout(statusTimer);statusTimer=setTimeout(()=>statusHits=0,1800);if(statusHits>=3){statusHits=0;document.body.classList.toggle("bs-field-soft");whisper("觀察模式：慢一點，看看周圍。")}});
+})();
