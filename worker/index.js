@@ -228,9 +228,9 @@ const ENGLISH_BIRD_LABELS = {
 async function resolveCandidateChineseName(candidate) {
   const raw = String(candidate.commonName || candidate.englishName || candidate.name || "").trim();
   const scientific = String(candidate.scientificName || "").trim();
-  const labelKey = raw.toLowerCase().replace(/[_-]+/g, " ").replace(/\\s+/g, " ").trim();
+  const labelKey = raw.toLowerCase().replace(/[_-]+/g, " ").replace(/\s+/g, " ").trim();
   const knownLabel = ENGLISH_BIRD_LABELS[labelKey];
-  if (knownLabel && !scientific) {
+  if (knownLabel && (!scientific || knownLabel.scientificName === scientific) && !hasChineseName(candidate.chineseName)) {
     return {
       ...candidate,
       ...knownLabel,
