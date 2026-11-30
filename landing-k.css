@@ -150,3 +150,7 @@
 @keyframes loveBird{0%,100%{transform:translateY(0) rotate(-4deg)}50%{transform:translateY(-9px) rotate(5deg)}}
 @keyframes loveFloat{from{translate:0 5px;rotate:-8deg}to{translate:0 -7px;rotate:9deg}}
 @media(max-width:520px){.love-egg-card{border-radius:25px;box-shadow:7px 7px 0 var(--ink)}.love-egg-hearts{height:112px}}
+
+/* Site-wide hidden interactions */
+.bs-secret-layer{contain:layout paint}.bs-idle-feather:focus-visible{outline:3px solid #5368e8;outline-offset:3px}
+body.bs-night .kl-pill{background:#ffe45c;color:#172638}body.bs-night .kl-step{border-color:#e5e6e8}
