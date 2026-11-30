@@ -315,3 +315,10 @@ html,body{min-height:100%;overflow-x:hidden}
 @media(prefers-reduced-motion:reduce){
  .pet-bird.is-held .pet-bird-art:after,.pet-bird.is-petting .pet-bird-art img,.pet-bird.is-petting .pet-bird-art:after{animation:none!important}
 }
+
+/* Simplified upload prompt: one clear action, no overlapping nested button */
+.upload-prompt-action{display:inline-block;color:#286747;font-weight:700;text-decoration:underline;text-underline-offset:3px;cursor:pointer}
+.dropzone{cursor:pointer}
+.dropzone #uploadPrompt{max-width:100%}
+.dropzone p{line-height:1.9}
+@media(max-width:600px){.dropzone{min-height:230px;padding:18px 14px}.dropzone p{font-size:12px}.dropzone .upload-prompt-action{padding:5px 0}}
