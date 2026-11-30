@@ -92,3 +92,13 @@
 #page-identify .visual-taxonomy-status{font-size:9px;color:#9693a8}
 #page-identify .visual-candidate-row .candidate-select{grid-column:auto;grid-row:auto}
 @media(max-width:560px){#page-identify .visual-candidate-row{grid-template-columns:22px minmax(0,1fr)}#page-identify .visual-candidate-row .candidate-select{grid-column:2;justify-self:start}}
+
+
+/* Automatic identification result hierarchy */
+#page-identify .identify-lead{display:block;padding:22px 24px;margin:0 0 14px;border-radius:22px;background:linear-gradient(135deg,#eeeafb 0%,#f7edf3 55%,#f9eee6 100%);border:1px solid #eee8f2}
+#page-identify .identify-lead-label{display:block;margin-bottom:9px;color:#8879a8;font-size:10px;font-weight:850;letter-spacing:.12em}
+#page-identify .identify-lead h3{margin:0;color:#292638;font-size:clamp(25px,3vw,36px);font-weight:900;line-height:1.2}
+#page-identify .identify-lead-english{margin:7px 0 0;color:#716c7d;font-size:13px;font-weight:700}
+#page-identify .identify-lead-scientific{margin:3px 0 0;color:#9a93a2;font-size:11px;font-style:italic}
+#page-identify .candidate-row{align-items:center}
+#page-identify .candidate-row em{display:block;color:#96909f;font-size:10px}
