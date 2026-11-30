@@ -501,6 +501,7 @@ if($('#runIdentify'))$('#runIdentify').onclick=async()=>{
    visualEnriched.map((c,i)=>'<div class="candidate-row visual-candidate-row"><span class="candidate-rank">✧</span><div class="candidate-name"><b>'+escapeHTML(c.chinese)+'</b>'+
     (c.english?'<small>'+escapeHTML(c.english)+'</small>':'')+
     (c.scientific?'<em>'+escapeHTML(c.scientific)+'</em>':'')+
+    '<small class="visual-taxonomy-status">'+(c.taxonomyVerified?'已對照物種資料庫':(c.taxonomySource||'學名尚待資料庫核對'))+'</small>'+
     '</div><button type="button" class="candidate-select visual-select" data-visual-candidate="'+i+'">選作觀察候選</button></div>').join('')+
    '<p class="candidate-note">這組結果由另一個視覺模型獨立產生；若與上方分類器不同，代表模型意見不一致，不會自動合併成確定答案。</p></section>':'';
   const regionalSuggestions=Array.isArray(json.speciesSuggestions)?json.speciesSuggestions:[];
