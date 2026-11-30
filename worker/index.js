@@ -218,7 +218,6 @@ async function resolveCandidateChineseName(candidate) {
   const raw = String(candidate.commonName || candidate.englishName || candidate.name || "").trim();
   const scientific = String(candidate.scientificName || "").trim();
   if (hasChineseName(raw)) return { ...candidate, chineseName: raw, englishName: candidate.englishName || "" };
-  if (hasChineseName(candidate.chineseName)) return candidate;
   const cacheKey = (scientific || raw).toLowerCase();
   if (!cacheKey) return { ...candidate, chineseName: "中文名待確認" };
   if (taxonNameCache.has(cacheKey)) return { ...candidate, ...taxonNameCache.get(cacheKey) };
@@ -273,7 +272,11 @@ async function resolveCandidateChineseName(candidate) {
       }
     } catch (_) {}
   }
-  const value = resolved || { chineseName: hasChineseName(candidate.chineseName) ? candidate.chineseName : "中文名待確認" };
+  const value = resolved || {
+    chineseName: hasChineseName(candidate.chineseName) ? candidate.chineseName : "中文名待確認",
+    taxonomySource: hasChineseName(candidate.chineseName) ? "AI 提供名稱（未由資料庫核對）" : null
+  };
+  value.taxonomyVerified = Boolean(resolved);
   taxonNameCache.set(cacheKey, value);
   if (taxonNameCache.size > 500) taxonNameCache.delete(taxonNameCache.keys().next().value);
   return { ...candidate, ...value, englishName: candidate.englishName || raw };
