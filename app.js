@@ -488,7 +488,7 @@ async function ensureTraditionalChineseObservation(value){
   const data=await response.json();
   const translated=String(data.answer||'').trim();
   if(!translated||isVisionInstructionEcho(translated))return '';
-  return lang==='en'?(translated.match(/[A-Za-z]{3,}/g)||[]).length>5?translated:source:hasChinese(translated)?translated:source;
+  return lang==='en'?((translated.match(/[A-Za-z]{3,}/g)||[]).length>5?translated:''):(hasChinese(translated)?translated:'');
  }catch(error){
   console.warn('Photo observation language normalization skipped:',error);
   return '';
