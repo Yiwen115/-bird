@@ -404,6 +404,8 @@
       wrap.querySelectorAll("[data-lang]").forEach(b=>b.addEventListener("click",()=>{applyLanguage(b.dataset.lang);menu.hidden=true;trigger.setAttribute("aria-expanded","false");sync();}));
       sync();return wrap;
     };
+    const nav=document.querySelector(".kl-nav nav");
+    if(nav&&!nav.parentElement.querySelector(".language-switch"))nav.after(make());
     const actions=document.querySelector(".top-actions");
     if(actions&&!actions.querySelector(".language-switch"))actions.prepend(make());
     if(!document.documentElement.dataset.languageOutsideHandler){
