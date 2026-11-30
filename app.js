@@ -45,8 +45,9 @@ function go(page){
  if(page==='discover'&&!birdLibraryState.loaded)searchBirds('');
  location.hash=page;
 }
+window.go=go;
 
-$$('[data-go]').forEach(b=>b.addEventListener('click',()=>go(b.dataset.go)));
+$('[data-go]').forEach(b=>b.addEventListener('click',()=>go(b.dataset.go)));
 $$('.nav-link').forEach(a=>a.addEventListener('click',e=>{
  e.preventDefault();go(a.dataset.page);
 }));
