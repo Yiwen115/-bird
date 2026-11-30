@@ -678,7 +678,8 @@ function renderSounds(){
  host.className='panel sound-list';
  host.innerHTML=sounds.map(s=>`
  <div class="sound-item"><div><b>${escapeHTML(s.place)} · ${escapeHTML(s.type)}</b>
- <small>${escapeHTML(s.date)} · ${escapeHTML(s.notes||'無備註')}</small></div>
+ <small>${escapeHTML(s.date)} · ${escapeHTML(s.notes||'無備註')}</small>
+ ${String(s.url||'').startsWith('blob:')?'<audio controls preload="metadata" src="'+s.url+'"></audio>':'<small>此錄音連結已失效，請重新錄製或先下載備份。</small>'}</div>
  <div><a href="${s.url}" download="${escapeHTML(s.filename)}">下載音檔</a>
  <button class="delete-btn" data-sounddel="${s.id}">刪除</button></div></div>`).join('');
  $$('[data-sounddel]').forEach(b=>b.onclick=()=>{
@@ -686,7 +687,6 @@ function renderSounds(){
   saveSounds();renderSounds();renderHome();toast('已刪除錄音紀錄');
  });
 }
-
 if($('#startRecording'))$('#startRecording').onclick=async()=>{
  try{
   const stream=await navigator.mediaDevices.getUserMedia({audio:true});
