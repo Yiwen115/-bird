@@ -222,8 +222,28 @@ function renderBirdDetails(b,source){
  const fields=[['學名',b.scientificName||b.name],['分類目',b.order],['科',b.family],['屬',b.genus],['特有性',b.endemism],['原生性',b.nativeness],['台灣保育類',b.protectedStatusTW],['台灣紅皮書',b.categoryRedlistTW],['IUCN 紅皮書',b.categoryIUCN]].filter(x=>x[1]);
  const rows=fields.map(x=>'<div class="detail-row"><span>'+escapeHTML(x[0])+'</span><b>'+escapeHTML(x[1])+'</b></div>').join('');
  const url=b.sourceUrl||('https://www.inaturalist.org/taxa/'+Number(b.id));
- showModal('<div class="bird-detail-modal"><span class="eyebrow dark">BIRDSCOPE SPECIES PROFILE</span><h2>'+escapeHTML(b.name||b.preferred_common_name||'鳥類物種')+'</h2><p class="species-latin">'+escapeHTML(b.scientificName||b.name||'')+'</p><div class="detail-table">'+(rows||'<p>此來源未提供更多分類欄位。</p>')+'</div><p class="muted small">資料來源：'+(source==='TBN'?'TBN 台灣生物多樣性網絡':'iNaturalist')+'。物種鑑定及保育狀態請以原始資料庫最新資訊為準。</p><div class="bird-detail-actions"><a class="btn btn-outline" href="'+escapeHTML(url)+'" target="_blank" rel="noopener">查看原始物種頁面 ↗</a><button class="btn btn-primary" id="askAboutBird">詢問 AI 這種鳥</button></div></div>');
- const ask=$('#askAboutBird');if(ask)ask.onclick=()=>{window.BirdScopeAssistant?.setContext(b.name||b.preferred_common_name||b.scientificName,'物種資料：'+(b.scientificName||'')+'；分類：'+(b.order||'')+'；科：'+(b.family||''));window.BirdScopeAssistant?.open();$('#closeModal')?.click();};
+ const birdName=b.name||b.preferred_common_name||b.scientificName||'鳥類物種';
+ showModal('<div class="bird-detail-modal"><span class="eyebrow dark">BIRDSCOPE SPECIES PROFILE</span><h2>'+escapeHTML(birdName)+'</h2><p class="species-latin">'+escapeHTML(b.scientificName||b.name||'')+'</p><div class="detail-table">'+(rows||'<p>此來源未提供更多分類欄位。</p>')+'</div><section style="margin:18px 0;padding:16px;border:1px solid #e3ebe5;border-radius:14px;background:#f8fbf8"><span class="eyebrow dark">BIRD CALL</span><h3>真實鳥鳴</h3><p class="muted small">直接播放這個物種的自然錄音。</p><button class="btn btn-primary" id="loadSpeciesSounds" type="button">♫ 載入鳥鳴</button><div id="speciesSoundResults" style="margin-top:12px"></div></section><p class="muted small">資料來源：'+(source==='TBN'?'TBN 台灣生物多樣性網絡':'iNaturalist')+'。物種鑑定及保育狀態請以原始資料庫最新資訊為準。</p><div class="bird-detail-actions"><a class="btn btn-outline" href="'+escapeHTML(url)+'" target="_blank" rel="noopener">查看原始物種頁面 ↗</a><button class="btn btn-primary" id="askAboutBird">詢問 AI 這種鳥</button></div></div>');
+ const loadSounds=$('#loadSpeciesSounds');
+ if(loadSounds)loadSounds.onclick=async()=>{
+  const host=$('#speciesSoundResults');loadSounds.disabled=true;loadSounds.textContent='搜尋中…';
+  host.innerHTML='<p class="muted small">正在搜尋 Xeno-canto 自然錄音…</p>';
+  try{
+   const params=new URLSearchParams({q:birdName});
+   if(b.scientificName)params.set('scientificName',b.scientificName);
+   const response=await fetch(WORKER+'/api/bird-calls?'+params.toString(),{headers:{'Accept':'application/json'}});
+   const data=await response.json();if(!response.ok)throw new Error(data.error||'鳥鳴資料暫時無法載入');
+   if(!data.recordings?.length){host.innerHTML='<p class="muted small">目前沒有找到這個物種的公開錄音。</p>';return}
+   host.innerHTML='<p class="muted small">找到 '+Number(data.total||data.recordings.length)+' 筆錄音</p>'+data.recordings.map(r=>{
+    const audio=String(r.audioUrl||'').startsWith('https://')?r.audioUrl:'';
+    const meta=[r.country,r.location,r.date].filter(Boolean).join(' · ');
+    return '<article style="padding:12px 0;border-top:1px solid #e3ebe5"><b>'+escapeHTML(r.englishName||r.scientificName||birdName)+'</b><div class="muted small">'+escapeHTML(meta||'地點未提供')+' · '+escapeHTML(r.length||'')+'</div>'+(audio?'<audio controls preload="none" style="width:100%;margin:8px 0" src="'+escapeHTML(audio)+'"></audio>':'')+'<div class="muted small">錄音：'+escapeHTML(r.recordist||'未提供')+' · 授權：'+escapeHTML(r.license||'未提供')+'</div><a href="'+escapeHTML(r.pageUrl||'https://xeno-canto.org/')+'" target="_blank" rel="noopener">查看原始錄音 ↗</a></article>';
+   }).join('');
+   window.BirdScopeSounds?.setRecordings(data.recordings);
+  }catch(error){host.innerHTML='<p class="muted small">'+escapeHTML(error.message)+'</p>'}
+  finally{loadSounds.disabled=false;loadSounds.textContent='♫ 重新載入鳥鳴'}
+ };
+ const ask=$('#askAboutBird');if(ask)ask.onclick=()=>{window.BirdScopeAssistant?.setContext(birdName,'物種資料：'+(b.scientificName||'')+'；分類：'+(b.order||'')+'；科：'+(b.family||''));window.BirdScopeAssistant?.open();$('#closeModal')?.click();};
 }
 function bindBirdDetailButtons(){
  $$('.bird-detail').forEach(btn=>btn.onclick=()=>{try{renderBirdDetails(JSON.parse(decodeURIComponent(btn.dataset.bird)),btn.dataset.source)}catch(e){toast('無法開啟物種資料')}});
