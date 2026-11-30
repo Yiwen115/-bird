@@ -154,3 +154,6 @@
 /* Site-wide hidden interactions */
 .bs-secret-layer{contain:layout paint}.bs-idle-feather:focus-visible{outline:3px solid #5368e8;outline-offset:3px}
 body.bs-night .kl-pill{background:#ffe45c;color:#172638}body.bs-night .kl-step{border-color:#e5e6e8}
+
+/* Night palette contrast and feather pile */
+.bs-feather-pile{contain:layout paint}.bs-piled-feather{user-select:none}
