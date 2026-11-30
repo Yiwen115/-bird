@@ -192,6 +192,28 @@ function parseVisualSpecies(result) {
   }).filter(Boolean);
 }
 
+async function verifyBirdPresence(image, env) {
+  const prompt = '先判斷圖片主體是否真的包含一隻看得清楚的鳥。只有看見真實鳥類本體，才可回答 true。不要把狗、貓、昆蟲、玩具、雕像、鳥圖案、羽毛圖案、飛機、樹枝、花草或其他物品誤認為鳥。必須能指出至少兩項直接可見的鳥類特徵，例如鳥喙、羽毛覆蓋的身體、翅膀、鳥腳或尾羽。若沒有鳥、鳥只是一個模糊小點、只有鳥類圖案或無法確認，回答 false。不要依照使用者期待猜測。只輸出 JSON：{"isBird":true或false,"confidence":0到1之間的數字,"evidence":"可見特徵"}。';
+  const result = await env.AI.run(SPECIES_VISION_MODEL, {
+    messages: [
+      { role: 'system', content: '你是保守的影像內容判定器。寧可拒絕不確定照片，也不能把非鳥類判成鳥。只輸出 JSON。' },
+      { role: 'user', content: [
+        { type: 'image_url', image_url: { url: image } },
+        { type: 'text', text: prompt }
+      ] }
+    ],
+    max_completion_tokens: 180, reasoning_effort: 'low', temperature: 0, stream: false
+  });
+  const raw = extractVisionText(result, 'query').replace(/```(?:json)?/gi, '').replace(/```/g, '').trim();
+  const start = raw.indexOf('{'); const end = raw.lastIndexOf('}');
+  if (start < 0 || end <= start) return { isBird: false, confidence: 0, evidence: '' };
+  let parsed; try { parsed = JSON.parse(raw.slice(start, end + 1)); } catch (_) { return { isBird: false, confidence: 0, evidence: '' }; }
+  const confidence = normalizeScore(parsed.confidence);
+  const evidence = String(parsed.evidence || '').trim();
+  const hasBirdFeature = /(鳥喙|喙|羽毛|翅膀|翅|尾羽|鳥腳|羽翼|beak|feather|wing|bird body)/i.test(evidence);
+  return { isBird: parsed.isBird === true && confidence !== null && confidence >= 0.82 && hasBirdFeature, confidence: confidence ?? 0, evidence };
+}
+
 async function identifyWithSpeciesVision(image, location, env) {
   const prompt = "請辨識照片中的鳥類物種。只根據照片可見的鳥體特徵判斷，並考慮拍攝地點：" +
     String(location || "未提供").slice(0, 100) +
@@ -378,7 +400,7 @@ async function analyzeWithVision(image, location, env) {
     if (isUsableVisionText(answer, prompt)) {
       return {
         ok: true,
-        answer: answer + "\n\n提醒：這是照片特徵描述，不代表已完成正式鳥種鑑定。",
+        answer,
         task: "query"
       };
     }
@@ -396,8 +418,7 @@ async function analyzeWithVision(image, location, env) {
     const caption = extractVisionText(captionResult, "caption");
     if (isUsableVisionText(caption, prompt)) return {
       ok: true,
-      answer: "【照片視覺分析】\n" + caption +
-        "\n\n提醒：這是照片特徵描述，不代表已完成正式鳥種鑑定。",
+      answer: caption,
       task: "caption"
     };
     captionError = "Caption 回傳內容疑似重複指令或沒有有效描述";
@@ -618,6 +639,10 @@ export default {
         }
         if (image.length > 12_000_000) return json({ error: "圖片太大，請壓縮至 8MB 以下。" }, 413);
         const location = String(body.location || "未提供").slice(0, 160);
+        let birdCheck;
+        try { birdCheck = await verifyBirdPresence(image, env); }
+        catch (error) { console.error("Bird presence check failed:", errorMessage(error)); birdCheck = { isBird: false }; }
+        if (!birdCheck.isBird) return json({ ok: true, isBird: false, message: "這張照片目前看不出清楚的鳥類本體，請換一張鳥的照片再試試。" });
         const classifierPromise = isNyckelConfigured(env)
           ? identifyWithNyckel(image, env).catch(error => {
               const message = errorMessage(error);
@@ -668,7 +693,7 @@ export default {
           }, 502);
         }
         return json({
-          ok: true, model: VISION_MODEL, answer,
+          ok: true, isBird: true, model: VISION_MODEL, answer,
           vision: {
             available: hasVisionAnswer, task: vision.task || null,
             error: hasVisionAnswer ? null : vision.error || "視覺分析暫時無法取得"
