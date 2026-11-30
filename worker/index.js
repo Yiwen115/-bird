@@ -659,7 +659,7 @@ export default {
           speciesVision: { available: speciesVision.available === true, model: speciesVision.model || SPECIES_VISION_MODEL,
             error: speciesVision.error || null },
           speciesSuggestions: buildRegionalSpeciesSuggestions(classifier.candidates, location),
-          resultSource: { classifier: hasCandidates, vision: hasVisionAnswer },
+          resultSource: { classifier: hasCandidates, vision: hasVisionAnswer, speciesVision: speciesVision.candidates.length > 0 },
           notice: "鳥種分類結果屬於 AI 候選判斷，仍需人工核對，不代表正式物種鑑定。"
         });
       } catch (error) {
