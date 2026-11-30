@@ -400,13 +400,13 @@ function fileToDataURL(f){
 
 // AI 鳥類照片辨識：固定使用已部署的 Cloudflare Worker
 function birdCandidateNames(candidate){
- const raw=String(candidate.commonName||candidate.name||candidate.scientificName||'').trim();
+ const raw=String(candidate.chineseName||candidate.chinese||candidate.commonName||candidate.name||candidate.scientificName||'').trim();
  const key=raw.toLowerCase().replace(/[’‘]/g,"'").replace(/\s+/g,' ');
  const aliases={
   "steller's jay":{zh:'冠藍鴉',scientific:'Cyanocitta stelleri'},
   "steller’s jay":{zh:'冠藍鴉',scientific:'Cyanocitta stelleri'},
-  "magpie":{zh:'鵲類（種類待確認）',scientific:'',scientificLabel:'Nyckel 僅回傳 Magpie，尚未細分物種'},
-  "magpies":{zh:'鵲類（種類待確認）',scientific:'',scientificLabel:'Nyckel 僅回傳 Magpie，尚未細分物種'},
+  "magpie":{zh:'鵲類（種類待確認）',scientific:'',scientificLabel:'分類器只回傳 Magpie，尚未細分物種'},
+  "magpies":{zh:'鵲類（種類待確認）',scientific:'',scientificLabel:'分類器只回傳 Magpie，尚未細分物種'},
   "taiwan blue magpie":{zh:'臺灣藍鵲',scientific:'Urocissa caerulea'},
   "formosan blue magpie":{zh:'臺灣藍鵲',scientific:'Urocissa caerulea'},
   "formosan magpie":{zh:'臺灣藍鵲',scientific:'Urocissa caerulea'},
@@ -419,14 +419,15 @@ function birdCandidateNames(candidate){
   "green jay":{zh:'綠松鴉',scientific:'Cyanocorax yncas'}
  };
  const alias=aliases[key]||{};
- const chinese=/[\u4e00-\u9fff]/.test(raw)?raw:(candidate.chineseName||alias.zh||'');
+ const chinese=hasChinese(raw)?raw:(candidate.chineseName||candidate.chinese||alias.zh||'中文名待確認');
  return {
-  chinese:chinese||raw||'待確認鳥種',
-  english:/[\u4e00-\u9fff]/.test(raw)?(candidate.englishName||''):raw,
-  scientific:candidate.scientificName||alias.scientific||'',
+  chinese,
+  english:candidate.englishName||(hasChinese(raw)?'':(candidate.commonName||candidate.name||'')),
+  scientific:candidate.scientificName||candidate.scientific||alias.scientific||'',
   scientificLabel:alias.scientificLabel||''
  };
 }
+function hasChinese(value){return /[\u4e00-\u9fff]/.test(String(value||''));}
 function readableVisionText(value){
  if(typeof value==='string'){
   const text=value.trim();
@@ -470,12 +471,15 @@ if($('#runIdentify'))$('#runIdentify').onclick=async()=>{
   const answer=readableVisionText(json.answer||json.result||json.vision);
   const candidates=Array.isArray(json.classifier?.candidates)?json.classifier.candidates.slice(0,5):[];
   const enriched=candidates.map(c=>({...c,...birdCandidateNames(c)})).filter(c=>c.score===null||c.score===undefined||c.score===''||Number(c.score)>0).slice(0,5);
-  const first=enriched[0]||null;
+  const visualCandidates=Array.isArray(json.visualCandidates)?json.visualCandidates.slice(0,3):[];
+  const visualEnriched=visualCandidates.map(c=>({...c,...birdCandidateNames(c)}));
+  const first=enriched[0]||visualEnriched[0]||null;
   const speciesGuess=first?.chinese||'待確認鳥種';
   const detail=[
    answer||'本次未取得足夠的照片特徵描述。',
-   enriched.length?'候選鳥種：'+enriched.map(c=>[c.chinese,c.english,c.scientific].filter(Boolean).join(' / ')).join('；'):'目前沒有可用的候選鳥種。'
-  ].join('\n');
+   enriched.length?'分類器候選：'+enriched.map(c=>[c.chinese,c.english,c.scientific].filter(Boolean).join(' / ')).join('；'):'分類器目前沒有可用候選。',
+   visualEnriched.length?'另一視覺模型候選：'+visualEnriched.map(c=>[c.chinese,c.english,c.scientific].filter(Boolean).join(' / ')).join('；'):''
+  ].filter(Boolean).join('\n');
   localStorage.setItem('birdscope_last_identification',JSON.stringify({
    species:speciesGuess,scientific:first?.scientific||'',detail,location:$('#identifyLocation').value||'',confirmed:false,candidates:enriched
   }));
@@ -492,6 +496,13 @@ if($('#runIdentify'))$('#runIdentify').onclick=async()=>{
    }).join('')+
    '<p class="candidate-note">相似度僅供候選排序參考。</p></section>':
    '<section class="classifier-unavailable classifier-unavailable-clean"><b>暫時沒有找到合適的鳥種候選</b><p>請嘗試使用鳥體完整、對焦清楚且光線充足的照片重新辨識。</p></section>';
+  const visualHtml=visualEnriched.length?
+   '<section class="candidate-panel visual-candidate-panel"><div class="candidate-heading"><b>另一個 AI 的獨立候選</b><span>Qwen 視覺模型 · 不與分類器分數混算</span></div>'+
+   visualEnriched.map((c,i)=>'<div class="candidate-row visual-candidate-row"><span class="candidate-rank">✧</span><div class="candidate-name"><b>'+escapeHTML(c.chinese)+'</b>'+
+    (c.english?'<small>'+escapeHTML(c.english)+'</small>':'')+
+    (c.scientific?'<em>'+escapeHTML(c.scientific)+'</em>':'')+
+    '</div><button type="button" class="candidate-select visual-select" data-visual-candidate="'+i+'">選作觀察候選</button></div>').join('')+
+   '<p class="candidate-note">這組結果由另一個視覺模型獨立產生；若與上方分類器不同，代表模型意見不一致，不會自動合併成確定答案。</p></section>':'';
   const regionalSuggestions=Array.isArray(json.speciesSuggestions)?json.speciesSuggestions:[];
   const regionalHtml=regionalSuggestions.length?
    '<section class="candidate-panel regional-species-panel"><div class="candidate-heading"><b>台灣地區物種參考</b><span>資料庫參考</span></div>'+
@@ -505,7 +516,7 @@ if($('#runIdentify'))$('#runIdentify').onclick=async()=>{
     (first.english?'<p>'+escapeHTML(first.english)+'</p>':'')+
     (first.scientific?'<em>'+escapeHTML(first.scientific)+'</em>':'')+
     '</div>':'')+
-   candidateHtml+regionalHtml+visionHtml+
+   candidateHtml+visualHtml+regionalHtml+visionHtml+
    '<div class="identify-actions"><button class="btn btn-outline" id="saveIdentified">帶入觀察紀錄</button><button class="btn btn-primary" id="discussIdentified">詢問 AI 鳥類助理</button></div>';
   $$('.candidate-select[data-candidate]').forEach(b=>b.onclick=()=>{
    const index=Number(b.dataset.candidate),c=enriched[index];if(!c)return;
@@ -515,7 +526,16 @@ if($('#runIdentify'))$('#runIdentify').onclick=async()=>{
    }));
    toast('已選擇「'+c.chinese+'」');
   });
-  $$('.regional-select').forEach(b=>b.onclick=()=>{
+  $('.visual-select').forEach(b=>b.onclick=()=>{
+   const index=Number(b.dataset.visualCandidate),c=visualEnriched[index];if(!c)return;
+   $('.candidate-select').forEach(x=>x.classList.remove('selected'));b.classList.add('selected');
+   localStorage.setItem('birdscope_last_identification',JSON.stringify({
+    species:c.chinese,scientific:c.scientific,detail,location:$('#identifyLocation').value||'',confirmed:false,
+    candidates:enriched,visualCandidates:visualEnriched,selectedSource:'Qwen 3.8 Vision',selectedIndex:index
+   }));
+   toast('已選擇「'+c.chinese+'」作為觀察候選');
+  });
+  $('.regional-select').forEach(b=>b.onclick=()=>{
    const s=regionalSuggestions[Number(b.dataset.regionalCandidate)];if(!s)return;
    const saved=JSON.parse(localStorage.getItem('birdscope_last_identification')||'{}');
    const regionalDetail='區域物種參考：'+s.name+'（'+s.scientificName+'）。'+(s.note||'')+' 此為參考候選，並非 Nyckel 分類器已確認結果。';
