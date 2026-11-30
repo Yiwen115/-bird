@@ -7,6 +7,7 @@ const CORS = {
 const VISION_MODEL = "@cf/moondream/moondream3.1-9B-A2B";
 const TEXT_MODEL = "@cf/google/gemma-4-26b-a4b-it";
 const DEFAULT_NYCKEL_FUNCTION_ID = "ma2l6fe81f51o4ue";
+const BUILD_VERSION = "bird-calls-debug-07ad5bb";
 
 const TAIWAN_BLUE_MAGPIE = {
   id: "tw-curated-urocissa-caerulea",
@@ -746,7 +747,7 @@ export default {
     if (path === "/api/health" && request.method === "GET") {
       const nyckelReady = isNyckelConfigured(env);
       return json({
-        ok: true, service: "BirdScope AI Worker V3", aiBinding: Boolean(env.AI),
+        ok: true, service: "BirdScope AI Worker V3", build: BUILD_VERSION, aiBinding: Boolean(env.AI),
         birdClassifierConfigured: nyckelReady,
         xenoCantoConfigured: Boolean(env.XENO_CANTO_API_KEY),
         classifier: {
