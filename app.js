@@ -464,7 +464,7 @@ function readableVisionText(value){
 }
 function isVisionInstructionEcho(value){
  const s=String(value||'').toLowerCase();
- const phrases=['若有鳥','請用繁體中文描述','鳥的數量','相對大小','主要羽色','嘴形','姿勢和背景','若看不清楚','請明確說看不清楚','不要重述問題','只描述你實際看見'];
+ const phrases=['若有鳥','請用繁體中文描述','鳥的數量','相對大小','主要羽色','嘴形','姿勢和背景','若看不清楚','請明確說看不清楚','不要重述問題','只描述你實際看見','describe the number of birds','relative size','main plumage colors','bill shape','pose and background','if it is unclear'];
  return phrases.filter(p=>s.includes(p.toLowerCase())).length>=2;
 }
 async function ensureTraditionalChineseObservation(value){
@@ -484,7 +484,7 @@ async function ensureTraditionalChineseObservation(value){
    headers:{'Content-Type':'application/json'},
    body:JSON.stringify({message:instruction+'\n\n'+source.slice(0,3500)})
   });
-  if(!response.ok)return source;
+  if(!response.ok)return '';
   const data=await response.json();
   const translated=String(data.answer||'').trim();
   if(!translated||isVisionInstructionEcho(translated))return '';
