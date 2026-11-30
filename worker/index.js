@@ -540,6 +540,73 @@ async function searchTaiwanSpecies(query) {
 }
 
 
+async function searchWikimediaBirdAudio(scientificName, rawQuery) {
+  const scientific = String(scientificName || "").trim();
+  const common = String(rawQuery || "").trim();
+  if (!scientific && !common) return [];
+  const searches = [
+    scientific ? scientific + " filemime:audio" : "",
+    common ? common + " bird filemime:audio" : ""
+  ].filter(Boolean);
+  for (const term of searches) {
+    try {
+      const url = new URL("https://commons.wikimedia.org/w/api.php");
+      url.searchParams.set("action", "query");
+      url.searchParams.set("generator", "search");
+      url.searchParams.set("gsrsearch", term);
+      url.searchParams.set("gsrnamespace", "6");
+      url.searchParams.set("gsrlimit", "20");
+      url.searchParams.set("prop", "imageinfo");
+      url.searchParams.set("iiprop", "url|mime|extmetadata");
+      url.searchParams.set("format", "json");
+      url.searchParams.set("formatversion", "2");
+      const response = await fetch(url.toString(), {
+        headers: { "Accept": "application/json", "User-Agent": "BirdScope/1.0 (bird sound search)" },
+        signal: AbortSignal.timeout(15000)
+      });
+      if (!response.ok) continue;
+      const payload = await response.json();
+      const pages = Array.isArray(payload.query?.pages) ? payload.query.pages : [];
+      const results = pages.map(page => {
+        const info = page.imageinfo?.[0];
+        if (!info || !/^audio\//i.test(String(info.mime || ""))) return null;
+        const meta = info.extmetadata || {};
+        const strip = value => String(value || "").replace(/<[^>]*>/g, " ").replace(/&nbsp;/g, " ").replace(/&#039;/g, "'").replace(/&quot;/g, '"').replace(/&amp;/g, "&").replace(/\s+/g, " ").trim();
+        const description = strip(meta.ImageDescription?.value || "");
+        const title = String(page.title || "").replace(/^File:/, "");
+        const searchable = (title + " " + description).toLowerCase();
+        const tokens = scientific.toLowerCase().split(/\s+/).filter(Boolean);
+        if (tokens.length && !tokens.every(token => searchable.includes(token)) &&
+            !searchable.includes(common.toLowerCase())) return null;
+        const fileUrl = String(info.url || "");
+        if (!/^https:\/\//i.test(fileUrl)) return null;
+        const fileName = title.toLowerCase();
+        if (!/\.(ogg|oga|mp3|wav|flac|opus|m4a)$/i.test(fileName)) return null;
+        return {
+          id: "commons-" + String(page.pageid || title),
+          englishName: scientific || common,
+          scientificName: scientific,
+          recordist: strip(meta.Artist?.value || "Wikimedia Commons 未提供作者"),
+          country: "",
+          location: "",
+          date: strip(meta.DateTimeOriginal?.value || meta.DateTime?.value || ""),
+          type: "鳥鳴錄音",
+          quality: "未評級",
+          length: strip(meta.Duration?.value || ""),
+          license: strip(meta.LicenseShortName?.value || "請查看原始檔案授權"),
+          audioUrl: fileUrl,
+          pageUrl: "https://commons.wikimedia.org/wiki/" + encodeURIComponent(String(page.title || "").replace(/ /g, "_")),
+          source: "Wikimedia Commons"
+        };
+      }).filter(Boolean);
+      if (results.length) return results.slice(0, 10);
+    } catch (error) {
+      console.error("Wikimedia Commons audio fallback:", errorMessage(error));
+    }
+  }
+  return [];
+}
+
 async function searchXenoCanto(query, scientificName, env) {
   const apiKey = String(env.XENO_CANTO_API_KEY || "").trim();
   if (!apiKey) throw new Error("Xeno-canto API Key 尚未設定在 Worker。");
@@ -654,7 +721,7 @@ async function searchXenoCanto(query, scientificName, env) {
     }
   }
   const sourceRecordings = matchedPayload && Array.isArray(matchedPayload.recordings) ? matchedPayload.recordings : [];
-  const recordings = sourceRecordings.slice(0, 20).map(item => {
+  let recordings = sourceRecordings.slice(0, 20).map(item => {
     const id = String(item.id || "");
     let audio = String(item.file || item["file-name"] || "");
     if (audio.startsWith("//")) audio = "https:" + audio;
@@ -673,16 +740,29 @@ async function searchXenoCanto(query, scientificName, env) {
       pageUrl: id ? "https://xeno-canto.org/" + encodeURIComponent(id) : "https://xeno-canto.org/"
     };
   }).filter(item => item.audioUrl);
-  const total = Number(matchedPayload?.numRecordings ?? recordings.length);
+  let source = "Xeno-canto";
+  if (!recordings.length) {
+    const commonsRecordings = await searchWikimediaBirdAudio(scientific, rawQuery);
+    if (commonsRecordings.length) {
+      recordings = commonsRecordings;
+      source = "Wikimedia Commons";
+    }
+  }
+  const total = recordings.length
+    ? (source === "Xeno-canto" ? Number(matchedPayload?.numRecordings ?? recordings.length) : recordings.length)
+    : Number(matchedPayload?.numRecordings ?? 0);
   return {
     ok: true, query: matchedPayload?.query || matchedQuery || rawQuery, scientificName: scientific,
     total,
+    source,
     recordings,
     ...(recordings.length ? {} : {
       diagnostic: {
         apiKeyConfigured: true,
         attemptedQueries: attempts.length,
-        attempts
+        attempts,
+        fallbackSource: "Wikimedia Commons",
+        fallbackResult: "no matching public audio found"
       }
     })
   };
