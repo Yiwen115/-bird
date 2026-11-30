@@ -122,3 +122,31 @@
 @media(max-width:900px){.kl-cards{grid-template-columns:repeat(2,1fr)}}
 @media(max-width:520px){.kl-cards{grid-template-columns:1fr}}
 .kl-cursor.big{width:58px;height:58px}.kl-cursor.big span{font-size:15px}
+
+
+/* YiWen hidden love easter egg */
+.love-egg{position:fixed;inset:0;z-index:100000;display:grid;place-items:center;padding:20px}
+.love-egg-backdrop{position:absolute;inset:0;background:rgba(23,35,31,.62);backdrop-filter:blur(9px);animation:loveFade .25s ease both}
+.love-egg-card{position:relative;z-index:1;width:min(520px,100%);padding:clamp(26px,5vw,44px);border:3px solid var(--ink);border-radius:34px;background:#fff9ed;color:var(--ink);text-align:center;box-shadow:12px 12px 0 var(--ink);overflow:hidden;animation:lovePop .45s cubic-bezier(.2,1.3,.4,1) both}
+.love-egg-close{position:absolute;right:15px;top:12px;width:38px;height:38px;border:2px solid var(--ink);border-radius:50%;background:#fff;font-size:25px;line-height:1;cursor:pointer}
+.love-egg-sparkle{color:#e18a92;font-size:19px;letter-spacing:7px}
+.love-egg-bird{font-size:62px;line-height:1.35;filter:drop-shadow(3px 5px 0 #f4c8b8);animation:loveBird 2.2s ease-in-out infinite}
+.love-egg-kicker{margin:8px 0;color:#9a7b71;font-size:10px;font-weight:900;letter-spacing:3px}
+.love-egg-card h2{margin:4px 0 10px;font-size:clamp(34px,7vw,48px);font-weight:1000;letter-spacing:1px}
+.love-egg-copy{margin:0 auto;color:#786e69;font-size:14px;font-weight:650;line-height:1.9}
+.love-egg-game{margin:22px 0 14px;padding:14px 18px 12px;border:2px dashed #e7b9b0;border-radius:22px;background:#fff}
+.love-egg-progress{font-size:13px;font-weight:850;color:#98746c}
+.love-egg-progress span:first-child{font-size:20px;color:#d56e7e}
+.love-egg-hearts{height:122px;position:relative;margin-top:5px;overflow:hidden;border-radius:14px;background:radial-gradient(circle at 50% 50%,#fff1e8,transparent 72%)}
+.love-heart{position:absolute;width:42px;height:42px;border:0;background:transparent;color:#e77d8b;font-size:34px;line-height:1;cursor:pointer;animation:loveFloat 2s ease-in-out infinite alternate;transition:transform .2s,color .2s}
+.love-heart:hover{transform:scale(1.3) rotate(-12deg)}
+.love-heart.collected{color:#d84f70;transform:scale(1.8) translateY(-12px);opacity:0;pointer-events:none;transition:.35s}
+.love-egg-start{border:2px solid var(--ink);border-radius:99px;padding:13px 25px;background:#f6c8bc;color:var(--ink);font-size:14px;font-weight:900;cursor:pointer;box-shadow:4px 4px 0 var(--ink);transition:transform .2s,box-shadow .2s}
+.love-egg-start:hover{transform:translate(2px,2px);box-shadow:2px 2px 0 var(--ink)}
+.love-egg-win{margin:14px 0;color:#c65c70;font-size:17px;font-weight:900;animation:lovePop .4s ease both}
+.love-egg-foot{margin:20px 0 0;color:#b49b91;font-size:9px;font-weight:800;letter-spacing:2px}
+@keyframes loveFade{from{opacity:0}to{opacity:1}}
+@keyframes lovePop{from{opacity:0;transform:translateY(18px) scale(.94)}to{opacity:1;transform:none}}
+@keyframes loveBird{0%,100%{transform:translateY(0) rotate(-4deg)}50%{transform:translateY(-9px) rotate(5deg)}}
+@keyframes loveFloat{from{translate:0 5px;rotate:-8deg}to{translate:0 -7px;rotate:9deg}}
+@media(max-width:520px){.love-egg-card{border-radius:25px;box-shadow:7px 7px 0 var(--ink)}.love-egg-hearts{height:112px}}
