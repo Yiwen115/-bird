@@ -580,7 +580,7 @@ if($('#runIdentify'))$('#runIdentify').onclick=async()=>{
     (first.english?'<p class="identify-lead-english">'+escapeHTML(first.english)+'</p>':'')+
     (first.scientific?'<p class="identify-lead-scientific">'+escapeHTML(first.scientific)+'</p>':'')+'</div>':'')+
    candidateHtml+visionHtml+
-   '<div class="identify-actions"><button class="btn btn-outline" id="saveIdentified">帶入觀察紀錄</button><button class="btn btn-primary" id="discussIdentified">詢問 AI 鳥類助理</button></div>';
+   '<div class="identify-actions"><button class="btn btn-outline" id="saveIdentified">帶入觀察紀錄</button><button class="btn btn-outline" id="playIdentifiedCall">搜尋牠的鳥鳴</button><button class="btn btn-primary" id="discussIdentified">詢問 AI 鳥類助理</button></div>';
   $('#discussIdentified').onclick=()=>{
    const saved=JSON.parse(localStorage.getItem('birdscope_last_identification')||'{}');
    window.BirdScopeAssistant?.setContext(saved.species||speciesGuess,saved.detail||detail);
@@ -687,6 +687,46 @@ function renderSounds(){
   saveSounds();renderSounds();renderHome();toast('已刪除錄音紀錄');
  });
 }
+
+async function searchBirdCalls(query, scientificName=''){
+ const input=$('#birdCallQuery'),host=$('#birdCallResults'),btn=$('#birdCallSearch');
+ const term=String(query||input?.value||'').trim();
+ if(!term)return toast('請輸入鳥名或學名');
+ if(input)input.value=term;
+ if(host)host.innerHTML='<div class="empty-state">正在搜尋真實鳥鳴……</div>';
+ if(btn){btn.disabled=true;btn.textContent='搜尋中…'}
+ try{
+  const params=new URLSearchParams({q:term});
+  if(scientificName)params.set('scientificName',scientificName);
+  const response=await fetch(WORKER+'/api/bird-calls?'+params.toString(),{headers:{'Accept':'application/json'}});
+  const data=await response.json();
+  if(!response.ok)throw Error(data.error||'鳥鳴搜尋失敗');
+  if(!Array.isArray(data.recordings)||!data.recordings.length){
+   host.innerHTML='<div class="empty-state">目前找不到這個鳥種的錄音。可以改用英文俗名或學名搜尋。</div>';
+   return;
+  }
+  host.innerHTML='<div class="muted small">找到 '+Number(data.total||data.recordings.length)+' 筆錄音，顯示前 '+data.recordings.length+' 筆。</div>'+
+   data.recordings.map(r=>{
+    const safeAudio=String(r.audioUrl||'').startsWith('https://')?r.audioUrl:'';
+    const safePage=String(r.pageUrl||'').startsWith('https://')?r.pageUrl:'https://xeno-canto.org/';
+    const details=[r.country,r.location,r.date].filter(Boolean).join(' · ');
+    return '<article class="bird-call-item" style="padding:14px 0;border-bottom:1px solid #e5ebe6">'+
+     '<div style="display:flex;justify-content:space-between;gap:12px;align-items:flex-start"><div><b>'+escapeHTML(r.englishName||r.scientificName||term)+'</b>'+
+     '<div class="muted small">'+escapeHTML(r.scientificName||'')+'</div></div><span class="tiny-label">'+escapeHTML(r.type||'鳥鳴')+'</span></div>'+
+     (safeAudio?'<audio controls preload="none" style="width:100%;margin:10px 0" src="'+escapeHTML(safeAudio)+'"></audio>':'')+
+     '<div class="muted small">'+escapeHTML(details||'地點未提供')+' · '+escapeHTML(r.length||'時長未提供')+' · 音質 '+escapeHTML(r.quality||'未評級')+'</div>'+
+     '<div class="muted small">錄音：'+escapeHTML(r.recordist||'未提供')+' · 授權：'+escapeHTML(r.license||'未提供')+'</div>'+
+     '<a href="'+escapeHTML(safePage)+'" target="_blank" rel="noopener">查看 Xeno-canto 原始紀錄 ↗</a></article>';
+   }).join('');
+ }catch(error){
+  host.innerHTML='<div class="empty-state">鳥鳴搜尋暫時無法完成：'+escapeHTML(error.message)+'</div>';
+ }finally{
+  if(btn){btn.disabled=false;btn.textContent='搜尋鳥鳴'}
+ }
+}
+if($('#birdCallSearch'))$('#birdCallSearch').onclick=()=>searchBirdCalls();
+if($('#birdCallQuery'))$('#birdCallQuery').addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();searchBirdCalls()}});
+
 if($('#startRecording'))$('#startRecording').onclick=async()=>{
  try{
   const stream=await navigator.mediaDevices.getUserMedia({audio:true});
