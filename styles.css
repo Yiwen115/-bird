@@ -529,3 +529,11 @@ body{background:var(--paper);color:#33413a;font-family:'Noto Sans TC','Noto Sans
 @media(max-width:780px){.tag-b{left:4%;right:auto;bottom:5%}}
 
 .bird-card.reveal-item.in-view:hover,.library-card-v5.reveal-item.in-view:hover{transform:translateY(-7px)}
+
+/* Bird calls: make the listen action easy to spot */
+.bird-card-actions .bird-card-sound{background:#315b46!important;border-color:#315b46!important;color:#fff!important;font-weight:700;box-shadow:0 5px 14px #284c3920}
+.bird-card-actions .bird-card-sound:hover{background:#244a38!important;transform:translateY(-1px)}
+.bird-card-audio{margin-top:12px;padding:10px;background:#edf1e9;border-radius:8px}
+.bird-card-audio:empty{display:none}
+.bird-card-audio-item{display:grid;gap:6px;margin:5px 0 10px}
+.bird-card-audio-item small{font-size:10px;color:#6f7d70;line-height:1.6}
