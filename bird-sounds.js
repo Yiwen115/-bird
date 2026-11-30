@@ -21,7 +21,7 @@ function render(items){
  if(!state.recordings.length){results.innerHTML='<div class="empty-state">沒有找到錄音，試試學名或較短的鳥名。</div>';return}
  results.innerHTML=state.recordings.map((r,i)=>{
   const media=String(r.file||'');
-  const valid=/^https:\/\//i.test(media)&&/xeno-canto\.org$/i.test(new URL(media).hostname);
+  let valid=false;try{const u=new URL(media);valid=u.protocol==='https:'&&(u.hostname==='xeno-canto.org'||u.hostname.endsWith('.xeno-canto.org'))}catch(_){}
   const license=String(r.lic||'授權資訊未提供');
   const url='https://xeno-canto.org/'+encodeURIComponent(r.id);
   return '<article class="bird-call-card"><div><b>'+safe(r.en||r.gen||'鳥鳴錄音')+' '+(r.sp?' · '+safe(r.sp):'')+'</b><small>'+safe(r.loc||'地點未提供')+' · '+safe(r.date||'日期未提供')+' · '+safe(r.length||'')+'</small><div class="bird-call-meta">錄音者：'+safe(r.rec||'未提供')+' · 授權：'+safe(license)+' · 品質：'+safe(r.q||'未標示')+'</div><a href="'+url+'" target="_blank" rel="noopener">查看原始錄音與授權 ↗</a></div>'+(valid?'<audio controls preload="none" src="'+safe(media)+'"></audio>':'<span>音檔連結不可用</span>')+'</article>';
