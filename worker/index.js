@@ -538,6 +538,67 @@ async function searchTaiwanSpecies(query) {
   };
 }
 
+
+async function searchXenoCanto(query, scientificName, env) {
+  const apiKey = String(env.XENO_CANTO_API_KEY || "").trim();
+  if (!apiKey) throw new Error("Xeno-canto API Key 尚未設定在 Worker。");
+  let scientific = String(scientificName || "").trim();
+  const rawQuery = String(query || "").trim().slice(0, 120);
+  if (!scientific && rawQuery) {
+    const looksScientific = /^[A-Z][a-z-]+\\s+[a-z][a-z-]+$/.test(rawQuery);
+    if (looksScientific) scientific = rawQuery;
+    else if (/[\\u4e00-\\u9fff]/.test(rawQuery)) {
+      try {
+        const species = await searchTaiwanSpecies(rawQuery);
+        scientific = String(species.results?.find(item => item.rank === "種")?.scientificName || "");
+      } catch (_) {}
+    }
+  }
+  const term = scientific
+    ? 'sp:"' + scientific.replace(/["\\\\]/g, "") + '"'
+    : 'en:"' + rawQuery.replace(/["\\\\]/g, "") + '"';
+  if (!rawQuery && !scientific) throw new Error("請輸入鳥名或學名。");
+  const url = new URL("https://xeno-canto.org/api/3/recordings");
+  url.searchParams.set("query", "grp:birds " + term);
+  url.searchParams.set("key", apiKey);
+  url.searchParams.set("per_page", "20");
+  const response = await fetch(url.toString(), {
+    headers: { "Accept": "application/json" },
+    signal: AbortSignal.timeout(20000)
+  });
+  const payload = await response.json().catch(() => ({}));
+  if (!response.ok) {
+    const message = response.status === 401 ? "Xeno-canto API Key 無效或尚未啟用。" :
+      response.status === 429 ? "Xeno-canto 搜尋次數暫時達到限制，請稍後再試。" :
+      "Xeno-canto API HTTP " + response.status;
+    throw new Error(message);
+  }
+  const recordings = (Array.isArray(payload.recordings) ? payload.recordings : []).slice(0, 20).map(item => {
+    const id = String(item.id || "");
+    let audio = String(item.file || item["file-name"] || "");
+    if (audio.startsWith("//")) audio = "https:" + audio;
+    return {
+      id, englishName: [item.en, item.gen, item.sp].filter(Boolean).join(" "),
+      scientificName: [item.gen, item.sp].filter(Boolean).join(" "),
+      recordist: String(item.rec || "未提供"),
+      country: String(item.cnt || ""),
+      location: String(item.loc || ""),
+      date: String(item.date || ""),
+      type: String(item.type || "未分類"),
+      quality: String(item.q || "未評級"),
+      length: String(item.length || ""),
+      license: String(item.lic || "未提供"),
+      audioUrl: audio,
+      pageUrl: id ? "https://xeno-canto.org/" + encodeURIComponent(id) : "https://xeno-canto.org/"
+    };
+  }).filter(item => item.audioUrl);
+  return {
+    ok: true, query: payload.query || rawQuery, scientificName: scientific,
+    total: Number(payload.numRecordings || recordings.length),
+    recordings
+  };
+}
+
 async function chatWithAI(body, env) {
   const prompt = String(body.message || "").slice(0, 4000);
   if (!prompt.trim()) throw new Error("請輸入問題。");
@@ -609,6 +670,7 @@ export default {
       return json({
         ok: true, service: "BirdScope AI Worker V3", aiBinding: Boolean(env.AI),
         birdClassifierConfigured: nyckelReady,
+        xenoCantoConfigured: Boolean(env.XENO_CANTO_API_KEY),
         classifier: {
           provider: "Nyckel",
           functionId: env.NYCKEL_FUNCTION_ID || DEFAULT_NYCKEL_FUNCTION_ID,
@@ -617,9 +679,19 @@ export default {
         models: { vision: VISION_MODEL, speciesVision: SPECIES_VISION_MODEL, text: TEXT_MODEL, birdClassifier: "Nyckel Bird Identifier" },
         routes: [
           "GET /api/health", "GET /api/taiwan/birds", "GET /api/taiwan/species?q=鳥名",
-          "POST /api/identify", "POST /api/chat"
+          "GET /api/bird-calls?q=鳥名", "POST /api/identify", "POST /api/chat"
         ]
       });
+    }
+    if (path === "/api/bird-calls" && request.method === "GET") {
+      try {
+        const result = await searchXenoCanto(url.searchParams.get("q"), url.searchParams.get("scientificName"), env);
+        return json(result);
+      } catch (error) {
+        const message = errorMessage(error);
+        const status = /尚未設定/.test(message) ? 503 : /請輸入/.test(message) ? 400 : 502;
+        return json({ error: message }, status);
+      }
     }
     if (path === "/api/taiwan/birds" && request.method === "GET") {
       try { return json(await getTaiwanBirds()); }
@@ -723,7 +795,7 @@ export default {
       error: "Not found",
       routes: [
         "GET /api/health", "GET /api/taiwan/birds", "GET /api/taiwan/species?q=鳥名",
-        "POST /api/identify", "POST /api/chat"
+        "GET /api/bird-calls?q=鳥名", "POST /api/identify", "POST /api/chat"
       ]
     }, 404);
   }
