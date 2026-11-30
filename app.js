@@ -216,7 +216,7 @@ function birdCard(b,source){
  if(b.family)tags.push('<span class="bird-tag">'+escapeHTML(b.family)+'</span>');
  const meta=source==='TBN'?'台灣物種名錄':'全球鳥類資料';
  const link=b.sourceUrl||('https://www.inaturalist.org/taxa/'+Number(b.id));
- return '<article class="bird-card library-card">'+image+credit+'<div class="bird-card-body"><div class="bird-card-meta"><span>'+meta+'</span><span class="source-dot '+(source==='TBN'?'tbn':'inat')+'">'+source+'</span></div><h3>'+name+'</h3><em>'+scientific+'</em><div class="bird-tags">'+tags.join('')+'</div><p class="bird-card-taxonomy">'+escapeHTML([b.order,b.family].filter(Boolean).join(' · ')||b.rank||'鳥類')+'</p><div class="bird-card-actions"><button class="btn btn-outline bird-detail" data-source="'+source+'" data-bird="'+encodeURIComponent(JSON.stringify(b))+'">物種資訊</button><button class="btn btn-outline bird-card-sound" type="button" data-name="'+name+'" data-scientific="'+scientific+'">♫ 聽叫聲</button><a href="'+escapeHTML(link)+'" target="_blank" rel="noopener">原始資料 ↗</a></div><div class="bird-card-audio" aria-live="polite"></div></div></article>';
+ return '<article class="bird-card library-card">'+image+credit+'<div class="bird-card-body"><div class="bird-card-meta"><span>'+meta+'</span><span class="source-dot '+(source==='TBN'?'tbn':'inat')+'">'+source+'</span></div><h3>'+name+'</h3><em>'+scientific+'</em><div class="bird-tags">'+tags.join('')+'</div><p class="bird-card-taxonomy">'+escapeHTML([b.order,b.family].filter(Boolean).join(' · ')||b.rank||'鳥類')+'</p><div class="bird-card-actions"><button class="btn btn-outline bird-detail" data-source="'+source+'" data-bird="'+encodeURIComponent(JSON.stringify(b))+'">物種資訊</button><button class="btn btn-outline bird-card-sound" type="button" data-name="'+name+'" data-scientific="'+scientific+'">▶ 播放叫聲</button><a href="'+escapeHTML(link)+'" target="_blank" rel="noopener">原始資料 ↗</a></div><div class="bird-card-audio" aria-live="polite"></div></div></article>';
 }
 function renderBirdDetails(b,source){
  const fields=[['學名',b.scientificName||b.name],['分類目',b.order],['科',b.family],['屬',b.genus],['特有性',b.endemism],['原生性',b.nativeness],['台灣保育類',b.protectedStatusTW],['台灣紅皮書',b.categoryRedlistTW],['IUCN 紅皮書',b.categoryIUCN]].filter(x=>x[1]);
@@ -246,7 +246,7 @@ document.addEventListener('click',async e=>{
    return '<div class="bird-card-audio-item"><audio controls preload="none" src="'+escapeHTML(audio)+'" style="width:100%"></audio><small>'+escapeHTML([r.type,r.country,r.location,r.recordist].filter(Boolean).join(' · '))+'</small></div>';
   }).join('');
  }catch(error){host.innerHTML='<p class="muted small">'+escapeHTML(error.message)+'</p>'}
- finally{btn.dataset.loading='0';btn.disabled=false;btn.textContent='♫ 聽叫聲'}
+ finally{btn.dataset.loading='0';btn.disabled=false;btn.textContent='▶ 播放叫聲'}
 });
 
 // TBN 名錄本身沒有照片欄位；以學名向 iNaturalist 查找同一物種的代表照。
@@ -339,7 +339,9 @@ function renderBirdLibrary(){
   host.innerHTML='<div class="library-section"><div class="library-section-head"><div><span class="eyebrow dark">TAIWAN SPECIES INDEX</span><h2>🇹🇼 台灣鳥類資料</h2></div><span class="tiny-label">'+birdLibraryState.taiwan.length+' 筆結果</span></div><div class="bird-grid">'+(taiwan||'<div class="empty-card">TBN 沒有找到符合的台灣鳥種。</div>')+'</div></div><div class="library-section"><div class="library-section-head"><div><span class="eyebrow dark">GLOBAL SPECIES INDEX</span><h2>全球鳥類資料</h2></div><span class="tiny-label">iNaturalist</span></div><div class="bird-grid">'+(global||'<div class="empty-card">全球資料庫沒有找到符合的鳥種。</div>')+'</div></div>';
   bindBirdDetailButtons();hydrateBirdCardPhotos();return;
  }
- const filtered=birdFilter(birdLibraryState.taiwan);
+ const soundPriority=['白頭翁','麻雀','綠繡眼','夜鷺','小白鷺','大白鷺','珠頸斑鳩','家燕','喜鵲','臺灣藍鵲','台灣藍鵲','紅嘴黑鵯','烏頭翁','五色鳥','翠鳥','黃頭鷺','蒼鷺','黑冠麻鷺','大冠鷲','樹鵲'];
+ const soundRank=name=>{const i=soundPriority.indexOf(String(name||''));return i<0?999:i};
+ const filtered=birdFilter(birdLibraryState.taiwan).slice().sort((a,b)=>soundRank(a.name)-soundRank(b.name));
  const shown=filtered.slice(0,birdLibraryState.page*24);
  const global=birdLibraryState.filter==='all'?birdLibraryState.global.slice(0,birdLibraryState.globalPage*24):[];
  const count=birdLibraryState.taiwan.length;
