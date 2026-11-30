@@ -66,4 +66,20 @@ if(stage){
  const reset=document.getElementById("petBirdReset");
  if(reset)reset.addEventListener("click",()=>{stage.querySelectorAll(".pet-bird").forEach((el,i)=>{el.style.left=(8+(i*19)%78)+"%";el.style.top=(24+(i%3)*20)+"%";el.style.right="auto";});if(hint)hint.textContent="鳥兒們都回到場景裡了。";});
 }
+/* Scroll-drawn editorial route: the thread follows the reader through the three stops. */
+const route=document.getElementById("fieldRoute");
+if(route){
+ const paths=[...route.querySelectorAll(".route-progress")],stops=[...route.querySelectorAll(".route-stop")];
+ let ticking=false;
+ const paintRoute=()=>{
+  const rect=route.getBoundingClientRect(),vh=window.innerHeight||innerHeight;
+  const progress=Math.max(0,Math.min(1,(vh*.78-rect.top)/(rect.height-vh*.28)));
+  paths.forEach(path=>path.style.strokeDashoffset=String(1-progress));
+  stops.forEach((stop,i)=>stop.classList.toggle("is-reached",progress>(i+.25)/3));
+  ticking=false;
+ };
+ const onScroll=()=>{if(!ticking){requestAnimationFrame(paintRoute);ticking=true;}};
+ window.addEventListener("scroll",onScroll,{passive:true});window.addEventListener("resize",onScroll);paintRoute();
+}
+
 })();
