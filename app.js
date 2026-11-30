@@ -465,21 +465,27 @@ function readableVisionText(value){
 async function ensureTraditionalChineseObservation(value){
  const source=readableVisionText(value);
  if(!source)return '';
+ const lang=window.BirdScopeI18n?.getLanguage()==='en'?'en':'zh-Hant';
  const cjk=(source.match(/[一-鿿]/g)||[]).length;
  const latin=(source.match(/[A-Za-z]{3,}/g)||[]).length;
- if(cjk>=8&&cjk>=latin*.45)return source;
+ if(lang==='zh-Hant'&&cjk>=8&&cjk>=latin*.45)return source;
+ if(lang==='en'&&latin>=8&&latin>=cjk*.45)return source;
  try{
+  const instruction=lang==='en'
+   ?'Translate and carefully organize the following bird photo observation into natural English. Preserve bird common names in both English and Traditional Chinese when known, scientific names, numbers, and visible details. Do not add facts not present in the source. Output only the English observation.'
+   :'請將以下鳥類照片觀察內容忠實整理並翻譯成自然的繁體中文。保留鳥類英文俗名、中文俗名、學名、數字與可觀察到的細節；不要新增原文沒有的資訊，不要加開場白，只輸出繁體中文觀察內容。';
   const response=await fetch(WORKER+'/api/chat',{
    method:'POST',
    headers:{'Content-Type':'application/json'},
-   body:JSON.stringify({message:'請將以下鳥類照片觀察內容忠實整理並翻譯成自然的繁體中文。保留鳥類英文俗名、學名、數字與可觀察到的細節；不要新增原文沒有的資訊，不要加開場白，只輸出繁體中文觀察內容。\n\n'+source.slice(0,3500)})
+   body:JSON.stringify({message:instruction+'\n\n'+source.slice(0,3500)})
   });
   if(!response.ok)return source;
   const data=await response.json();
   const translated=String(data.answer||'').trim();
-  return hasChinese(translated)?translated:source;
+  if(!translated)return source;
+  return lang==='en'?(translated.match(/[A-Za-z]{3,}/g)||[]).length>5?translated:source:hasChinese(translated)?translated:source;
  }catch(error){
-  console.warn('Traditional Chinese observation normalization skipped:',error);
+  console.warn('Photo observation language normalization skipped:',error);
   return source;
  }
 }
