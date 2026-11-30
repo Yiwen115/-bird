@@ -544,10 +544,21 @@ async function searchXenoCanto(query, scientificName, env) {
   if (!apiKey) throw new Error("Xeno-canto API Key 尚未設定在 Worker。");
   let scientific = String(scientificName || "").trim();
   const rawQuery = String(query || "").trim().slice(0, 120);
+  const knownTaiwanBirds = {
+    "白頭翁":"Pycnonotus sinensis","烏頭翁":"Pycnonotus taivanus",
+    "紅嘴黑鵯":"Hypsipetes leucocephalus","麻雀":"Passer montanus",
+    "綠繡眼":"Zosterops simplex","日本綠繡眼":"Zosterops japonicus",
+    "五色鳥":"Psilopogon nuchalis","臺灣藍鵲":"Urocissa caerulea","台灣藍鵲":"Urocissa caerulea",
+    "喜鵲":"Pica serica","樹鵲":"Dendrocitta formosae","黑冠麻鷺":"Gorsachius melanolophus",
+    "夜鷺":"Nycticorax nycticorax","小白鷺":"Egretta garzetta","大白鷺":"Ardea alba",
+    "蒼鷺":"Ardea cinerea","黃頭鷺":"Bubulcus ibis","翠鳥":"Alcedo atthis",
+    "大冠鷲":"Spilornis cheela","家燕":"Hirundo rustica","珠頸斑鳩":"Spilopelia chinensis"
+  };
   if (!scientific && rawQuery) {
     const looksScientific = /^[A-Z][a-z-]+\\s+[a-z][a-z-]+$/.test(rawQuery);
     if (looksScientific) scientific = rawQuery;
-    else if (/[\\u4e00-\\u9fff]/.test(rawQuery)) {
+    else scientific = knownTaiwanBirds[rawQuery] || "";
+    if (!scientific && /[\\u4e00-\\u9fff]/.test(rawQuery)) {
       try {
         const species = await searchTaiwanSpecies(rawQuery);
         scientific = String(species.results?.find(item => item.rank === "種")?.scientificName || "");
