@@ -33,7 +33,8 @@ async function search(){
  if(!q){notice('先輸入鳥名或學名');queryInput?.focus();return}
  results.innerHTML='<div class="empty-state">正在搜尋鳥鳴錄音……</div>';
  try{
-  const query='"'+q.replace(/["\\]/g,'')+'" q:A';
+  const clean=q.replace(/["\\\\]/g,'');
+  const query=/^[A-Z][a-z-]+\\s+[a-z][a-z-]+$/.test(clean)?'sp:"'+clean+'" q:A':'q:"'+clean+'" q:A';
   const url='https://xeno-canto.org/api/3/recordings?query='+encodeURIComponent(query)+'&key='+encodeURIComponent(key);
   const response=await fetch(url);
   if(!response.ok)throw new Error('API 回應 '+response.status);
