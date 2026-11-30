@@ -639,10 +639,8 @@ export default {
         }
         if (image.length > 12_000_000) return json({ error: "圖片太大，請壓縮至 8MB 以下。" }, 413);
         const location = String(body.location || "未提供").slice(0, 160);
-        let birdCheck;
-        try { birdCheck = await verifyBirdPresence(image, env); }
-        catch (error) { console.error("Bird presence check failed:", errorMessage(error)); birdCheck = { isBird: false }; }
-        if (!birdCheck.isBird) return json({ ok: true, isBird: false, message: "這張照片目前看不出清楚的鳥類本體，請換一張鳥的照片再試試。" });
+        // 不再用單一視覺預檢結果阻擋辨識：該模型可能把真實鳥類誤判為非鳥。
+        // 直接交由鳥種分類器與視覺模型共同分析，避免真鳥照片被錯誤拒絕。
         const classifierPromise = isNyckelConfigured(env)
           ? identifyWithNyckel(image, env).catch(error => {
               const message = errorMessage(error);
