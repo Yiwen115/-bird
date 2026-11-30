@@ -581,6 +581,11 @@ if($('#runIdentify'))$('#runIdentify').onclick=async()=>{
     (first.scientific?'<p class="identify-lead-scientific">'+escapeHTML(first.scientific)+'</p>':'')+'</div>':'')+
    candidateHtml+visionHtml+
    '<div class="identify-actions"><button class="btn btn-outline" id="saveIdentified">帶入觀察紀錄</button><button class="btn btn-outline" id="playIdentifiedCall">搜尋牠的鳥鳴</button><button class="btn btn-primary" id="discussIdentified">詢問 AI 鳥類助理</button></div>';
+  $('#playIdentifiedCall').onclick=()=>{
+   const saved=JSON.parse(localStorage.getItem('birdscope_last_identification')||'{}');
+   go('sound');
+   searchBirdCalls(saved.species||speciesGuess,saved.scientific||first?.scientific||'');
+  };
   $('#discussIdentified').onclick=()=>{
    const saved=JSON.parse(localStorage.getItem('birdscope_last_identification')||'{}');
    window.BirdScopeAssistant?.setContext(saved.species||speciesGuess,saved.detail||detail);
