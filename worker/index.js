@@ -163,7 +163,7 @@ const SPECIES_VISION_MODEL = "@cf/qwen/qwen3.8-27b";
 const taxonNameCache = new Map();
 
 function hasChineseName(value) {
-  return /[\\u4e00-\\u9fff]/.test(String(value || ""));
+  return /[\u4e00-\u9fff]/.test(String(value || ""));
 }
 
 function parseVisualSpecies(result) {
@@ -180,7 +180,7 @@ function parseVisualSpecies(result) {
     const scientificName = String(item.scientificName || item.scientific_name || "").trim();
     const englishName = String(item.englishName || item.commonName || item.name || "").trim();
     const chineseName = String(item.chineseName || item.chinese_name || "").trim();
-    if (!/^[A-Z][a-z-]+\\s+[a-z][a-z-]+$/.test(scientificName)) return null;
+    if (!/^[A-Z][a-z-]+\s+[a-z][a-z-]+$/.test(scientificName)) return null;
     return {
       commonName: englishName.slice(0, 120),
       englishName: englishName.slice(0, 120),
