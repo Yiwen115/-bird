@@ -69,55 +69,76 @@ if(cards){cards.addEventListener("click",e=>{const c=e.target.closest(".kc");if(
 (()=>{const nav=document.querySelector(".kl-nav");if(!nav)return;const f=()=>nav.classList.toggle("scrolled",scrollY>40);addEventListener("scroll",f,{passive:true});f()})();
 
 
-/* BirdScope: site-wide micro easter eggs */
+
+/* BirdScope: subtle site-wide easter eggs */
 (()=>{"use strict";
  const $=s=>document.querySelector(s);
  const reduce=matchMedia("(prefers-reduced-motion: reduce)").matches;
- let burstTimer=0,logoHits=0,idleTimer=0,noteTimer;
+ let burstTimer=0,logoHits=0,noteTimer=0,idleTimer=0,pileTimer=0;
  const style=document.createElement("style");
  style.textContent=`
  .bs-secret-layer{position:fixed;inset:0;z-index:9998;pointer-events:none;overflow:hidden}
  .bs-feather{position:absolute;top:-12vh;font-size:clamp(18px,2.8vw,32px);opacity:0;filter:drop-shadow(0 3px 5px #24334a30);animation:bsFeatherFall var(--dur,4.8s) cubic-bezier(.2,.65,.3,1) forwards}
  @keyframes bsFeatherFall{0%{transform:translate3d(0,-8vh,0) rotate(-35deg);opacity:0}12%{opacity:.9}85%{opacity:.85}100%{transform:translate3d(var(--drift,40px),112vh,0) rotate(420deg);opacity:0}}
- body.bs-night .kl{background:#172638!important;color:#f3f0df!important}
- body.bs-night .kl-hero{background:linear-gradient(145deg,#172638,#263d55 58%,#35465b)!important;color:#fff}
- body.bs-night .kl-hero .kl-title,body.bs-night .kl-hero .kl-sub,body.bs-night .kl-hint{color:#fff}
+ body.bs-night .kl{background:#172638!important;color:#f5f3e9!important}
+ body.bs-night .kl-hero{background:linear-gradient(145deg,#172638,#263d55 58%,#35465b)!important;color:#fff!important}
+ body.bs-night .kl-hero *{color:#f5f3e9}
+ body.bs-night .kl-hero .kl-bird,body.bs-night .kl-hero .kl-dot{color:#ffe45c!important}
  body.bs-night .kl-blob{opacity:.18;filter:blur(10px)}
- body.bs-night .kl-marquee,body.bs-night .kl-world,body.bs-night .kl-footer{background:#101c2b!important}
  body.bs-night .kl-nav nav{background:#ffffff20}
  body.bs-night .kl-nav nav a{color:#fff}
  body.bs-night .kl-nav nav a:hover{background:#ffe45c;color:#172638}
- body.bs-night .app-shell.app-visible{background:#e8edf0}
- body.bs-night .app-shell.app-visible .sidebar{background:#172638;color:#eef3f1}
- body.bs-night .app-shell.app-visible .topbar{background:#e8edf0}
+ body.bs-night .kl-marquee,body.bs-night .kl-world,body.bs-night .kl-footer{background:#101c2b!important;color:#f5f3e9!important}
+ body.bs-night .kl-world *,body.bs-night .kl-footer *{color:#f5f3e9}
+ body.bs-night .kl-world .kc-b,body.bs-night .kl-world .kc-f{color:#172638!important}
+ body.bs-night .kl-world .kc-b *{color:#172638!important}
+ body.bs-night .kl-pill,body.bs-night .kl-big{background:#ffe45c!important;color:#172638!important}
+ body.bs-night .kl-ghost{border-color:#f5f3e9!important;color:#f5f3e9!important}
+ body.bs-night .kl-step,body.bs-night .kl-drop,body.bs-night .kt{background:#263d55!important;color:#fff!important;border-color:#dce5eb!important}
+ body.bs-night .kl-step *,body.bs-night .kl-drop *,body.bs-night .kt *{color:#fff!important}
+ body.bs-night .app-shell.app-visible{background:#101c2b!important;color:#f3f6f8!important}
+ body.bs-night .app-shell.app-visible .main,body.bs-night .app-shell.app-visible .content{background:#101c2b!important;color:#f3f6f8!important}
+ body.bs-night .app-shell.app-visible .sidebar{background:#172638!important;color:#f3f6f8!important}
+ body.bs-night .app-shell.app-visible .sidebar *,body.bs-night .app-shell.app-visible .topbar *,body.bs-night .app-shell.app-visible .page-title *,body.bs-night .app-shell.app-visible .panel *{color:#eaf0f4}
+ body.bs-night .app-shell.app-visible .topbar{background:#1b2c40!important;color:#f3f6f8!important}
+ body.bs-night .app-shell.app-visible .panel,body.bs-night .app-shell.app-visible .stat-card,body.bs-night .app-shell.app-visible .learn-card,body.bs-night .app-shell.app-visible .filter-panel,body.bs-night .app-shell.app-visible .library-intro{background:#1b2c40!important;color:#f3f6f8!important;border-color:#40546a!important}
+ body.bs-night .app-shell.app-visible input,body.bs-night .app-shell.app-visible textarea,body.bs-night .app-shell.app-visible select{background:#263d55!important;color:#fff!important;border-color:#526a80!important}
+ body.bs-night .app-shell.app-visible input::placeholder,body.bs-night .app-shell.app-visible textarea::placeholder{color:#bdcbd6!important}
+ body.bs-night .app-shell.app-visible .btn-outline,body.bs-night .app-shell.app-visible .chip{background:#263d55!important;color:#fff!important;border-color:#62798e!important}
  .bs-secret-note{position:fixed;left:50%;bottom:26px;z-index:10000;transform:translate(-50%,18px);opacity:0;background:#172638;color:#fff;padding:11px 18px;border-radius:99px;font:700 13px/1.4 system-ui,sans-serif;box-shadow:0 10px 35px #14223635;transition:.35s;pointer-events:none;white-space:nowrap}
  .bs-secret-note.show{opacity:1;transform:translate(-50%,0)}
- .bs-idle-feather{position:fixed;right:24px;bottom:24px;z-index:80;width:42px;height:42px;border:1px solid #d7dce3;background:#ffffffdf;backdrop-filter:blur(12px);border-radius:50%;font-size:20px;cursor:pointer;box-shadow:0 5px 18px #15243a18;opacity:0;transform:translateY(10px);transition:.35s}
- .bs-idle-feather.show{opacity:.82;transform:none}
- .bs-idle-feather:hover{transform:rotate(-22deg) scale(1.12)}
- body.bs-field-soft .app-shell.app-visible .content{background:#f4f0e5}
- body.bs-field-soft .app-shell.app-visible .panel{box-shadow:0 8px 28px #82765b16;border-color:#d8d0bd}
- @media(prefers-reduced-motion:reduce){.bs-feather{animation:none!important;display:none}.bs-secret-note{transition:none}}
+ .bs-feather-pile{position:fixed;left:0;right:0;bottom:0;height:0;z-index:9997;pointer-events:none}
+ .bs-piled-feather{position:absolute;bottom:calc(var(--row,0)*10px - 8px);left:var(--x,50%);font-size:var(--size,27px);opacity:.94;transform:rotate(var(--rot,0deg));filter:drop-shadow(0 2px 2px #17263820);animation:bsPileLand .65s cubic-bezier(.2,1.5,.5,1) both}
+ @keyframes bsPileLand{0%{translate:0 -80px;opacity:0}75%{translate:0 3px}100%{translate:0 0;opacity:.94}}
+ .bs-piled-feather{pointer-events:auto;cursor:pointer}
+ .bs-piled-feather:hover{z-index:2;scale:1.25}
+ @media(prefers-reduced-motion:reduce){.bs-feather{animation:none!important;display:none}.bs-secret-note{transition:none}.bs-piled-feather{animation:none}}
  `;
  document.head.appendChild(style);
  const layer=document.createElement("div");layer.className="bs-secret-layer";layer.setAttribute("aria-hidden","true");document.body.appendChild(layer);
+ const pile=document.createElement("div");pile.className="bs-feather-pile";pile.setAttribute("aria-label","羽毛堆");document.body.appendChild(pile);
  const note=document.createElement("div");note.className="bs-secret-note";note.setAttribute("aria-live","polite");document.body.appendChild(note);
  function whisper(message){note.textContent=message;note.classList.add("show");clearTimeout(noteTimer);noteTimer=setTimeout(()=>note.classList.remove("show"),2600)}
  function featherRain(n=22){if(reduce)return;const glyphs=["✦","🪶","✧","·"];for(let i=0;i<n;i++){const f=document.createElement("span");f.className="bs-feather";f.textContent=glyphs[i%glyphs.length];f.style.left=(Math.random()*100)+"vw";f.style.setProperty("--dur",(3.2+Math.random()*3.8)+"s");f.style.setProperty("--drift",((Math.random()-.5)*180)+"px");f.style.animationDelay=(Math.random()*.9)+"s";layer.appendChild(f);setTimeout(()=>f.remove(),8500)}}
  function nightMode(){document.body.classList.toggle("bs-night");const on=document.body.classList.contains("bs-night");whisper(on?"夜間觀察模式，星星出來了。":"天亮了，繼續探索吧。");if(on){featherRain(9);setTimeout(()=>document.body.classList.remove("bs-night"),18000)}}
- // Four quick taps on either brand mark shift the whole site into dusk mode.
+ // Four quick taps on either brand mark shift the entire site into dusk mode.
  [$(".kl-logo"),$(".brand")].filter(Boolean).forEach(el=>el.addEventListener("click",()=>{logoHits++;clearTimeout(burstTimer);burstTimer=setTimeout(()=>logoHits=0,2200);if(logoHits>=4){logoHits=0;nightMode()}}));
- // Double-click the giant footer word for a page-wide feather breeze.
  const footer=$(".kl-footer-word");if(footer)footer.addEventListener("dblclick",()=>{featherRain(34);whisper("有一陣風，帶來了幾根羽毛。")});
- // Hidden keyboard sequence: type BIRD outside text fields.
  let typed="";addEventListener("keydown",e=>{if(e.target.matches("input,textarea,select,[contenteditable=true]")||e.key.length!==1)return;typed=(typed+e.key.toLowerCase()).slice(-4);if(typed==="bird"){typed="";featherRain(42);whisper("你發現了藏在風裡的羽毛。")}});
- // A feather appears only after a quiet pause; touching it releases a small breeze.
- const idle=document.createElement("button");idle.type="button";idle.className="bs-idle-feather";idle.textContent="🪶";idle.setAttribute("aria-label","一根悄悄出現的羽毛");document.body.appendChild(idle);
- let idleShown=false;
- function resetIdle(){clearTimeout(idleTimer);if(idleShown){idle.classList.remove("show");idleShown=false}idleTimer=setTimeout(()=>{idle.classList.add("show");idleShown=true},42000)}
- idle.addEventListener("click",()=>{idle.classList.remove("show");idleShown=false;featherRain(18);whisper("原來你也注意到它了。");resetIdle()});
- ["pointerdown","keydown","scroll","touchstart"].forEach(ev=>addEventListener(ev,resetIdle,{passive:true}));resetIdle();
- // Three taps on the field-status pill briefly switch the app into a softer field-note palette.
- const status=$(".status-pill");let statusHits=0,statusTimer;
- if(status)status.addEventListener("click",()=>{statusHits++;clearTimeout(statusTimer);statusTimer=setTimeout(()=>statusHits=0,1800);if(statusHits>=3){statusHits=0;document.body.classList.toggle("bs-field-soft");whisper("觀察模式：慢一點，看看周圍。")}});
+ // After a quiet period, feathers keep landing and gradually build a visible pile.
+ let pileCount=0;
+ function addPileFeathers(){
+  if(reduce)return;
+  const count=1+(Math.random()>.62?1:0);
+  for(let i=0;i<count;i++){
+   const f=document.createElement("span");f.className="bs-piled-feather";f.textContent=["🪶","✧","🪶"][Math.floor(Math.random()*3)];
+   const row=Math.floor(pileCount/9);f.style.setProperty("--row",String(row));f.style.setProperty("--x",(Math.random()*96+1)+"%");f.style.setProperty("--size",(21+Math.random()*17)+"px");f.style.setProperty("--rot",((Math.random()-.5)*100)+"deg");
+   f.title="點一下，讓羽毛飛起來";f.addEventListener("click",()=>{featherRain(28);pile.innerHTML="";pileCount=0;whisper("羽毛又飛回天空了。")});
+   pile.appendChild(f);pileCount++;
+   if(pileCount>=90){const first=pile.firstElementChild;if(first){first.remove();pileCount--}}
+  }
+ }
+ function beginIdle(){clearTimeout(idleTimer);clearInterval(pileTimer);idleTimer=setTimeout(()=>{addPileFeathers();pileTimer=setInterval(addPileFeathers,2600)},24000)}
+ ["pointerdown","keydown","scroll","touchstart"].forEach(ev=>addEventListener(ev,beginIdle,{passive:true}));
+ beginIdle();
 })();
