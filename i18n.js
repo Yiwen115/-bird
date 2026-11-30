@@ -164,6 +164,105 @@
     "原始資料 ↗":"Original Data ↗","查閱物種資料 ↗":"View Species Data ↗",
     "正在尋找物種照片":"Finding a species photo","未命名鳥種":"Unnamed species",
     "尚無錄音檔。":"No recordings yet."
+"看":"Explore",
+    "拍":"Meet",
+    "一":"the",
+    "張":"birds",
+    "鳥":"!",
+    "認":"Discover",
+    "識":"them",
+    "牠":".",
+    "上傳照片，馬上知道牠叫什麼名字。":"Upload a photo and discover the bird.",
+    "往下滑":"Scroll down",
+    "點一下，":"Tap a card,",
+    "翻開一隻鳥。":"meet a bird.",
+    "每張卡片背面，都藏著一個小知識。":"Every card hides a fun fact.",
+    "猜猜看，":"Take a guess,",
+    "這是哪一種鳥？":"which bird is this?",
+    "還有更多可以玩。":"There's more to explore.",
+    "抬頭，就會遇見。":"Look up. You'll find them.",
+    "白頭翁":"Light-vented Bulbul · 白頭翁",
+    "臺灣藍鵲":"Taiwan Blue Magpie · 臺灣藍鵲",
+    "五色鳥":"Taiwan Barbet · 五色鳥",
+    "夜鷺":"Black-crowned Night Heron · 夜鷺",
+    "小白鷺":"Little Egret · 小白鷺",
+    "白頭翁 ✦ 麻雀 ✦ 紅嘴黑鵯 ✦ 綠繡眼 ✦ 臺灣藍鵲 ✦ 五色鳥 ✦ 黑冠麻鷺 ✦ 夜鷺 ✦ 大冠鷲 ✦ 翠鳥 ✦ ":"Light-vented Bulbul ✦ Eurasian Tree Sparrow ✦ Black Bulbul ✦ Japanese White-eye ✦ Taiwan Blue Magpie ✦ Taiwan Barbet ✦ Malayan Night Heron ✦ Black-crowned Night Heron ✦ Crested Serpent Eagle ✦ Common Kingfisher ✦ ",
+    "照片已載入，按下辨識即可查看結果。":"Photo loaded. Start identification to view the results.",
+    "正在辨識…":"Identifying…",
+    "正在分析照片":"Analyzing photo",
+    "請稍候，正在比對鳥類外觀與可能物種。":"Please wait while we analyze visible features and possible species.",
+    "分析中":"Analyzing",
+    "分類器候選：":"Classifier candidates:",
+    "分類器目前沒有可用候選。":"The classifier returned no candidates.",
+    "另一視覺模型候選：":"Additional vision model candidates:",
+    "本次未取得足夠的照片特徵描述。":"Not enough visible photo details were available this time.",
+    "測驗完成！":"Quiz complete!",
+    "你的得分：":"Your score: ",
+    "再加油。":"Keep trying!",
+    "答對了！":"Correct!",
+    "下一題":"Next Question",
+    "再玩一次":"Play Again",
+    "去辨識真正的鳥":"Identify a Real Bird",
+    "尚無觀察紀錄。從「數位調查紀錄」開始新增第一筆資料。":"No observations yet. Add your first entry in Field Records.",
+    "尚無調查紀錄，請先新增第一筆。":"No field records yet. Add your first entry.",
+    "鳥種":"Species",
+    "日期":"Date",
+    "數量":"Count",
+    "調查方法":"Survey Method",
+    "地點":"Location",
+    "操作":"Actions",
+    "尚無學名，暫時無法配對照片":"No scientific name; unable to match a photo.",
+    "目前沒有可用的代表照片":"No representative photo available.",
+    "照片載入失敗":"Photo failed to load",
+    "照片來源：":"Photo credit: ",
+    "正在錄音……":"Recording…",
+    "錄音已完成，可在下方下載":"Recording complete. Download it below.",
+    "此瀏覽器不支援 GPS":"GPS is not supported by this browser",
+    "無法取得 GPS：請確認定位權限":"Could not get GPS. Check location permissions.",
+    "GPS 位置已填入":"GPS coordinates added",
+    "無法使用麥克風，請確認網站為 HTTPS 並允許麥克風權限":"Microphone unavailable. Use HTTPS and allow microphone access.",
+    "無法取得定位，請確認瀏覽器權限":"Could not get your location. Check browser permissions.",
+    "無法開啟物種資料":"Could not open species details",
+    "請輸入至少 2 個字的鳥類名稱。":"Enter at least two characters for a bird name.",
+    "目前沒有可匯出的資料":"No data available to export",
+    "尚無錄音檔。":"No recordings yet.",
+    "已刪除紀錄":"Record deleted",
+    "已刪除錄音紀錄":"Recording deleted",
+    "觀察紀錄已儲存於此裝置":"Observation saved on this device",
+    "照片觀察":"Photo Observation",
+    "可能是這些鳥":"Possible Matches",
+    "相似度僅供候選排序參考。":"Similarity is for ranking reference only.",
+    "暫時沒有找到合適的鳥種候選":"No suitable species candidates found",
+    "請嘗試使用鳥體完整、對焦清楚且光線充足的照片重新辨識。":"Try again with a well-lit, focused photo showing the whole bird.",
+    "台灣鳥類名錄":"Taiwan Bird Checklist",
+    "全球物種資料":"Global Species Data",
+    "正在載入……":"Loading…",
+    "載入失敗":"Loading failed",
+    "目前位置":"Current Location",
+    "未填地點":"Location not provided",
+    "無備註":"No notes",
+    "全球模式":"Global Mode",
+    "未分類":"Uncategorized",
+    "待確認鳥種":"Unconfirmed Species",
+    "中文名待確認":"Common name pending verification",
+    "互動教材":"Interactive Learning Materials",
+    "數位調查紀錄":"Digital Field Records",
+    "鳥鳴聲景":"Birdsong Soundscape",
+    "生態數據分析":"Ecology Data Analysis",
+    "全球生態地圖":"Global Ecology Map",
+    "地圖尚未載入":"Map has not loaded yet",
+    "台灣特有種":"Taiwan Endemic Species",
+    "增加照片解析度":"Increase photo resolution",
+    "只記錄最漂亮的鳥":"Only record the most beautiful birds",
+    "直接當作正式調查結果":"Treat it as an official survey result",
+    "固定觀察點並標準化時間與方法":"Use a fixed observation point and standardized time and method",
+    "判斷鳥的年齡":"Determine the bird's age",
+    "固定觀察點與標準化調查條件，才能比較不同時間或地點的資料。":"A fixed observation point and standardized survey conditions allow comparisons across times and locations.",
+    "AI 照片辨識顯示一種可能鳥種後，應該怎麼做？":"What should you do after AI suggests a possible bird species?",
+    "AI 結果是候選判讀，仍需由觀察者查證，避免錯誤資料進入資料庫。":"AI results are suggestions. Verify them before adding records to avoid incorrect data.",
+    "GPS 可讓物種觀察資料具有空間脈絡，支援地圖與棲地分析。":"GPS adds spatial context to species observations and supports mapping and habitat analysis.",
+    "GPS 座標在生態調查中的主要用途是？":"What is the main use of GPS coordinates in ecological surveys?",
+    "鳥類 Point Count 定點計數，最重要的原則是？":"What is the most important principle of bird point counts?",
   };
 
   const attrs = {
@@ -222,11 +321,24 @@
   window.BirdScopeI18n={getLanguage,applyLanguage,t: (zh,en)=>getLanguage()==="en"?en:zh};
 
   function addSelectors(){
-    const make=()=>{const wrap=document.createElement("label");wrap.className="language-switch";wrap.innerHTML='<span aria-hidden="true">文 / A</span><select aria-label="Website language" data-language-select><option value="zh-Hant">繁體中文</option><option value="en">English</option></select>';wrap.querySelector("select").value=getLanguage();wrap.querySelector("select").addEventListener("change",e=>applyLanguage(e.target.value));return wrap;};
+    const make=()=>{
+      const wrap=document.createElement("div");
+      wrap.className="language-switch";
+      wrap.innerHTML='<button class="language-globe" type="button" aria-label="Change language" aria-expanded="false"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"></circle><path d="M3 12h18M12 3a15 15 0 0 1 0 18M12 3a15 15 0 0 0 0 18"></path></svg></button><div class="language-menu" hidden><button type="button" data-lang="zh-Hant">繁體中文 <span>✓</span></button><button type="button" data-lang="en">English <span>✓</span></button></div>';
+      const trigger=wrap.querySelector(".language-globe"),menu=wrap.querySelector(".language-menu");
+      const sync=()=>wrap.querySelectorAll("[data-lang]").forEach(b=>{b.classList.toggle("is-active",b.dataset.lang===getLanguage());b.querySelector("span").style.visibility=b.dataset.lang===getLanguage()?"visible":"hidden";});
+      trigger.addEventListener("click",e=>{e.stopPropagation();const open=menu.hidden;document.querySelectorAll(".language-menu").forEach(m=>m.hidden=true);menu.hidden=!open;trigger.setAttribute("aria-expanded",String(open));});
+      wrap.querySelectorAll("[data-lang]").forEach(b=>b.addEventListener("click",()=>{applyLanguage(b.dataset.lang);menu.hidden=true;trigger.setAttribute("aria-expanded","false");sync();}));
+      sync();return wrap;
+    };
     const nav=document.querySelector(".kl-nav nav");
     if(nav&&!nav.parentElement.querySelector(".language-switch"))nav.after(make());
     const actions=document.querySelector(".top-actions");
     if(actions&&!actions.querySelector(".language-switch"))actions.prepend(make());
+    if(!document.documentElement.dataset.languageOutsideHandler){
+      document.addEventListener("click",()=>document.querySelectorAll(".language-menu").forEach(m=>m.hidden=true));
+      document.documentElement.dataset.languageOutsideHandler="1";
+    }
   }
 
   const observer=new MutationObserver(records=>{
@@ -244,7 +356,7 @@
   });
   function init(){
     const style=document.createElement("style");
-    style.textContent=".language-switch{display:inline-flex;align-items:center;gap:7px;font-family:inherit;font-size:12px;font-weight:600;line-height:1.2;color:inherit;white-space:nowrap}.language-switch select{border:1px solid rgba(100,120,105,.28);border-radius:999px;background:rgba(255,255,255,.82);color:#244638;padding:7px 10px;font:inherit;cursor:pointer;max-width:122px}.top-actions .language-switch{margin-right:8px}.kl-nav .language-switch{margin-left:auto}@media(max-width:640px){.language-switch{gap:4px}.language-switch select{max-width:105px;padding:6px 7px}.top-actions .language-switch{margin-right:2px}.top-actions .status-pill{display:none}}";
+    style.textContent=".language-switch{position:relative;display:inline-flex;align-items:center;z-index:1000}.language-globe{width:38px;height:38px;display:grid;place-items:center;border:1px solid rgba(100,120,105,.22);border-radius:50%;background:rgba(255,255,255,.76);color:#244638;cursor:pointer;transition:background .2s,transform .2s,box-shadow .2s;box-shadow:0 3px 12px rgba(35,65,48,.06)}.language-globe:hover{background:#fff;transform:translateY(-1px);box-shadow:0 6px 18px rgba(35,65,48,.12)}.language-globe svg{width:19px;height:19px;fill:none;stroke:currentColor;stroke-width:1.55;stroke-linecap:round}.language-menu{position:absolute;right:0;top:calc(100% + 9px);min-width:158px;padding:6px;border:1px solid rgba(55,85,65,.12);border-radius:15px;background:rgba(255,255,255,.97);box-shadow:0 14px 36px rgba(25,45,32,.15);backdrop-filter:blur(14px)}.language-menu[hidden]{display:none}.language-menu button{width:100%;display:flex;align-items:center;justify-content:space-between;gap:18px;border:0;border-radius:10px;padding:10px 12px;background:transparent;color:#284637;font:500 13px inherit;text-align:left;cursor:pointer}.language-menu button:hover,.language-menu button.is-active{background:#eef4ee}.language-menu button span{color:#477b59;font-weight:700}.top-actions .language-switch{margin-right:8px}.kl-nav .language-switch{margin-left:auto}@media(max-width:640px){.language-globe{width:35px;height:35px}.top-actions .language-switch{margin-right:2px}.top-actions .status-pill{display:none}}";
     document.head.appendChild(style);
     addSelectors();
     applyLanguage(getLanguage());
