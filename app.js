@@ -575,7 +575,7 @@ if($('#runIdentify'))$('#runIdentify').onclick=async()=>{
    '</section>':'';
   const visionHtml=answer?
    '<section class="vision-summary"><h4>照片觀察</h4><p>'+escapeHTML(answer).replace(/\n/g,'<br>')+'</p></section>':
-   '<section class="vision-summary vision-summary-muted"><h4>照片觀察</h4><p>這次沒有取得足夠的外觀描述；你仍可先參考上方候選，或上傳更清晰的照片再次分析。</p></section>';
+   '<section class="vision-summary vision-summary-muted"><h4>照片觀察</h4><p>照片細節不足，暫時無法產生外觀描述；物種辨識結果仍列於上方。</p></section>';
   $('#identifyResult').innerHTML=
    (first?'<div class="identify-lead"><span class="identify-lead-label">AI 最可能辨識結果</span><h3>'+escapeHTML(first.chinese)+'</h3>'+
     (first.english?'<p class="identify-lead-english">'+escapeHTML(first.english)+'</p>':'')+
