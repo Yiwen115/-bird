@@ -217,9 +217,28 @@ async function identifyWithSpeciesVision(image, location, env) {
     candidates: parseVisualSpecies(result) };
 }
 
+const ENGLISH_BIRD_LABELS = {
+  "toucan": { chineseName: "巨嘴鳥類（未細分物種）", scientificLabel: "分類器只辨識到巨嘴鳥類群，尚未細分物種" },
+  "parakeet": { chineseName: "長尾鸚鵡類（未細分物種）", scientificLabel: "分類器只辨識到長尾鸚鵡類群，尚未細分物種" },
+  "hornbill": { chineseName: "犀鳥類（未細分物種）", scientificLabel: "分類器只辨識到犀鳥類群，尚未細分物種" },
+  "lesser adjutant": { chineseName: "小副䴉", scientificName: "Leptoptilos javanicus" },
+  "maleo": { chineseName: "馬來冢雉", scientificName: "Macrocephalon maleo" }
+};
+
 async function resolveCandidateChineseName(candidate) {
   const raw = String(candidate.commonName || candidate.englishName || candidate.name || "").trim();
   const scientific = String(candidate.scientificName || "").trim();
+  const labelKey = raw.toLowerCase().replace(/[_-]+/g, " ").replace(/\\s+/g, " ").trim();
+  const knownLabel = ENGLISH_BIRD_LABELS[labelKey];
+  if (knownLabel && !scientific) {
+    return {
+      ...candidate,
+      ...knownLabel,
+      englishName: candidate.englishName || raw,
+      taxonomySource: "BirdScope 英文名稱對照",
+      taxonomyVerified: false
+    };
+  }
   if (hasChineseName(raw)) return { ...candidate, chineseName: raw, englishName: candidate.englishName || "" };
   const cacheKey = (scientific || raw).toLowerCase();
   if (!cacheKey) return { ...candidate, chineseName: "中文名待確認" };
