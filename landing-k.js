@@ -64,25 +64,60 @@ const cards=document.getElementById("klCards");
 if(cards)cards.innerHTML=birds.map(b=>`<div class="kc" role="button" tabindex="0" aria-label="翻開${b[1]}"><span class="kc-in"><span class="kc-f" style="background:${b[3]}"><span class="kc-emoji">${b[0]}</span><span><b>${b[1]}</b><br><small>${b[2]}</small></span></span><span class="kc-b"><h4>${b[1]}</h4><p>${b[4]}</p><i>${b[2]}</i></span></span></div>`).join("");
 if(cards){cards.addEventListener("click",e=>{const c=e.target.closest(".kc");if(c)c.classList.toggle("flip")});cards.addEventListener("keydown",e=>{if(e.key!=="Enter"&&e.key!==" ")return;const c=e.target.closest(".kc");if(c){e.preventDefault();c.classList.toggle("flip")}})}
 
-/* mini quiz */
-const qs=[
- ["哪一種鳥的叫聲像在敲木魚？",["白頭翁","五色鳥","麻雀"],1],
- ["哪一種鳥是台灣特有種？",["臺灣藍鵲","夜鷺","家燕"],0],
- ["遇到人會定格不動、假裝成樹枝的是？",["綠繡眼","黑冠麻鷺","小白鷺"],1],
- ["頭頂有一圈白羽毛的是？",["紅嘴黑鵯","白頭翁","翠鳥"],1]
-];
-const box=document.getElementById("klQuizBox");let qi=0,score=0;
-function renderQ(){
- if(qi>=qs.length){box.innerHTML=`<p class="kq-q">${score===qs.length?"全對！你是觀鳥高手 🎉":"答對 "+score+" / "+qs.length+" 題"}</p><div class="kq-foot"><button class="kq-next" id="kqAgain">再玩一次</button><button class="kq-next" data-enter-app="identify">去辨識真正的鳥</button></div>`;
-  $("#kqAgain",box).onclick=()=>{qi=0;score=0;renderQ()};$("[data-enter-app]",box).onclick=()=>showApp("identify");return}
- const q=qs[qi];
- box.innerHTML=`<p class="kq-q">${q[0]}</p><div class="kq-opts">${q[1].map((o,i)=>`<button class="kq-opt" data-i="${i}">${o}</button>`).join("")}</div><div class="kq-foot"><span>第 ${qi+1} / ${qs.length} 題</span><button class="kq-next" id="kqNext" hidden>下一題</button></div>`;
- $$(".kq-opt",box).forEach(b=>b.onclick=()=>{
-  if(box.dataset.done)return;box.dataset.done=1;const i=+b.dataset.i;
-  if(i===q[2]){b.classList.add("ok");score++}else{b.classList.add("no");$$(".kq-opt",box)[q[2]].classList.add("ok")}
-  const n=$("#kqNext",box);n.hidden=false;n.onclick=()=>{qi++;delete box.dataset.done;renderQ()};
+/* hidden easter egg: tap the hero bird five times */
+const secretBird=document.getElementById("klBirdChar");
+let secretTaps=0,secretReset=null;
+function openLoveEgg(){
+ if(document.getElementById("loveEgg"))return;
+ const modal=document.createElement("div");
+ modal.id="loveEgg";modal.className="love-egg";
+ modal.innerHTML=`
+  <div class="love-egg-backdrop" data-love-close></div>
+  <section class="love-egg-card" role="dialog" aria-modal="true" aria-labelledby="loveEggTitle">
+   <button class="love-egg-close" type="button" aria-label="Close" data-love-close>×</button>
+   <div class="love-egg-sparkle" aria-hidden="true">✦　♡　✦</div>
+   <div class="love-egg-bird" aria-hidden="true">🐦</div>
+   <p class="love-egg-kicker">A LITTLE SECRET FOR YOU</p>
+   <h2 id="loveEggTitle">YiWen 的愛</h2>
+   <p class="love-egg-copy">偷偷藏在 BirdScope 裡的一點點心意。<br>收集 5 顆愛心，讓小鳥帶著愛出發吧！</p>
+   <div class="love-egg-game" id="loveEggGame">
+    <div class="love-egg-progress"><span id="loveEggCount">0</span><span> / 5 hearts</span></div>
+    <div class="love-egg-hearts" id="loveEggHearts"></div>
+   </div>
+   <p class="love-egg-win" id="loveEggWin" hidden>把愛送給每一隻遇見的鳥 ♡</p>
+   <button class="love-egg-start" id="loveEggStart" type="button">開始收集愛心</button>
+   <p class="love-egg-foot">Made with love · BirdScope</p>
+  </section>`;
+ document.body.appendChild(modal);
+ const close=()=>modal.remove();
+ modal.querySelectorAll("[data-love-close]").forEach(b=>b.addEventListener("click",close));
+ const esc=e=>{if(e.key==="Escape"){close();removeEventListener("keydown",esc)}};
+ addEventListener("keydown",esc);
+ const hearts=document.getElementById("loveEggHearts"),count=document.getElementById("loveEggCount");
+ const startBtn=document.getElementById("loveEggStart"),win=document.getElementById("loveEggWin");
+ let collected=0;
+ startBtn.addEventListener("click",()=>{
+  collected=0;count.textContent="0";win.hidden=true;hearts.innerHTML="";
+  startBtn.hidden=true;
+  const positions=[[12,22],[34,8],[58,26],[78,9],[45,55]];
+  positions.forEach(([x,y],i)=>{
+   const heart=document.createElement("button");heart.type="button";heart.className="love-heart";heart.textContent="♡";
+   heart.style.left=x+"%";heart.style.top=y+"%";heart.style.animationDelay=(i*.12)+"s";
+   heart.setAttribute("aria-label","Collect a heart");
+   heart.addEventListener("click",()=>{
+    if(heart.disabled)return;heart.disabled=true;heart.classList.add("collected");heart.textContent="♥";
+    collected++;count.textContent=String(collected);
+    if(collected===5){win.hidden=false;startBtn.hidden=false;startBtn.textContent="再玩一次";modal.classList.add("love-egg-complete")}
+   });
+   hearts.appendChild(heart);
+  });
  });
 }
-if(box)renderQ();
+if(secretBird)secretBird.addEventListener("click",()=>{
+ secretTaps++;
+ clearTimeout(secretReset);
+ secretReset=setTimeout(()=>secretTaps=0,3500);
+ if(secretTaps>=5){secretTaps=0;openLoveEgg()}
+});
 })();
 (()=>{const nav=document.querySelector(".kl-nav");if(!nav)return;const f=()=>nav.classList.toggle("scrolled",scrollY>40);addEventListener("scroll",f,{passive:true});f()})();
