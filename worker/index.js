@@ -570,14 +570,22 @@ async function searchXenoCanto(query, scientificName, env) {
   // 依序嘗試精確學名、屬＋種小名，以及常見英文名別名；
   // 避免單一名稱在 Xeno-canto 的分類標籤不同時，錯誤顯示「沒有錄音」。
   const queries = [];
+  const clean = value => String(value || "").replace(/["\\\\]/g, "").trim();
   if (scientific) {
-    queries.push('grp:birds sp:"' + scientific.replace(/["\\\\]/g, "") + '"');
+    // Xeno-canto accepts the complete binomial in sp:"Genus species".
+    // Try both the tagged form and the plain full scientific name.
+    queries.push('sp:"' + clean(scientific) + '"');
+    queries.push(clean(scientific));
+    queries.push('grp:birds sp:"' + clean(scientific) + '"');
     const parts = scientific.split(/\\s+/);
     if (parts.length >= 2) {
-      queries.push('grp:birds gen:"' + parts[0].replace(/["\\\\]/g, "") + '" sp:"' + parts[1].replace(/["\\\\]/g, "") + '"');
+      queries.push('gen:"' + clean(parts[0]) + '" sp:"' + clean(parts[1]) + '"');
+      queries.push('grp:birds gen:"' + clean(parts[0]) + '" sp:"' + clean(parts[1]) + '"');
     }
   } else {
-    queries.push('grp:birds en:"' + rawQuery.replace(/["\\\\]/g, "") + '"');
+    queries.push('en:"' + clean(rawQuery) + '"');
+    queries.push('grp:birds en:"' + clean(rawQuery) + '"');
+    queries.push(clean(rawQuery));
   }
   const aliases = {
     "白頭翁": ["White-headed Bulbul", "Light-vented Bulbul"],
@@ -587,9 +595,10 @@ async function searchXenoCanto(query, scientificName, env) {
   };
   for (const alias of (aliases[rawQuery] || aliases[scientific] || [])) {
     if (/^[A-Z][a-z-]+\\s+[a-z][a-z-]+$/.test(alias)) {
-      queries.push('grp:birds sp:"' + alias.replace(/["\\\\]/g, "") + '"');
+      queries.push('sp:"' + clean(alias) + '"');
+      queries.push(clean(alias));
     } else {
-      queries.push('grp:birds en:"' + alias.replace(/["\\\\]/g, "") + '"');
+      queries.push('en:"' + clean(alias) + '"');
     }
   }
 
