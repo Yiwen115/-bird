@@ -461,7 +461,7 @@ function readableVisionText(value){
 if($('#runIdentify'))$('#runIdentify').onclick=async()=>{
  if(!selectedImage)return toast('請先選擇鳥類照片');
  const btn=$('#runIdentify');
- btn.disabled=true;btn.textContent='正在分析照片…';
+ btn.disabled=true;btn.textContent='正在辨識…';
  $('#aiStatus').textContent='分析中';
  $('#identifyResult').innerHTML='<div class="result-placeholder"><span class="analysis-spinner" aria-hidden="true"></span><b>正在分析照片</b><p>請稍候，正在比對鳥類外觀與可能物種。</p></div>';
  try{
@@ -486,11 +486,25 @@ if($('#runIdentify'))$('#runIdentify').onclick=async()=>{
   }
   if(json.ok===false)throw Error(String(json.error||'辨識服務暫時無法完成，請稍後再試。'));
   const answer=readableVisionText(json.answer||json.result||json.vision);
+  if(json.isBird===false){
+   localStorage.removeItem('birdscope_last_identification');
+   $('#identifyResult').innerHTML='<div class="result-placeholder"><b>這張照片看起來不是鳥類</b><p>請換一張能清楚看見鳥的照片，再試一次。</p></div>';
+   $('#aiStatus').textContent='請換張照片';
+   return;
+  }
   const candidates=Array.isArray(json.classifier?.candidates)?json.classifier.candidates.slice(0,5):[];
-  const enriched=candidates.map(c=>({...c,...birdCandidateNames(c)})).filter(c=>c.score===null||c.score===undefined||c.score===''||Number(c.score)>0).slice(0,5);
+  const classifierEnriched=candidates.map(c=>({...c,...birdCandidateNames(c)})).filter(c=>c.score===null||c.score===undefined||c.score===''||Number(c.score)>0);
   const visualCandidates=Array.isArray(json.visualCandidates)?json.visualCandidates.slice(0,3):[];
   const visualEnriched=visualCandidates.map(c=>({...c,...birdCandidateNames(c)}));
-  const first=enriched[0]||visualEnriched[0]||null;
+  const seenNames=new Set();
+  const enriched=[...visualEnriched,...classifierEnriched].filter(c=>{
+   const name=String(c.chinese||'').trim();
+   if(!name||name==='中文名待確認'||!hasChinese(name))return false;
+   const key=(c.scientific||name).toLowerCase();
+   if(seenNames.has(key))return false;
+   seenNames.add(key);return true;
+  }).slice(0,5);
+  const first=enriched[0]||null;
   const speciesGuess=first?.chinese||'待確認鳥種';
   const detail=[
    answer||'本次未取得足夠的照片特徵描述。',
@@ -501,15 +515,12 @@ if($('#runIdentify'))$('#runIdentify').onclick=async()=>{
    species:speciesGuess,scientific:first?.scientific||'',detail,location:$('#identifyLocation').value||'',confirmed:false,candidates:enriched,visualCandidates:visualEnriched
   }));
   const candidateHtml=enriched.length?
-   '<section class="candidate-panel candidate-panel-clean"><div class="candidate-heading"><b>可能的鳥種</b><span>依分類器回傳排序</span></div>'+
+   '<section class="candidate-panel candidate-panel-clean"><div class="candidate-heading"><b>可能是這些鳥</b></div>'+
    enriched.map((c,i)=>{
     const hasScore=c.score!==null&&c.score!==undefined&&c.score!=='';
     const score=hasScore?Number(c.score):NaN;
     const percent=Number.isFinite(score)?(score<=1?score*100:score):null;
-    return '<div class="candidate-row"><span class="candidate-rank">'+(i+1)+'</span><div class="candidate-name"><b>'+escapeHTML(c.chinese)+'</b>'+
-     (c.english?'<small>'+escapeHTML(c.english)+'</small>':'')+
-     (c.scientific?'<small class="candidate-latin">'+escapeHTML(c.scientific)+'</small>':'<small class="candidate-latin">'+escapeHTML(c.scientificLabel||'學名待查')+'</small>')+
-     '</div><strong>'+(percent===null?'—':percent.toFixed(1)+'%')+'</strong><button type="button" class="candidate-select" data-candidate="'+i+'">選用</button></div>';
+    return '<div class="candidate-row"><span class="candidate-rank">'+(i+1)+'</span><div class="candidate-name"><b>'+escapeHTML(c.chinese)+'</b></div><button type="button" class="candidate-select" data-candidate="'+i+'">選擇</button></div>';
    }).join('')+
    '<p class="candidate-note">相似度僅供候選排序參考。</p></section>':
    '<section class="classifier-unavailable classifier-unavailable-clean"><b>暫時沒有找到合適的鳥種候選</b><p>請嘗試使用鳥體完整、對焦清楚且光線充足的照片重新辨識。</p></section>';
@@ -530,11 +541,8 @@ if($('#runIdentify'))$('#runIdentify').onclick=async()=>{
    '<section class="vision-summary"><h4>照片觀察</h4><p>'+escapeHTML(answer).replace(/\n/g,'<br>')+'</p></section>':
    '<section class="vision-summary vision-summary-muted"><h4>照片觀察</h4><p>這次沒有取得足夠的外觀描述；你仍可先參考上方候選，或上傳更清晰的照片再次分析。</p></section>';
   $('#identifyResult').innerHTML=
-   (first?'<div class="identify-lead"><span class="identify-lead-label">AI 初步辨識</span><h3>'+escapeHTML(first.chinese)+'</h3>'+leadBadges(first,enriched,visualEnriched)+
-    (first.english?'<p>'+escapeHTML(first.english)+'</p>':'')+
-    (first.scientific?'<em>'+escapeHTML(first.scientific)+'</em>':'')+
-    '</div>':'')+
-   candidateHtml+visualHtml+regionalHtml+visionHtml+
+   (first?'<div class="identify-lead"><h3>'+escapeHTML(first.chinese)+'</h3></div>':'')+
+   candidateHtml+visionHtml+
    '<div class="identify-actions"><button class="btn btn-outline" id="saveIdentified">帶入觀察紀錄</button><button class="btn btn-primary" id="discussIdentified">詢問 AI 鳥類助理</button></div>';
   $$('.candidate-select[data-candidate]').forEach(b=>b.onclick=()=>{
    const index=Number(b.dataset.candidate),c=enriched[index];if(!c)return;
@@ -583,7 +591,7 @@ if($('#runIdentify'))$('#runIdentify').onclick=async()=>{
   $('#aiStatus').textContent='請重新嘗試';
   console.error('BirdScope identification failed:',e);
  }finally{
-  btn.disabled=false;btn.textContent='✧ 開始 AI 辨識';
+  btn.disabled=false;btn.textContent='✧ 開始辨識';
  }
 };
 function initMap(){
