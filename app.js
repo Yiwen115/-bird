@@ -558,7 +558,7 @@ if($('#runIdentify'))$('#runIdentify').onclick=async()=>{
     (c.scientific?'<em>'+escapeHTML(c.scientific)+'</em>':'')+
     '</div></div>'
    ).join('')+
-   '<p class="candidate-note">以下為 AI 參考的其他可能物種，無須手動選擇。</p></section>':'';
+   '</section>':'';
 
   const visualHtml=visualEnriched.length?
    '<section class="candidate-panel visual-candidate-panel"><div class="candidate-heading"><b>另一個 AI 的獨立候選</b><span>Qwen 視覺模型 · 不與分類器分數混算</span></div>'+
@@ -574,8 +574,7 @@ if($('#runIdentify'))$('#runIdentify').onclick=async()=>{
    regionalSuggestions.map((s,i)=>'<div class="regional-species-row"><div><b>'+escapeHTML(s.name)+'</b><small>'+escapeHTML(s.englishName||'')+'</small><small class="candidate-latin">'+escapeHTML(s.scientificName||'')+'</small><p>'+escapeHTML(s.note||'')+'</p><a href="'+escapeHTML(s.sourceUrl||'#')+'" target="_blank" rel="noopener">查閱物種資料 ↗</a></div><button type="button" class="candidate-select regional-select" data-regional-candidate="'+i+'">選作觀察候選</button></div>').join('')+
    '</section>':'';
   const visionHtml=answer?
-   '<section class="vision-summary"><h4>照片觀察</h4><p>'+escapeHTML(answer).replace(/\n/g,'<br>')+'</p></section>':
-   '<section class="vision-summary vision-summary-muted"><h4>照片觀察</h4><p>照片細節不足，暫時無法產生外觀描述；物種辨識結果仍列於上方。</p></section>';
+   '<section class="vision-summary"><h4>照片觀察</h4><p>'+escapeHTML(answer).replace(/\n/g,'<br>')+'</p></section>':'';
   $('#identifyResult').innerHTML=
    (first?'<div class="identify-lead"><span class="identify-lead-label">AI 最可能辨識結果</span><h3>'+escapeHTML(first.chinese)+'</h3>'+
     (first.english?'<p class="identify-lead-english">'+escapeHTML(first.english)+'</p>':'')+
