@@ -462,9 +462,14 @@ function readableVisionText(value){
  }
  return '';
 }
+function isVisionInstructionEcho(value){
+ const s=String(value||'').toLowerCase();
+ const phrases=['若有鳥','請用繁體中文描述','鳥的數量','相對大小','主要羽色','嘴形','姿勢和背景','若看不清楚','請明確說看不清楚','不要重述問題','只描述你實際看見'];
+ return phrases.filter(p=>s.includes(p.toLowerCase())).length>=2;
+}
 async function ensureTraditionalChineseObservation(value){
  const source=readableVisionText(value);
- if(!source)return '';
+ if(!source||isVisionInstructionEcho(source))return '';
  const lang=window.BirdScopeI18n?.getLanguage()==='en'?'en':'zh-Hant';
  const cjk=(source.match(/[一-鿿]/g)||[]).length;
  const latin=(source.match(/[A-Za-z]{3,}/g)||[]).length;
@@ -482,11 +487,11 @@ async function ensureTraditionalChineseObservation(value){
   if(!response.ok)return source;
   const data=await response.json();
   const translated=String(data.answer||'').trim();
-  if(!translated)return source;
+  if(!translated||isVisionInstructionEcho(translated))return '';
   return lang==='en'?(translated.match(/[A-Za-z]{3,}/g)||[]).length>5?translated:source:hasChinese(translated)?translated:source;
  }catch(error){
   console.warn('Photo observation language normalization skipped:',error);
-  return source;
+  return '';
  }
 }
 if($('#runIdentify'))$('#runIdentify').onclick=async()=>{
@@ -538,23 +543,23 @@ if($('#runIdentify'))$('#runIdentify').onclick=async()=>{
   const first=enriched[0]||null;
   const speciesGuess=first?.chinese||'待確認鳥種';
   const detail=[
-   answer||'本次未取得足夠的照片特徵描述。',
+   answer||'本次沒有取得可用的照片觀察描述。',
    enriched.length?'分類器候選：'+enriched.map(c=>[c.chinese,c.english,c.scientific].filter(Boolean).join(' / ')).join('；'):'分類器目前沒有可用候選。',
    visualEnriched.length?'另一視覺模型候選：'+visualEnriched.map(c=>[c.chinese,c.english,c.scientific].filter(Boolean).join(' / ')).join('；'):''
   ].filter(Boolean).join('\n');
   localStorage.setItem('birdscope_last_identification',JSON.stringify({
    species:speciesGuess,scientific:first?.scientific||'',detail,location:$('#identifyLocation').value||'',confirmed:false,candidates:enriched,visualCandidates:visualEnriched
   }));
-  const candidateHtml=enriched.length?
-   '<section class="candidate-panel candidate-panel-clean"><div class="candidate-heading"><b>可能是這些鳥</b></div>'+
-   enriched.map((c,i)=>{
-    const hasScore=c.score!==null&&c.score!==undefined&&c.score!=='';
-    const score=hasScore?Number(c.score):NaN;
-    const percent=Number.isFinite(score)?(score<=1?score*100:score):null;
-    return '<div class="candidate-row"><span class="candidate-rank">'+(i+1)+'</span><div class="candidate-name"><b>'+escapeHTML(c.chinese)+'</b></div><button type="button" class="candidate-select" data-candidate="'+i+'">選擇</button></div>';
-   }).join('')+
-   '<p class="candidate-note">相似度僅供候選排序參考。</p></section>':
-   '<section class="classifier-unavailable classifier-unavailable-clean"><b>暫時沒有找到合適的鳥種候選</b><p>請嘗試使用鳥體完整、對焦清楚且光線充足的照片重新辨識。</p></section>';
+  const candidateHtml=enriched.length>1?
+   '<section class="candidate-panel candidate-panel-clean"><div class="candidate-heading"><b>其他可能物種</b></div>'+
+   enriched.slice(1).map((c,i)=>
+    '<div class="candidate-row"><span class="candidate-rank">'+(i+2)+'</span><div class="candidate-name"><b>'+escapeHTML(c.chinese)+'</b>'+
+    (c.english?'<small>'+escapeHTML(c.english)+'</small>':'')+
+    (c.scientific?'<em>'+escapeHTML(c.scientific)+'</em>':'')+
+    '</div></div>'
+   ).join('')+
+   '<p class="candidate-note">以下為 AI 參考的其他可能物種，無須手動選擇。</p></section>':'';
+
   const visualHtml=visualEnriched.length?
    '<section class="candidate-panel visual-candidate-panel"><div class="candidate-heading"><b>另一個 AI 的獨立候選</b><span>Qwen 視覺模型 · 不與分類器分數混算</span></div>'+
    visualEnriched.map((c,i)=>'<div class="candidate-row visual-candidate-row"><span class="candidate-rank">✧</span><div class="candidate-name"><b>'+escapeHTML(c.chinese)+'</b>'+
@@ -572,36 +577,11 @@ if($('#runIdentify'))$('#runIdentify').onclick=async()=>{
    '<section class="vision-summary"><h4>照片觀察</h4><p>'+escapeHTML(answer).replace(/\n/g,'<br>')+'</p></section>':
    '<section class="vision-summary vision-summary-muted"><h4>照片觀察</h4><p>這次沒有取得足夠的外觀描述；你仍可先參考上方候選，或上傳更清晰的照片再次分析。</p></section>';
   $('#identifyResult').innerHTML=
-   (first?'<div class="identify-lead"><h3>'+escapeHTML(first.chinese)+'</h3></div>':'')+
+   (first?'<div class="identify-lead"><span class="identify-lead-label">AI 最可能辨識結果</span><h3>'+escapeHTML(first.chinese)+'</h3>'+
+    (first.english?'<p class="identify-lead-english">'+escapeHTML(first.english)+'</p>':'')+
+    (first.scientific?'<p class="identify-lead-scientific">'+escapeHTML(first.scientific)+'</p>':'')+'</div>':'')+
    candidateHtml+visionHtml+
    '<div class="identify-actions"><button class="btn btn-outline" id="saveIdentified">帶入觀察紀錄</button><button class="btn btn-primary" id="discussIdentified">詢問 AI 鳥類助理</button></div>';
-  $$('.candidate-select[data-candidate]').forEach(b=>b.onclick=()=>{
-   const index=Number(b.dataset.candidate),c=enriched[index];if(!c)return;
-   $$('.candidate-select').forEach(x=>x.classList.remove('selected'));b.classList.add('selected');
-   localStorage.setItem('birdscope_last_identification',JSON.stringify({
-    species:c.chinese,scientific:c.scientific,detail,location:$('#identifyLocation').value||'',confirmed:false,candidates:enriched,selectedIndex:index
-   }));
-   toast('已選擇「'+c.chinese+'」');
-  });
-  $$('.visual-select').forEach(b=>b.onclick=()=>{
-   const index=Number(b.dataset.visualCandidate),c=visualEnriched[index];if(!c)return;
-   $$('.candidate-select').forEach(x=>x.classList.remove('selected'));b.classList.add('selected');
-   localStorage.setItem('birdscope_last_identification',JSON.stringify({
-    species:c.chinese,scientific:c.scientific,detail,location:$('#identifyLocation').value||'',confirmed:false,
-    candidates:enriched,visualCandidates:visualEnriched,selectedSource:'Qwen 3.8 Vision',selectedIndex:index
-   }));
-   toast('已選擇「'+c.chinese+'」作為觀察候選');
-  });
-  $$('.regional-select').forEach(b=>b.onclick=()=>{
-   const s=regionalSuggestions[Number(b.dataset.regionalCandidate)];if(!s)return;
-   const saved=JSON.parse(localStorage.getItem('birdscope_last_identification')||'{}');
-   const regionalDetail='區域物種參考：'+s.name+'（'+s.scientificName+'）。'+(s.note||'')+' 此為參考候選，並非 Nyckel 分類器已確認結果。';
-   localStorage.setItem('birdscope_last_identification',JSON.stringify({
-    ...saved,species:s.name,scientific:s.scientificName,detail:(saved.detail||'')+'\n'+regionalDetail,
-    confirmed:false,selectedRegionalSuggestion:true
-   }));
-   toast('已選擇「'+s.name+'」');
-  });
   $('#discussIdentified').onclick=()=>{
    const saved=JSON.parse(localStorage.getItem('birdscope_last_identification')||'{}');
    window.BirdScopeAssistant?.setContext(saved.species||speciesGuess,saved.detail||detail);
