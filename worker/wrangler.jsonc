@@ -1,0 +1,7 @@
+{
+  "$schema": "https://developers.cloudflare.com/workers/wrangler/config-schema.json",
+  "name": "bird",
+  "main": "index.js",
+  "compatibility_date": "2026-11-29",
+  "ai": { "binding": "AI" }
+}
