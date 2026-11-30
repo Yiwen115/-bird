@@ -322,6 +322,20 @@
     "鳥世界":"Bird World",
     "最可能的辨識結果":"Best AI Match",
     "無須手動選擇":"No manual selection needed",
+"A LITTLE SECRET FOR YOU":"一個小小的秘密",
+    " / 5 hearts":" / 5 顆愛心",
+    "Collect a heart":"收集一顆愛心",
+    "Close":"關閉",
+    "Made with love · BirdScope":"用愛製作 · BirdScope",
+    "AI 最可能辨識結果":"AI's Best Match",
+    "其他可能物種":"Other Possible Matches",
+    "以下為 AI 參考的其他可能物種，無須手動選擇。":"Other possible matches from the AI. No selection is needed.",
+    "本次沒有取得可用的照片觀察描述。":"No usable photo description was available this time.",
+    "YiWen 的愛":"YiWen's Love",
+    "偷偷藏在 BirdScope 裡的一點點心意。":"A little love hidden inside BirdScope.",
+    "收集 5 顆愛心，讓小鳥帶著愛出發吧！":"Collect five hearts and send this little bird off with love!",
+    "開始收集愛心":"Collect Hearts",
+    "把愛送給每一隻遇見的鳥 ♡":"Sending love to every bird you meet ♡",
   };
 
   const attrs = {
