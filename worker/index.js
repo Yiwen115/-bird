@@ -615,19 +615,29 @@ async function searchXenoCanto(query, scientificName, env) {
       headers: { "Accept": "application/json" },
       signal: AbortSignal.timeout(20000)
     });
-    const payload = await response.json().catch(() => ({}));
+    const responseText = await response.text();
+    let payload = {};
+    let parseError = null;
+    try {
+      payload = JSON.parse(responseText);
+    } catch (error) {
+      parseError = String(error && error.message || error).slice(0, 180);
+    }
     if (!response.ok) {
       const message = response.status === 401 ? "Xeno-canto API Key 無效或尚未啟用。" :
         response.status === 429 ? "Xeno-canto 搜尋次數暫時達到限制，請稍後再試。" :
         "Xeno-canto API HTTP " + response.status;
-      throw new Error(message);
+      throw new Error(message + (responseText ? "：" + responseText.slice(0, 180) : ""));
     }
     if (payload.error) throw new Error("Xeno-canto API：" + String(payload.error).slice(0, 300));
     const found = Array.isArray(payload.recordings) ? payload.recordings : [];
     attempts.push({
       query,
       httpStatus: response.status,
+      contentType: response.headers.get("content-type") || "",
       responseKeys: Object.keys(payload || {}).slice(0, 20),
+      jsonParseError: parseError,
+      bodyPreview: parseError ? responseText.slice(0, 500) : null,
       numRecordings: payload.numRecordings ?? null,
       recordingsIsArray: Array.isArray(payload.recordings),
       returnedCount: found.length,
