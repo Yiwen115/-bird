@@ -436,3 +436,84 @@ html,body{min-height:100%;overflow-x:hidden}
  .route-stamp b{font-size:9px}.route-stamp small{font-size:7px}
 }
 @media(prefers-reduced-motion:reduce){.route-runner,.route-stamp,.route-draw{transition:none!important}.route-play-copy p.mission-pop{animation:none}}
+
+
+/* 2026 homepage interaction and tool-hub refinement */
+.landing-hero{min-height:clamp(600px,calc(100svh - 76px),760px);background:radial-gradient(circle at 78% 22%,#e5e7ff 0,transparent 31%),linear-gradient(125deg,#faf9f6 0%,#f2f0eb 55%,#f6eee9 100%)}
+.landing-hero:after{content:"";position:absolute;inset:0;z-index:0;pointer-events:none;opacity:.25;background-image:radial-gradient(#777b9b 0.65px,transparent .65px);background-size:19px 19px;mask-image:linear-gradient(90deg,transparent 30%,#000 100%)}
+.landing-copy{max-width:650px}
+.landing-copy h1{font-size:clamp(48px,6.2vw,82px);line-height:1.22}
+.landing-copy p{font-size:14px;max-width:430px}
+.landing-meta span{padding:7px 11px;border:1px solid #dedee7;border-radius:99px;background:#ffffff80}
+.landing-scene{z-index:1}
+.scene-sun{width:min(39vw,470px);right:13%;top:10%;background:radial-gradient(circle at 35% 34%,#fff 0%,#e3e5ff 57%,#cdd2fa 100%);box-shadow:0 0 95px #cdd2fa80}
+.hill-back{background:linear-gradient(150deg,#c9c9e8,#999cc9)}
+.hill-front{background:linear-gradient(155deg,#9295c5,#626ca5)}
+.scene-branch{background:#565d83}
+.branch-leaf{background:#a3a9d0}
+.flight-bird{color:#353d6d}
+.landing-features{padding-top:88px;padding-bottom:36px;background:linear-gradient(180deg,#eeedf7 0%,#f7f6f2 100%)}
+.landing-features-heading{max-width:720px;margin-bottom:42px}
+.landing-features-heading h2{font-size:clamp(30px,4vw,46px);letter-spacing:-.065em}
+.landing-features-heading p{font-size:13px;max-width:570px;margin:0 auto;line-height:2}
+.landing-tool-grid{grid-template-columns:repeat(4,minmax(0,1fr));gap:13px;max-width:1180px}
+.landing-tool-grid button{min-height:205px;padding:21px 19px;border-radius:18px 18px 18px 5px;background:#fbfaf8;border:1px solid #e3e1e8;box-shadow:0 7px 22px #33324b08}
+.landing-tool-grid button:before{content:"";position:absolute;left:0;top:18px;bottom:18px;width:3px;border-radius:0 4px 4px 0;background:#d5d7f3;transition:background .2s}
+.landing-tool-grid button:hover:before{background:#ff795f}
+.landing-tool-grid .feature-number{font:800 8px 'Noto Sans KR',sans-serif;letter-spacing:1.2px;color:#8a8da6}
+.landing-tool-grid .feature-symbol{width:44px;height:44px;margin:17px 0 14px;border-radius:14px;background:#eeedfa;color:#5368e8;font-size:23px}
+.landing-tool-grid button b{font-size:15px;letter-spacing:-.04em}
+.landing-tool-grid button small{font-size:10px;line-height:1.8;min-height:38px}
+.landing-tool-grid button i{font-size:10px;padding-top:12px}
+.landing-tool-grid button.tool-card-featured{grid-row:span 2;min-height:423px;padding:25px;background:linear-gradient(150deg,#5368e8,#3948a6);border:0;color:white;justify-content:flex-end;overflow:hidden;box-shadow:0 18px 40px #5368e82a}
+.landing-tool-grid button.tool-card-featured:after{content:"";position:absolute;width:250px;height:250px;right:-55px;top:42px;border:1px solid #ffffff45;border-radius:50%;box-shadow:0 0 0 24px #ffffff0d,0 0 0 52px #ffffff0a,0 0 0 82px #ffffff08}
+.landing-tool-grid button.tool-card-featured:before{left:25px;top:25px;bottom:auto;width:32px;height:3px;background:#ffad98}
+.landing-tool-grid button.tool-card-featured .feature-number{position:absolute;top:28px;left:25px;right:auto;color:#e2e5ff}
+.landing-tool-grid button.tool-card-featured .feature-symbol{width:86px;height:86px;margin:0 0 20px;border:1px solid #ffffff55;border-radius:28px;background:#ffffff16;color:#fff;font-size:48px;z-index:1}
+.landing-tool-grid button.tool-card-featured b{font-size:26px;color:#fff;z-index:1}
+.landing-tool-grid button.tool-card-featured small{font-size:12px;color:#e6e8ff;max-width:210px;min-height:0;z-index:1}
+.landing-tool-grid button.tool-card-featured i{font-size:11px;color:#fff;border-bottom:1px solid #ffffff70;z-index:1}
+.landing-tool-grid button.tool-card-featured:hover{transform:translateY(-5px);box-shadow:0 24px 48px #5368e83d}
+.landing-bottom-note{max-width:1180px;margin:38px auto 0;padding:20px 23px;display:flex;align-items:center;gap:15px;border:1px solid #e2e0e8;border-radius:16px;background:#fffefa}
+.bottom-note-mark{width:42px;height:42px;display:grid;place-items:center;border-radius:50%;background:#ff795f;color:#fff;font:700 20px Georgia}
+.landing-bottom-note div{display:grid;gap:4px}
+.landing-bottom-note div b{font-size:12px;color:#303341}
+.landing-bottom-note div small{font-size:10px;color:#888a96}
+.landing-bottom-note button{margin-left:auto;padding:10px 15px;border:0;border-radius:99px;background:#5368e8;color:#fff;font:700 10px 'Noto Sans TC',sans-serif;cursor:pointer}
+.landing-bottom-note button span{margin-left:10px}
+.landing-footer{max-width:1180px}
+@media(max-width:1000px){
+ .landing-tool-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+ .landing-tool-grid button.tool-card-featured{grid-row:span 2}
+}
+@media(max-width:760px){
+ .landing-hero{min-height:710px;align-items:flex-start;padding-top:65px}
+ .landing-copy{width:100%}
+ .landing-copy h1{font-size:clamp(43px,11vw,62px)}
+ .landing-scene{inset:38% 0 0 15%;opacity:.72}
+ .landing-meta{margin-top:28px;gap:7px}
+ .landing-meta span{font-size:8px}
+ .landing-features{padding:62px 18px 26px}
+ .landing-tool-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}
+ .landing-tool-grid button{min-height:184px;padding:16px 13px}
+ .landing-tool-grid button.tool-card-featured{grid-row:span 1;min-height:210px;padding:17px}
+ .landing-tool-grid button.tool-card-featured .feature-number{top:18px;left:17px}
+ .landing-tool-grid button.tool-card-featured .feature-symbol{width:54px;height:54px;margin-bottom:10px;font-size:31px;border-radius:17px}
+ .landing-tool-grid button.tool-card-featured b{font-size:18px}
+ .landing-tool-grid button.tool-card-featured small{font-size:10px}
+ .landing-tool-grid button .feature-symbol{width:36px;height:36px;margin:14px 0 10px;font-size:19px}
+ .landing-tool-grid button b{font-size:12px}
+ .landing-tool-grid button small{font-size:9px;min-height:42px}
+ .landing-bottom-note{padding:15px;gap:10px}
+ .landing-bottom-note div small{max-width:175px;line-height:1.7}
+ .landing-bottom-note button{font-size:9px;padding:9px 10px;white-space:nowrap}
+}
+@media(max-width:420px){
+ .landing-nav{padding:0 15px}.landing-nav nav{gap:11px}.landing-nav nav a{font-size:10px}
+ .landing-enter-small{display:none}
+ .landing-tool-grid{grid-template-columns:1fr 1fr}
+ .landing-tool-grid button{min-height:174px}
+ .landing-bottom-note{align-items:flex-start;flex-wrap:wrap}
+ .landing-bottom-note button{margin-left:57px}
+}
+@media(prefers-reduced-motion:reduce){.landing-tool-grid button,.landing-tool-grid button:before{transition:none!important}}
