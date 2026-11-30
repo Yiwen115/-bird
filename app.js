@@ -367,19 +367,23 @@ if($('#birdSearch'))$('#birdSearch').addEventListener('keydown',e=>{if(e.key==='
 $$('[data-filter]').forEach(b=>b.onclick=()=>{$$('[data-filter]').forEach(x=>x.classList.remove('active'));b.classList.add('active');birdLibraryState.filter=b.dataset.filter;birdLibraryState.page=1;if(birdLibraryState.loaded&&!birdLibraryState.query)renderBirdLibrary();else searchBirds($('#birdSearch')?.value||'')});
 
 if($('#dropzone')){
- $('#dropzone').onclick=e=>{if(e.target.closest('#imagePreview'))return;$('#birdImage').click()};
- $('#birdImage').onchange=e=>setImage(e.target.files[0]);
+ $('#dropzone').onclick=()=>$('#birdImage').click();
+ $('#birdImage').onchange=e=>{const file=e.target.files?.[0];if(file)setImage(file);e.target.value='';};
 }
 function setImage(file){
  if(!file)return;
  if(!file.type.startsWith('image/'))return toast('請選擇圖片檔案');
  if(file.size>8*1024*1024)return toast('圖片請小於 8MB');
  selectedImage=file;
- $('#imagePreview').src=URL.createObjectURL(file);
- $('#imagePreview').classList.remove('hidden');
+ const preview=$('#imagePreview');
+ if(preview.dataset.objectUrl)URL.revokeObjectURL(preview.dataset.objectUrl);
+ preview.dataset.objectUrl=URL.createObjectURL(file);
+ preview.src=preview.dataset.objectUrl;
+ preview.classList.remove('hidden');
  $('#uploadPrompt').classList.add('hidden');
  $('#runIdentify').disabled=false;
  $('#aiStatus').textContent='照片已載入';
+ $('#identifyResult').innerHTML='<div class="result-placeholder">照片已載入，按下辨識即可查看結果。</div>';
 }
 if($('#dropzone')){
  $('#dropzone').addEventListener('dragover',e=>{
