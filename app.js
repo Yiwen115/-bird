@@ -462,6 +462,27 @@ function readableVisionText(value){
  }
  return '';
 }
+async function ensureTraditionalChineseObservation(value){
+ const source=readableVisionText(value);
+ if(!source)return '';
+ const cjk=(source.match(/[\\u4e00-\\u9fff]/g)||[]).length;
+ const latin=(source.match(/[A-Za-z]{3,}/g)||[]).length;
+ if(cjk>=4&&cjk>=latin*.35)return source;
+ try{
+  const response=await fetch(WORKER+'/api/chat',{
+   method:'POST',
+   headers:{'Content-Type':'application/json'},
+   body:JSON.stringify({message:'請將以下鳥類照片觀察內容忠實整理並翻譯成自然的繁體中文。保留鳥類英文俗名、學名、數字與可觀察到的細節；不要新增原文沒有的資訊，不要加開場白，只輸出繁體中文觀察內容。\\n\\n'+source.slice(0,3500)})
+  });
+  if(!response.ok)return source;
+  const data=await response.json();
+  const translated=String(data.answer||'').trim();
+  return hasChinese(translated)?translated:source;
+ }catch(error){
+  console.warn('Traditional Chinese observation normalization skipped:',error);
+  return source;
+ }
+}
 if($('#runIdentify'))$('#runIdentify').onclick=async()=>{
  if(!selectedImage)return toast('請先選擇鳥類照片');
  const btn=$('#runIdentify');
@@ -489,7 +510,7 @@ if($('#runIdentify'))$('#runIdentify').onclick=async()=>{
     '辨識服務暫時無法完成（HTTP '+res.status+'），請稍後再試。');
   }
   if(json.ok===false)throw Error(String(json.error||'辨識服務暫時無法完成，請稍後再試。'));
-  const answer=readableVisionText(json.answer||json.result||json.vision);
+  const answer=await ensureTraditionalChineseObservation(json.answer||json.result||json.vision);
   if(json.isBird===false){
    localStorage.removeItem('birdscope_last_identification');
    $('#identifyResult').innerHTML='<div class="result-placeholder"><b>這張照片看起來不是鳥類</b><p>請換一張能清楚看見鳥的照片，再試一次。</p></div>';
