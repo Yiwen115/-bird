@@ -308,6 +308,8 @@ function extractVisionText(result, task) {
       const candidate = value[key];
       if (typeof candidate === "string" && candidate.trim()) return candidate.trim();
     }
+    // OpenAI-compatible chat response may put plain text directly in message.content.
+    if (typeof value.content === "string" && value.content.trim()) return value.content.trim();
     // 常見多模態格式：[{type:"text", text:"..."}]
     if (Array.isArray(value.content)) {
       const found = findText(value.content, depth + 1);
