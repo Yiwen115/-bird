@@ -367,7 +367,7 @@ if($('#birdSearch'))$('#birdSearch').addEventListener('keydown',e=>{if(e.key==='
 $$('[data-filter]').forEach(b=>b.onclick=()=>{$$('[data-filter]').forEach(x=>x.classList.remove('active'));b.classList.add('active');birdLibraryState.filter=b.dataset.filter;birdLibraryState.page=1;if(birdLibraryState.loaded&&!birdLibraryState.query)renderBirdLibrary();else searchBirds($('#birdSearch')?.value||'')});
 
 if($('#dropzone')){
- $('#dropzone').onclick=()=>$('#birdImage').click();
+ $('#dropzone').onclick=e=>{if(e.target.id==='birdImage')return;$('#birdImage').click()};
  $('#birdImage').onchange=e=>{const file=e.target.files?.[0];if(file)setImage(file);e.target.value='';};
 }
 function setImage(file){
