@@ -6,13 +6,13 @@
 <title>BirdScope｜鳥類探索與觀察平台</title>
 <link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;600;700;800&family=Noto+Sans+TC:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css"><link rel="stylesheet" href="styles.css?v=20261130-4"><link rel="stylesheet" href="identify-results.css?v=20261130-3"><link rel="stylesheet" href="korean-theme.css?v=20261130-5">
-<link rel="stylesheet" href="landing.css?v=20261130-8">
+<link rel="stylesheet" href="landing.css?v=20261130-10">
 </head>
 <body>
 <section class="landing-page" id="landingPage" aria-label="BirdScope 首頁">
   <header class="landing-nav">
     <a class="landing-brand" href="#landingPage" aria-label="BirdScope 首頁"><span class="landing-brand-mark">B</span><span><b>BirdScope</b><small>WILD BIRDS · WILD STORIES</small></span></a>
-    <nav><a href="#landingFeatures">探索功能</a><a href="pet.html">鳥類互動</a><a href="https://yiwen115.github.io/-bird/#identify">直接開始辨識</a></nav>
+    <nav><a href="#fieldRoute">探索路徑</a><a href="#landingFeatures">探索功能</a><a href="https://yiwen115.github.io/-bird/#identify">直接開始辨識</a></nav>
     <button class="landing-enter landing-enter-small" type="button" data-enter-app="home">進入平台 <span>↗</span></button>
   </header>
   <main class="landing-hero">
@@ -41,9 +41,21 @@
     <div class="route-map">
       <svg class="route-thread route-thread-desktop" viewBox="0 0 1000 520" preserveAspectRatio="none" aria-hidden="true"><path class="route-track" d="M500 0 C500 100 185 75 185 180 S500 255 500 345 S815 405 815 520"/><path class="route-progress" pathLength="1" d="M500 0 C500 100 185 75 185 180 S500 255 500 345 S815 405 815 520"/></svg>
       <svg class="route-thread route-thread-mobile" viewBox="0 0 36 600" preserveAspectRatio="none" aria-hidden="true"><path class="route-track" d="M18 0 V600"/><path class="route-progress" pathLength="1" d="M18 0 V600"/></svg>
-      <article class="route-stop route-stop-one"><span class="route-index">01</span><div><small>NOTICE</small><h3>先看見牠</h3><p>一張照片，開啟新的觀察。</p><a href="#identify" data-enter-app="identify">開始辨識 <b>↗</b></a></div><span class="route-dot"></span></article>
-      <article class="route-stop route-stop-two"><span class="route-index">02</span><div><small>DISCOVER</small><h3>再靠近一點</h3><p>從外型、習性到生活環境，認識更多細節。</p><a href="#assistant" data-enter-app="assistant">探索鳥類 <b>↗</b></a></div><span class="route-dot"></span></article>
-      <article class="route-stop route-stop-three"><span class="route-index">03</span><div><small>REMEMBER</small><h3>把遇見留下</h3><p>記下時間與地點，累積自己的自然筆記。</p><a href="#records" data-enter-app="records">留下紀錄 <b>↗</b></a></div><span class="route-dot"></span></article>
+      <article class="route-stop route-stop-one"><span class="route-index">01</span><div><small>NOTICE</small><h3>先看見牠</h3><p>一張照片，開啟新的觀察。</p><a href="#identify" data-enter-app="identify">開始辨識 <b>↗</b></a><button class="route-reveal" type="button" data-route-reveal="0">拆開線索 <span>＋</span></button><p class="route-clue" hidden>先別急著猜名字：看看牠的喙、腳、尾巴，哪個特徵最明顯？</p></div><span class="route-dot"></span></article>
+      <article class="route-stop route-stop-two"><span class="route-index">02</span><div><small>DISCOVER</small><h3>再靠近一點</h3><p>從外型、習性到生活環境，認識更多細節。</p><a href="#assistant" data-enter-app="assistant">探索鳥類 <b>↗</b></a><button class="route-reveal" type="button" data-route-reveal="1">拆開線索 <span>＋</span></button><p class="route-clue" hidden>觀察牠正在做什麼：覓食、理羽、警戒，還是和同伴互動？行為也是辨識線索。</p></div><span class="route-dot"></span></article>
+      <article class="route-stop route-stop-three"><span class="route-index">03</span><div><small>REMEMBER</small><h3>把遇見留下</h3><p>記下時間與地點，累積自己的自然筆記。</p><a href="#records" data-enter-app="records">留下紀錄 <b>↗</b></a><button class="route-reveal" type="button" data-route-reveal="2">拆開線索 <span>＋</span></button><p class="route-clue" hidden>一筆好紀錄不只寫鳥名：加上時間、地點、數量和當下行為，日後更有比較價值。</p></div><span class="route-dot"></span></article>
+    </div>
+    <div class="route-play">
+      <div class="route-play-copy"><span class="route-eyebrow">FIELD QUEST / LITTLE CHALLENGE</span><h3>今天的觀察任務</h3><p id="routeMission">找一隻鳥，觀察牠停留時的姿勢。</p><button type="button" class="route-draw" id="drawRouteMission">再抽一張任務卡 <span>↻</span></button></div>
+      <div class="route-stamps">
+        <div class="route-stamps-head"><b>沿路收集觀察徽章</b><span id="routeStampCount">0 / 3 COLLECTED</span></div>
+        <div class="route-stamp-list">
+          <button type="button" class="route-stamp" data-route-stamp="0"><span>◌</span><b>觀察輪廓</b><small>看見外型線索</small></button>
+          <button type="button" class="route-stamp" data-route-stamp="1"><span>♫</span><b>聽見聲音</b><small>留意周遭聲景</small></button>
+          <button type="button" class="route-stamp" data-route-stamp="2"><span>✎</span><b>留下筆記</b><small>記下一個發現</small></button>
+        </div>
+        <div class="route-stamp-progress"><i id="routeStampProgress"></i></div>
+      </div>
     </div>
     <div class="route-footnote"><span>KEEP YOUR EYES OPEN</span><span>SCROLL TO FOLLOW THE LINE ↓</span></div>
   </section>
