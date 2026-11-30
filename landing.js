@@ -5,7 +5,7 @@ function showApp(page){if(!landing||!app)return;landing.classList.add("is-hidden
 function showLanding(){if(!landing||!app)return;app.classList.remove("app-visible");landing.classList.remove("is-hidden");}
 document.querySelectorAll("[data-enter-app]").forEach(button=>button.addEventListener("click",()=>showApp(button.dataset.enterApp||"home")));
 window.addEventListener("hashchange",()=>{const page=location.hash.slice(1);if(valid.includes(page))showApp(page);});
-showLanding();
+if(valid.includes(location.hash.slice(1)))showApp(location.hash.slice(1));else showLanding();
 
 /* Scroll-drawn editorial route: the thread follows the reader through the three stops. */
 const route=document.getElementById("fieldRoute");
