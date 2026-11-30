@@ -29,7 +29,7 @@ host.innerHTML=base.map(x=>'<button type="button" class="chip filter-chip-v5 '+(
 function card(b,source,index){
 const name=b.name||b.preferred_common_name||b.scientificName||"未命名鳥種";
 const scientific=b.scientificName||(source==="iNat"?b.name:"");
-const soundButton='<button type="button" class="btn bird-card-sound" data-name="'+esc(name)+'" data-scientific="'+esc(scientific)+'">▶ 播放叫聲</button>';
+const soundButton='<button type="button" class="btn bird-card-sound" data-name="'+esc(name)+'" data-scientific="'+esc(scientific)+'" hidden>▶ 播放叫聲</button>';
 const photo=source==="iNat"?(b.photo||""):"";
 const image=photo?'<img src="'+esc(photo)+'" alt="'+esc(name)+'" loading="lazy" referrerpolicy="no-referrer">':'<div class="bird-art bird-art-v5 bird-art-photo" data-scientific="'+esc(scientific)+'"><span class="photo-placeholder-mark" aria-hidden="true"></span><small>正在尋找這個物種的照片</small></div>';
 const credit=source==="iNat"&&b.attribution?'<small class="photo-credit">照片來源：'+esc(b.attribution)+'</small>':"";
@@ -61,6 +61,33 @@ host.innerHTML='<div class="library-summary library-summary-v5"><div><span class
 (visibleRows.length<rows.length?'<div class="library-more"><button type="button" class="btn btn-outline" data-load-more-birds>載入更多鳥種　＋</button><span>目前顯示 '+visibleRows.length+' / '+rows.length+' 種</span></div>':'')+
 '<p class="source-note">分類以 TBN API v2.6 的實際分類目為準；全球照片及觀察資訊來自 iNaturalist，請保留原始來源與授權資訊。</p>';
 window.hydrateBirdCardPhotos?.();
+checkVisibleBirdCalls(host);
+}
+const birdCallAvailability=new Map();
+async function checkVisibleBirdCalls(host){
+ const buttons=[...host.querySelectorAll(".bird-card-sound")];
+ let cursor=0;
+ async function worker(){
+  while(cursor<buttons.length){
+   const btn=buttons[cursor++];
+   const key=(btn.dataset.scientific||btn.dataset.name||"").trim();
+   if(!key){btn.remove();continue;}
+   let available=birdCallAvailability.get(key);
+   if(available===undefined){
+    try{
+     const params=new URLSearchParams({q:btn.dataset.name||"",scientificName:btn.dataset.scientific||""});
+     const response=await fetch(WORKER+"/api/bird-calls?"+params.toString(),{headers:{"Accept":"application/json"}});
+     if(!response.ok)throw new Error("recording lookup failed");
+     const data=await response.json();
+     available=Array.isArray(data.recordings)&&data.recordings.some(r=>String(r.audioUrl||"").startsWith("https://"));
+     birdCallAvailability.set(key,available);
+    }catch(_){available=false;birdCallAvailability.set(key,false);}
+   }
+   if(available)btn.hidden=false;
+   else btn.remove();
+  }
+ }
+ await Promise.all(Array.from({length:Math.min(4,buttons.length)},worker));
 }
 async function loadGlobal(query){
 const url=query?"https://api.inaturalist.org/v1/taxa/autocomplete?q="+encodeURIComponent(query)+"&taxon_id=3&rank=species&per_page=24":"https://api.inaturalist.org/v1/taxa?taxon_id=3&rank=species&per_page=12&page=1&order_by=observations_count&order=desc";
