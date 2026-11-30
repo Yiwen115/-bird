@@ -158,6 +158,127 @@ async function identifyWithNyckel(image, env) {
   };
 }
 
+
+const SPECIES_VISION_MODEL = "@cf/qwen/qwen3.8-27b";
+const taxonNameCache = new Map();
+
+function hasChineseName(value) {
+  return /[\\u4e00-\\u9fff]/.test(String(value || ""));
+}
+
+function parseVisualSpecies(result) {
+  const rawText = extractVisionText(result, "query");
+  if (!rawText) return [];
+  const cleaned = rawText.replace(/```(?:json)?/gi, "").replace(/```/g, "").trim();
+  const start = cleaned.indexOf("{");
+  const end = cleaned.lastIndexOf("}");
+  if (start < 0 || end <= start) return [];
+  let parsed;
+  try { parsed = JSON.parse(cleaned.slice(start, end + 1)); } catch (_) { return []; }
+  const list = Array.isArray(parsed.candidates) ? parsed.candidates : [];
+  return list.slice(0, 3).map(item => {
+    const scientificName = String(item.scientificName || item.scientific_name || "").trim();
+    const englishName = String(item.englishName || item.commonName || item.name || "").trim();
+    const chineseName = String(item.chineseName || item.chinese_name || "").trim();
+    if (!/^[A-Z][a-z-]+\\s+[a-z][a-z-]+$/.test(scientificName)) return null;
+    return {
+      commonName: englishName.slice(0, 120),
+      englishName: englishName.slice(0, 120),
+      chineseName: hasChineseName(chineseName) ? chineseName.slice(0, 80) : "",
+      scientificName: scientificName.slice(0, 120),
+      score: null,
+      source: "Qwen 3.8 Vision"
+    };
+  }).filter(Boolean);
+}
+
+async function identifyWithSpeciesVision(image, location, env) {
+  const prompt = "請辨識照片中的鳥類物種。只根據照片可見的鳥體特徵判斷，並考慮拍攝地點：" +
+    String(location || "未提供").slice(0, 100) +
+    "。請回傳 JSON，不要 Markdown，格式為 {\\"candidates\\":[{\\"chineseName\\":\\"繁體中文鳥名\\",\\"englishName\\":\\"English common name\\",\\"scientificName\\":\\"Genus species\\"}]}。" +
+    "最多列出 3 個不同物種，依可能性排序。學名必須是有效的雙名法；中文名請使用台灣常用繁體中文鳥名。若照片不是鳥、鳥太小或無法合理判斷，回傳 {\\"candidates\\":[]}。不可只因為鳥是藍色就猜成藍鵲或藍松鴉；不確定時寧可少列。";
+  const result = await env.AI.run(SPECIES_VISION_MODEL, {
+    messages: [
+      { role: "system", content: "你是嚴謹的鳥類辨識研究員。不要捏造物種或學名；只輸出符合要求的 JSON。" },
+      { role: "user", content: [
+        { type: "image_url", image_url: { url: image } },
+        { type: "text", text: prompt }
+      ] }
+    ],
+    max_completion_tokens: 700,
+    reasoning_effort: "low",
+    temperature: 0.1,
+    stream: false
+  });
+  return { available: true, provider: "Cloudflare Workers AI", model: SPECIES_VISION_MODEL,
+    candidates: parseVisualSpecies(result) };
+}
+
+async function resolveCandidateChineseName(candidate) {
+  const raw = String(candidate.commonName || candidate.englishName || candidate.name || "").trim();
+  const scientific = String(candidate.scientificName || "").trim();
+  if (hasChineseName(raw)) return { ...candidate, chineseName: raw, englishName: candidate.englishName || "" };
+  if (hasChineseName(candidate.chineseName)) return candidate;
+  const cacheKey = (scientific || raw).toLowerCase();
+  if (!cacheKey) return { ...candidate, chineseName: "中文名待確認" };
+  if (taxonNameCache.has(cacheKey)) return { ...candidate, ...taxonNameCache.get(cacheKey) };
+  let resolved = null;
+
+  // Taiwan Biodiversity Network is the preferred source for Taiwan's vernacular names.
+  try {
+    const url = new URL("https://www.tbn.org.tw/api/v26/taxon");
+    url.searchParams.set("name", scientific || raw);
+    url.searchParams.set("taxonGroup", "birds");
+    url.searchParams.set("limit", "10");
+    const response = await fetch(url.toString(), {
+      headers: { "Accept": "application/json", "User-Agent": "BirdScope/1.0" },
+      signal: AbortSignal.timeout(6500)
+    });
+    if (response.ok) {
+      const payload = await response.json();
+      const match = (Array.isArray(payload.data) ? payload.data : []).find(item =>
+        item.taxonRank === "種" &&
+        ((scientific && String(item.simplifiedScientificName || "").toLowerCase() === scientific.toLowerCase()) ||
+         (!scientific && String(item.englishName || item.scientificName || "").toLowerCase() === raw.toLowerCase()))
+      );
+      if (match?.vernacularName && hasChineseName(match.vernacularName)) {
+        resolved = { chineseName: match.vernacularName, taxonomySource: "TBN" };
+      }
+    }
+  } catch (_) {}
+
+  // Global fallback: iNaturalist taxonomy, requesting Taiwan Traditional Chinese names.
+  if (!resolved) {
+    try {
+      const url = new URL("https://api.inaturalist.org/v1/taxa");
+      url.searchParams.set("q", scientific || raw);
+      url.searchParams.set("taxon_id", "3");
+      url.searchParams.set("rank", "species");
+      url.searchParams.set("locale", "zh-TW");
+      url.searchParams.set("per_page", "5");
+      const response = await fetch(url.toString(), {
+        headers: { "Accept": "application/json" },
+        signal: AbortSignal.timeout(6500)
+      });
+      if (response.ok) {
+        const payload = await response.json();
+        const match = (payload.results || []).find(item =>
+          item.rank === "species" &&
+          ((scientific && String(item.name || "").toLowerCase() === scientific.toLowerCase()) ||
+           (!scientific && String(item.preferred_common_name || "").toLowerCase() === raw.toLowerCase()))
+        );
+        if (match?.preferred_common_name && hasChineseName(match.preferred_common_name)) {
+          resolved = { chineseName: match.preferred_common_name, taxonomySource: "iNaturalist" };
+        }
+      }
+    } catch (_) {}
+  }
+  const value = resolved || { chineseName: hasChineseName(candidate.chineseName) ? candidate.chineseName : "中文名待確認" };
+  taxonNameCache.set(cacheKey, value);
+  if (taxonNameCache.size > 500) taxonNameCache.delete(taxonNameCache.keys().next().value);
+  return { ...candidate, ...value, englishName: candidate.englishName || raw };
+}
+
 function extractVisionText(result, task) {
   // Workers AI 直接回傳 answer/caption；部分 SDK 或包裝層會再包一層 result/data/output。
   // 同時支援 content array，避免模型其實有輸出、但前端解析不到。
@@ -445,7 +566,7 @@ export default {
           functionId: env.NYCKEL_FUNCTION_ID || DEFAULT_NYCKEL_FUNCTION_ID,
           status: nyckelReady ? "configured" : "not-configured"
         },
-        models: { vision: VISION_MODEL, text: TEXT_MODEL, birdClassifier: "Nyckel Bird Identifier" },
+        models: { vision: VISION_MODEL, speciesVision: SPECIES_VISION_MODEL, text: TEXT_MODEL, birdClassifier: "Nyckel Bird Identifier" },
         routes: [
           "GET /api/health", "GET /api/taiwan/birds", "GET /api/taiwan/species?q=鳥名",
           "POST /api/identify", "POST /api/chat"
@@ -482,7 +603,12 @@ export default {
           console.error("Moondream unexpected error:", message);
           return { ok: false, answer: "", task: null, error: "Moondream 視覺分析異常：" + message };
         });
-        const settled = await Promise.allSettled([classifierPromise, visionPromise]);
+        const speciesVisionPromise = identifyWithSpeciesVision(image, location, env).catch(error => {
+          const message = errorMessage(error);
+          console.error("Qwen species vision error:", message);
+          return { available: false, provider: "Cloudflare Workers AI", model: SPECIES_VISION_MODEL, candidates: [], error: message };
+        });
+        const settled = await Promise.allSettled([classifierPromise, visionPromise, speciesVisionPromise]);
         let classifier = settled[0].status === "fulfilled" ? settled[0].value : {
           available: false, status: "unavailable", provider: "Nyckel", candidates: [],
           error: errorMessage(settled[0].reason)
@@ -490,8 +616,15 @@ export default {
         let vision = settled[1].status === "fulfilled" ? settled[1].value : {
           ok: false, answer: "", task: null, error: errorMessage(settled[1].reason)
         };
+        let speciesVision = settled[2].status === "fulfilled" ? settled[2].value : {
+          available: false, provider: "Cloudflare Workers AI", model: SPECIES_VISION_MODEL,
+          candidates: [], error: errorMessage(settled[2].reason)
+        };
         if (!Array.isArray(classifier.candidates)) classifier.candidates = [];
         if (typeof vision.answer !== "string") vision.answer = "";
+        classifier.candidates = await Promise.all(classifier.candidates.slice(0, 5).map(resolveCandidateChineseName));
+        speciesVision.candidates = await Promise.all((Array.isArray(speciesVision.candidates) ? speciesVision.candidates : [])
+          .slice(0, 3).map(resolveCandidateChineseName));
         const hasCandidates = classifier.candidates.length > 0;
         const hasVisionAnswer = vision.ok === true && vision.answer.trim().length > 0;
         let answer = hasVisionAnswer ? vision.answer.trim() : "";
@@ -514,6 +647,9 @@ export default {
             error: hasVisionAnswer ? null : vision.error || "視覺分析暫時無法取得"
           },
           classifier: { ...classifier, available: hasCandidates, candidates: classifier.candidates },
+          visualCandidates: speciesVision.candidates,
+          speciesVision: { available: speciesVision.available === true, model: speciesVision.model || SPECIES_VISION_MODEL,
+            error: speciesVision.error || null },
           speciesSuggestions: buildRegionalSpeciesSuggestions(classifier.candidates, location),
           resultSource: { classifier: hasCandidates, vision: hasVisionAnswer },
           notice: "鳥種分類結果屬於 AI 候選判斷，仍需人工核對，不代表正式物種鑑定。"
