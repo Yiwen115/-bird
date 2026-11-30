@@ -6,14 +6,14 @@
 <title>BirdScope｜鳥類探索與觀察平台</title>
 <link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;600;700;800;900&family=Noto+Sans+TC:wght@400;500;600;700;800;900&family=Jua&family=Gowun+Dodum&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css"><link rel="stylesheet" href="styles.css?v=20261130-4"><link rel="stylesheet" href="identify-results.css?v=20261130-3"><link rel="stylesheet" href="korean-theme.css?v=20261130-5">
-<link rel="stylesheet" href="app-k.css?v=20261201-2"><link rel="stylesheet" href="identify-k.css?v=20261201-1"><link rel="stylesheet" href="landing-k.css?v=20261201-1">
+<link rel="stylesheet" href="app-k.css?v=20261201-2"><link rel="stylesheet" href="identify-k.css?v=20261201-1"><link rel="stylesheet" href="landing-k.css?v=20261201-2">
 </head>
 <body>
 <section class="landing-page kl" id="landingPage" aria-label="BirdScope 首頁">
   <div class="kl-cursor" id="klCursor" aria-hidden="true"><span>看</span></div>
   <header class="kl-nav">
     <a class="kl-logo" href="#landingPage">Bird<i>Scope</i></a>
-    <nav><a href="#klIdentify">辨識</a><a href="#klWorld">鳥世界</a><a href="#klQuiz">小遊戲</a></nav>
+    <nav><a href="#klIdentify">辨識</a><a href="#klWorld">鳥世界</a></nav>
     <button class="kl-pill" type="button" data-enter-app="identify">開始辨識</button>
   </header>
 
@@ -53,11 +53,6 @@
     <div class="kl-cards" id="klCards"></div>
   </section>
 
-  <section class="kl-section kl-quiz" id="klQuiz">
-    <div class="kl-sec-head"><h2>猜猜看，<br>這是哪一種鳥？</h2></div>
-    <div class="kl-quiz-box" id="klQuizBox"></div>
-  </section>
-
   <section class="kl-section kl-tools">
     <div class="kl-sec-head"><h2>還有更多可以玩。</h2></div>
     <div class="kl-tool-grid">
@@ -88,7 +83,7 @@
 <div class="nav-group"><div class="nav-group-label">03　知識教材</div>
 <a class="nav-link" href="#learn" data-page="learn"><i>✧</i>圖鑑卡／尋寶／闖關</a></div>
 </nav><div class="sidebar-bottom"><div class="location-card"><span class="pulse"></span><div><b>目前探索場域</b><small id="activeSite">全球模式</small></div></div><button class="side-ghost" id="exportAll">⇩ 匯出我的資料</button></div></aside>
-<main class="main"><header class="topbar"><button class="mobile-menu" id="mobileMenu">☰</button><div class="breadcrumb">探索平台 <span>/</span> <b id="crumb">首頁總覽</b></div><div class="top-actions"><span class="status-pill"><span class="pulse"></span>公民科學模式</span><button class="avatar" title="個人紀錄">YS</button></div></header>
+<main class="main"><header class="topbar"><button class="mobile-menu" id="mobileMenu">☰</button><div class="breadcrumb">探索平台 <span>/</span> <b id="crumb">首頁總覽</b></div><div class="top-actions"><span class="status-pill"><span class="pulse"></span>公民科學模式</span><button class="avatar" id="avatarRecords" type="button" title="觀察紀錄" aria-label="觀察紀錄"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 3.8h12a1.7 1.7 0 0 1 1.7 1.7v13.8L12 15l-7.7 4.3V5.5A1.7 1.7 0 0 1 6 3.8Z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/><path d="M8.5 8h7M8.5 11h5" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg></button></div></header>
 <div class="content">
 <section class="page" id="page-discover">
  <div class="page-title"><div><span class="eyebrow dark">GLOBAL BIRD LIBRARY</span><h1>全球鳥類圖鑑</h1><p>搜尋鳥種、查看照片與物種資料。</p></div><span class="title-illustration title-stamp">FIELD<br>GUIDE</span></div>
@@ -110,7 +105,7 @@
 <footer>BirdScope · AI 全球鳥類智慧探索平台 <span>Field Investigation × Data Visualization × Ecology Learning</span></footer>
 </div></main></div>
 <div class="toast" id="toast"></div><div class="modal-backdrop hidden" id="modal"><div class="modal"><button class="modal-close" id="closeModal">×</button><div id="modalContent"></div></div></div>
-<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script><script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.4/dist/chart.umd.min.js"></script><script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script><script src="app.js?v=20261130-8"></script><script src="identify-results.js?v=20261130-1"></script><script src="assistant.js?v=20261130-4"></script><script src="birdscope-v5.js?v=20261130-2"></script><script src="visual-enhancements.js?v=20261130-2"></script>
-<script src="app-extra.js?v=20261201-3"></script><script src="app-k.js?v=20261201-2"></script><script src="landing-k.js?v=20261201-1"></script>
-<script src="i18n.js?v=20261130-4"></script>
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script><script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.4/dist/chart.umd.min.js"></script><script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script><script src="app.js?v=20261201-1"></script><script src="identify-results.js?v=20261130-1"></script><script src="assistant.js?v=20261130-4"></script><script src="birdscope-v5.js?v=20261130-2"></script><script src="visual-enhancements.js?v=20261130-2"></script>
+<script src="app-extra.js?v=20261201-3"></script><script src="app-k.js?v=20261201-2"></script><script src="landing-k.js?v=20261201-2"></script>
+<script src="i18n.js?v=20261201-1"></script>
 </body></html>
