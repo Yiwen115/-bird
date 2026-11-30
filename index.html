@@ -4,82 +4,78 @@
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="theme-color" content="#244638"><meta name="description" content="BirdScope｜全球鳥類探索與 AI 辨識：鳥類圖鑑、AI辨識、生態地圖、聲景與公民科學調查。">
 <title>BirdScope｜鳥類探索與觀察平台</title>
-<link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;600;700;800&family=Noto+Sans+TC:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;600;700;800;900&family=Noto+Sans+TC:wght@400;500;600;700;800;900&family=Jua&family=Gowun+Dodum&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css"><link rel="stylesheet" href="styles.css?v=20261130-4"><link rel="stylesheet" href="identify-results.css?v=20261130-3"><link rel="stylesheet" href="korean-theme.css?v=20261130-5">
-<link rel="stylesheet" href="landing.css?v=20261130-11">
+<link rel="stylesheet" href="app-k.css?v=20261201-2"><link rel="stylesheet" href="identify-k.css?v=20261201-1"><link rel="stylesheet" href="landing-k.css?v=20261201-1">
 </head>
 <body>
-<section class="landing-page" id="landingPage" aria-label="BirdScope 首頁">
-  <header class="landing-nav">
-    <a class="landing-brand" href="#landingPage" aria-label="BirdScope 首頁"><span class="landing-brand-mark">B</span><span><b>BirdScope</b><small>WILD BIRDS · WILD STORIES</small></span></a>
-    <nav><a href="#fieldRoute">探索路徑</a><a href="#landingFeatures">探索功能</a><a href="#identify" data-enter-app="identify">直接開始辨識</a></nav>
-    <button class="landing-enter landing-enter-small" type="button" data-enter-app="home">進入平台 <span>↗</span></button>
+<section class="landing-page kl" id="landingPage" aria-label="BirdScope 首頁">
+  <div class="kl-cursor" id="klCursor" aria-hidden="true"><span>看</span></div>
+  <header class="kl-nav">
+    <a class="kl-logo" href="#landingPage">Bird<i>Scope</i></a>
+    <nav><a href="#klIdentify">辨識</a><a href="#klWorld">鳥世界</a><a href="#klQuiz">小遊戲</a></nav>
+    <button class="kl-pill" type="button" data-enter-app="identify">開始辨識</button>
   </header>
-  <main class="landing-hero">
-    <div class="landing-glow landing-glow-one"></div><div class="landing-glow landing-glow-two"></div>
-    <div class="landing-copy">
-      <span class="landing-kicker"><i></i> A QUIETER WAY TO DISCOVER NATURE</span>
-      <h1>抬頭看見的，<br><em>都是自然的故事。</em></h1>
-      <p>從一張照片開始，認識鳥類、探索牠們的生活，<br class="desktop-only">把每一次相遇，留下成為自己的觀察紀錄。</p>
-      <div class="landing-actions"><button class="landing-enter" type="button" data-enter-app="identify">開始辨識 <span>↗</span></button><a href="#landingFeatures" class="landing-more">認識 BirdScope <span>↓</span></a></div>
-      <div class="landing-meta"><span>01　辨識鳥類</span><span>02　探索知識</span><span>03　記錄自然</span></div>
+
+  <main class="kl-hero" id="klHero">
+    <div class="kl-hero-bg" aria-hidden="true"><span class="kl-blob b1"></span><span class="kl-blob b2"></span><span class="kl-blob b3"></span></div>
+    <h1 class="kl-title" aria-label="拍一張，認識牠">
+      <span class="kl-line"><b>拍</b><b>一</b><b>張</b><b class="kl-bird" id="klBirdChar">鳥</b></span>
+      <span class="kl-line l2"><b>認</b><b>識</b><b>牠</b><b class="kl-dot">.</b></span>
+    </h1>
+    <p class="kl-sub">上傳照片，馬上知道牠叫什麼名字。</p>
+    <div class="kl-hero-actions">
+      <button class="kl-big" type="button" data-enter-app="identify"><span>上傳照片辨識</span><i>↗</i></button>
+      <button class="kl-ghost" type="button" data-enter-app="discover">翻翻鳥類圖鑑</button>
     </div>
-    <div class="landing-scene" aria-hidden="true">
-      <div class="scene-sun"></div><div class="scene-moon"></div>
-      <div class="flight-path"></div>
-      <svg class="flight-bird bird-one" viewBox="0 0 110 56"><path d="M5 35 Q26 3 52 25 Q76 -2 105 19 Q76 15 57 43 Q34 15 5 35Z" fill="currentColor"/></svg>
-      <svg class="flight-bird bird-two" viewBox="0 0 110 56"><path d="M5 35 Q26 3 52 25 Q76 -2 105 19 Q76 15 57 43 Q34 15 5 35Z" fill="currentColor"/></svg>
-      <svg class="flight-bird bird-three" viewBox="0 0 110 56"><path d="M5 35 Q26 3 52 25 Q76 -2 105 19 Q76 15 57 43 Q34 15 5 35Z" fill="currentColor"/></svg>
-      <div class="scene-branch"><span class="branch-leaf leaf-a"></span><span class="branch-leaf leaf-b"></span><span class="branch-leaf leaf-c"></span></div>
-      <div class="scene-hill hill-back"></div><div class="scene-hill hill-front"></div>
-      <div class="scene-caption"><span>FIELD NOTES / 001</span><b>THE ART OF NOTICING</b></div>
-    </div>
-    <div class="landing-scroll">SCROLL TO EXPLORE <span>⌄</span></div>
+    <div class="kl-float f1" data-depth="26">白頭翁</div>
+    <div class="kl-float f2" data-depth="-18">臺灣藍鵲</div>
+    <div class="kl-float f3" data-depth="34">五色鳥</div>
+    <div class="kl-float f4" data-depth="-30">夜鷺</div>
+    <div class="kl-float f5" data-depth="20">小白鷺</div>
+    <div class="kl-hint">往下滑 <span>↓</span></div>
   </main>
-  <section class="field-route" id="fieldRoute" aria-label="BirdScope 探索路徑">
-    <div class="route-heading"><span class="route-eyebrow">A SMALL JOURNEY / 01—03</span><h2>從一個瞬間，<br><em>連起整片自然。</em></h2><p>每一次發現，都能沿著自己的路徑慢慢展開。</p></div>
-    <div class="route-map">
-      <svg class="route-thread route-thread-desktop" viewBox="0 0 1000 520" preserveAspectRatio="none" aria-hidden="true"><path class="route-track" d="M500 0 C500 100 185 75 185 180 S500 255 500 345 S815 405 815 520"/><path class="route-progress" pathLength="1" d="M500 0 C500 100 185 75 185 180 S500 255 500 345 S815 405 815 520"/></svg>
-      <svg class="route-thread route-thread-mobile" viewBox="0 0 36 600" preserveAspectRatio="none" aria-hidden="true"><path class="route-track" d="M18 0 V600"/><path class="route-progress" pathLength="1" d="M18 0 V600"/></svg>
-      <span class="route-runner" aria-hidden="true">🐦</span>
-      <article class="route-stop route-stop-one"><span class="route-index">01</span><div><small>NOTICE</small><h3>先看見牠</h3><p>一張照片，開啟新的觀察。</p><a href="#identify" data-enter-app="identify">開始辨識 <b>↗</b></a><button class="route-reveal" type="button" data-route-reveal="0">拆開線索 <span>＋</span></button><p class="route-clue" hidden>先別急著猜名字：看看牠的喙、腳、尾巴，哪個特徵最明顯？</p></div><span class="route-dot"></span></article>
-      <article class="route-stop route-stop-two"><span class="route-index">02</span><div><small>DISCOVER</small><h3>再靠近一點</h3><p>從外型、習性到生活環境，認識更多細節。</p><a href="#assistant" data-enter-app="assistant">探索鳥類 <b>↗</b></a><button class="route-reveal" type="button" data-route-reveal="1">拆開線索 <span>＋</span></button><p class="route-clue" hidden>觀察牠正在做什麼：覓食、理羽、警戒，還是和同伴互動？行為也是辨識線索。</p></div><span class="route-dot"></span></article>
-      <article class="route-stop route-stop-three"><span class="route-index">03</span><div><small>REMEMBER</small><h3>把遇見留下</h3><p>記下時間與地點，累積自己的自然筆記。</p><a href="#records" data-enter-app="records">留下紀錄 <b>↗</b></a><button class="route-reveal" type="button" data-route-reveal="2">拆開線索 <span>＋</span></button><p class="route-clue" hidden>一筆好紀錄不只寫鳥名：加上時間、地點、數量和當下行為，日後更有比較價值。</p></div><span class="route-dot"></span></article>
+
+  <div class="kl-marquee" aria-hidden="true"><div class="kl-marquee-track"><span>白頭翁 ✦ 麻雀 ✦ 紅嘴黑鵯 ✦ 綠繡眼 ✦ 臺灣藍鵲 ✦ 五色鳥 ✦ 黑冠麻鷺 ✦ 夜鷺 ✦ 大冠鷲 ✦ 翠鳥 ✦ </span><span>白頭翁 ✦ 麻雀 ✦ 紅嘴黑鵯 ✦ 綠繡眼 ✦ 臺灣藍鵲 ✦ 五色鳥 ✦ 黑冠麻鷺 ✦ 夜鷺 ✦ 大冠鷲 ✦ 翠鳥 ✦ </span></div></div>
+
+  <section class="kl-section kl-identify" id="klIdentify">
+    <div class="kl-sec-head"><h2>三步驟，<br>鳥名馬上揭曉。</h2></div>
+    <div class="kl-steps">
+      <article class="kl-step"><div class="kl-step-art s1"><svg viewBox="0 0 120 120"><rect x="18" y="34" width="84" height="58" rx="14" fill="none" stroke="currentColor" stroke-width="5"/><circle cx="60" cy="63" r="18" fill="none" stroke="currentColor" stroke-width="5"/><path d="M42 34l6-10h24l6 10" fill="none" stroke="currentColor" stroke-width="5"/></svg></div><h3>拍下或選一張</h3><p>清楚、完整的鳥照最準。</p></article>
+      <article class="kl-step"><div class="kl-step-art s2"><svg viewBox="0 0 120 120"><circle cx="52" cy="52" r="28" fill="none" stroke="currentColor" stroke-width="5"/><path d="M73 73l28 28" stroke="currentColor" stroke-width="6" stroke-linecap="round"/></svg></div><h3>AI 比對特徵</h3><p>羽色、嘴形、體型一起看。</p></article>
+      <article class="kl-step"><div class="kl-step-art s3"><svg viewBox="0 0 120 120"><path d="M16 74c20-2 28-22 40-40 5 22 20 34 48 34-14 9-28 12-44 9l-22 20 6-26z" fill="currentColor"/></svg></div><h3>看到中文名與資料</h3><p>學名、科別、相似度一次列出。</p></article>
     </div>
-    <div class="route-play">
-      <div class="route-play-copy"><span class="route-eyebrow">FIELD QUEST / LITTLE CHALLENGE</span><h3>今天的觀察任務</h3><p id="routeMission">找一隻鳥，觀察牠停留時的姿勢。</p><button type="button" class="route-draw" id="drawRouteMission">再抽一張任務卡 <span>↻</span></button></div>
-      <div class="route-stamps">
-        <div class="route-stamps-head"><b>沿路收集觀察徽章</b><span id="routeStampCount">0 / 3 COLLECTED</span></div>
-        <div class="route-stamp-list">
-          <button type="button" class="route-stamp" data-route-stamp="0"><span>◌</span><b>觀察輪廓</b><small>看見外型線索</small></button>
-          <button type="button" class="route-stamp" data-route-stamp="1"><span>♫</span><b>聽見聲音</b><small>留意周遭聲景</small></button>
-          <button type="button" class="route-stamp" data-route-stamp="2"><span>✎</span><b>留下筆記</b><small>記下一個發現</small></button>
-        </div>
-        <div class="route-stamp-progress"><i id="routeStampProgress"></i></div>
-      </div>
-    </div>
-    <div class="route-footnote"><span>KEEP YOUR EYES OPEN</span><span>SCROLL TO FOLLOW THE LINE ↓</span></div>
+    <div class="kl-drop" id="klDrop" role="button" tabindex="0" aria-label="拖曳或點擊上傳照片"><input type="file" id="klFile" accept="image/*" hidden><span class="kl-drop-ring"></span><b>把照片拖到這裡</b><small>或點一下選擇檔案，直接進入辨識</small></div>
   </section>
-  <section class="landing-features" id="landingFeatures">
-    <div class="landing-features-heading"><span>EXPLORE BIRDS YOUR WAY</span><h2>不只是辨識，還能一路探索。</h2><p>從一張照片出發，接著查資料、聽聲音、看分布，最後把發現變成自己的觀察紀錄。</p></div>
-    <div class="landing-feature-grid landing-tool-grid">
-      <button type="button" data-enter-app="identify" class="tool-card tool-card-featured"><span class="feature-number">01 / START HERE</span><span class="feature-symbol">⌕</span><b>AI 照片辨識</b><small>上傳照片，分析外型特徵與可能鳥種</small><i>立即辨識 ↗</i></button>
-      <button type="button" data-enter-app="discover"><span class="feature-number">02 / LIBRARY</span><span class="feature-symbol">▧</span><b>全球鳥類圖鑑</b><small>搜尋中文名、英文名與學名，探索物種資料</small><i>翻開圖鑑 ↗</i></button>
-      <button type="button" data-enter-app="assistant"><span class="feature-number">03 / ASK AI</span><span class="feature-symbol">✧</span><b>鳥類 AI 助理</b><small>問習性、棲地、食性，也能延伸追問</small><i>開始對話 ↗</i></button>
-      <button type="button" data-enter-app="map"><span class="feature-number">04 / MAP</span><span class="feature-symbol">⌖</span><b>鳥類分布地圖</b><small>查看自己的紀錄與公開觀察資料</small><i>打開地圖 ↗</i></button>
-      <button type="button" data-enter-app="records"><span class="feature-number">05 / FIELD LOG</span><span class="feature-symbol">▤</span><b>觀察紀錄簿</b><small>記下鳥種、數量、行為、時間與座標</small><i>新增紀錄 ↗</i></button>
-      <button type="button" data-enter-app="sound"><span class="feature-number">06 / SOUNDSCAPE</span><span class="feature-symbol">♫</span><b>鳥鳴聲景</b><small>錄下現場聲音，整理自己的聲景檔案</small><i>開始錄音 ↗</i></button>
-      <button type="button" data-enter-app="insights"><span class="feature-number">07 / DATA STUDIO</span><span class="feature-symbol">▥</span><b>觀察數據分析</b><small>把累積的紀錄整理成統計圖表</small><i>查看分析 ↗</i></button>
-      <button type="button" data-enter-app="learn"><span class="feature-number">08 / FIELD QUEST</span><span class="feature-symbol">✳</span><b>互動教材與任務</b><small>知識卡、觀察尋寶與鳥類小測驗</small><i>開始挑戰 ↗</i></button>
-    </div>
-    <div class="landing-bottom-note"><span class="bottom-note-mark">B.</span><div><b>每次發現，都值得被留下。</b><small>從辨識到觀察，建立自己的鳥類探索軌跡。</small></div><button type="button" data-enter-app="identify">從照片開始 <span>↗</span></button></div>
-    <footer class="landing-footer"><span>BirdScope</span><small>NOTICE MORE. DISCOVER MORE.</small><button type="button" data-enter-app="home">進入探索平台 ↗</button></footer>
+
+  <section class="kl-section kl-world" id="klWorld">
+    <div class="kl-sec-head"><h2>點一下，<br>翻開一隻鳥。</h2><p>每張卡片背面，都藏著一個小知識。</p></div>
+    <div class="kl-cards" id="klCards"></div>
   </section>
+
+  <section class="kl-section kl-quiz" id="klQuiz">
+    <div class="kl-sec-head"><h2>猜猜看，<br>這是哪一種鳥？</h2></div>
+    <div class="kl-quiz-box" id="klQuizBox"></div>
+  </section>
+
+  <section class="kl-section kl-tools">
+    <div class="kl-sec-head"><h2>還有更多可以玩。</h2></div>
+    <div class="kl-tool-grid">
+      <button type="button" data-enter-app="discover" class="kt t1"><b>鳥類圖鑑</b><small>搜尋中文名、英文名、學名</small></button>
+      <button type="button" data-enter-app="assistant" class="kt t2"><b>AI 助理</b><small>問習性、棲地、食性</small></button>
+      <button type="button" data-enter-app="map" class="kt t3"><b>分布地圖</b><small>看看鳥出現在哪裡</small></button>
+      <button type="button" data-enter-app="records" class="kt t4"><b>觀察紀錄</b><small>記下今天遇見的鳥</small></button>
+      <button type="button" data-enter-app="sound" class="kt t5"><b>鳥鳴錄音</b><small>留住現場聲音</small></button>
+      <button type="button" data-enter-app="learn" class="kt t6"><b>任務與測驗</b><small>邊玩邊學</small></button>
+    </div>
+  </section>
+
+  <footer class="kl-footer"><div class="kl-footer-word" aria-hidden="true">BirdScope</div><div class="kl-footer-row"><span>抬頭，就會遇見。</span><button type="button" class="kl-pill" data-enter-app="identify">開始辨識</button></div></footer>
 </section>
 <div class="app-shell" id="appShell">
-<aside class="sidebar"><a class="brand" href="#home"><span class="brand-mark" aria-hidden="true"><svg viewBox="0 0 48 48"><path d="M8 30c7-1 10-8 14-14 2 8 7 12 17 12-5 3-10 4-16 3l-8 7 2-9-9 1Z" fill="currentColor"/><circle cx="31" cy="19" r="1.7" fill="#fff"/></svg></span><span><b>BirdScope</b><small>GLOBAL ECOLOGY</small></span></a>
+<aside class="sidebar"><a class="brand" href="#" id="brandHome"><span class="brand-mark" aria-hidden="true"><svg viewBox="0 0 48 48"><path d="M8 30c7-1 10-8 14-14 2 8 7 12 17 12-5 3-10 4-16 3l-8 7 2-9-9 1Z" fill="currentColor"/><circle cx="31" cy="19" r="1.7" fill="#fff"/></svg></span><span><b>BirdScope</b><small>GLOBAL ECOLOGY</small></span></a>
 <div class="side-label">三大核心功能</div><nav id="mainNav">
-<a class="nav-link active" href="#home" data-page="home"><i>⌂</i>首頁總覽</a>
+<a class="nav-link" href="#" id="backToLanding"><i>⌂</i>回到首頁</a>
 <div class="nav-group"><div class="nav-group-label">01　數位紀錄工具</div>
 <a class="nav-link" href="#identify" data-page="identify"><i>◉</i>AI 自動辨識</a>
 <a class="nav-link" href="#discover" data-page="discover"><i>⌕</i>鳥種清單／圖鑑</a>
@@ -94,12 +90,6 @@
 </nav><div class="sidebar-bottom"><div class="location-card"><span class="pulse"></span><div><b>目前探索場域</b><small id="activeSite">全球模式</small></div></div><button class="side-ghost" id="exportAll">⇩ 匯出我的資料</button></div></aside>
 <main class="main"><header class="topbar"><button class="mobile-menu" id="mobileMenu">☰</button><div class="breadcrumb">探索平台 <span>/</span> <b id="crumb">首頁總覽</b></div><div class="top-actions"><span class="status-pill"><span class="pulse"></span>公民科學模式</span><button class="avatar" title="個人紀錄">YS</button></div></header>
 <div class="content">
-<section class="page active" id="page-home"><div class="hero"><div class="hero-copy"><span class="eyebrow">GLOBAL BIRD DISCOVERY · 生物多樣性探索</span><h1>讓每一次抬頭，<br>都成為一筆<span>生態發現。</span></h1><p>用 AI 辨識、圖鑑與觀察紀錄，探索身邊的鳥類。</p><div class="hero-actions"><button class="btn btn-light" data-go="discover">探索全球鳥類　→</button><button class="btn btn-outline" data-go="records">開始調查紀錄</button></div></div><div class="hero-art"><div class="orbit orbit-one"></div><div class="orbit orbit-two"></div><div class="hero-photo-frame"><img id="heroBirdPhoto" alt="野外鳥類攝影" loading="eager"><div class="hero-photo-caption"><span>FIELD OBSERVATION / 01</span><b>WILD BIRDS, WILD STORIES</b></div></div><div class="float-tag tag-a">GLOBAL SPECIES</div><div class="float-tag tag-b">FIELD LOCATION</div></div></div>
-<div class="section-heading"><div><span class="eyebrow dark">YOUR FIELD STATION</span><h2>探索工作台</h2></div><button class="text-button" data-go="records">新增調查紀錄　→</button></div>
-<div class="stats-grid"><article class="stat-card"><span class="stat-icon green">◎</span><small>我的觀察紀錄</small><strong id="statRecords">0</strong><em>筆已儲存</em></article><article class="stat-card"><span class="stat-icon orange">✧</span><small>已記錄鳥種</small><strong id="statSpecies">0</strong><em>種不同鳥類</em></article><article class="stat-card"><span class="stat-icon blue">⌖</span><small>調查地點</small><strong id="statSites">0</strong><em>個場域</em></article><article class="stat-card"><span class="stat-icon purple">♫</span><small>聲景紀錄</small><strong id="statSounds">0</strong><em>段錄音</em></article></div>
-<div class="home-grid"><article class="panel feature-panel"><div class="panel-head"><div><span class="eyebrow dark">QUICK ACCESS</span><h3>開始你的探索</h3></div><span class="round-icon">✦</span></div><div class="quick-grid"><button class="quick-item" data-go="identify"><span class="quick-icon quick-icon-camera" aria-hidden="true"></span><b>AI 辨識</b><small>上傳照片分析鳥種</small></button><button class="quick-item" data-go="discover"><span class="quick-icon quick-icon-globe" aria-hidden="true"></span><b>搜尋圖鑑</b><small>查詢世界鳥類資料</small></button><button class="quick-item" data-go="map"><span class="quick-icon quick-icon-map" aria-hidden="true"></span><b>探索地圖</b><small>查看觀察分布</small></button><button class="quick-item" data-go="sound"><span class="quick-icon quick-icon-mic" aria-hidden="true"></span><b>錄製聲景</b><small>保存鳥鳴與環境音</small></button></div></article><article class="panel site-panel"><div class="panel-head"><div><span class="eyebrow dark">FIELD LOCATION</span><h3>選擇調查場域</h3></div><span class="tiny-label">可隨時切換</span></div><label class="field-label" for="siteSelect">目前場域</label><select id="siteSelect" class="input"><option value="全球模式">全球模式</option><option value="淡江大學">淡江大學</option><option value="自訂地點">自訂地點</option></select><div id="customSiteWrap" class="hidden"><input id="customSite" class="input" placeholder="輸入國家、城市或場域名稱"></div><p class="muted small">全球圖鑑不受場域限制；調查紀錄會保留你選擇的地點。</p></article></div>
-<div class="section-heading"><div><span class="eyebrow dark">FIELD NOTES</span><h2>最近的觀察</h2></div><button class="text-button" data-go="records">查看全部　→</button></div><div id="recentRecords" class="recent-list empty-state">尚無觀察紀錄。從「數位調查紀錄」開始新增第一筆資料。</div>
-</section>
 <section class="page" id="page-discover">
  <div class="page-title"><div><span class="eyebrow dark">GLOBAL BIRD LIBRARY</span><h1>全球鳥類圖鑑</h1><p>搜尋鳥種、查看照片與物種資料。</p></div><span class="title-illustration title-stamp">FIELD<br>GUIDE</span></div>
  <div class="library-intro"><div><b>探索超過數百種台灣鳥類，並連結全球鳥類資料</b><p>資料來自 TBN 台灣生物多樣性網絡與 iNaturalist；物種紀錄與照片保留原始來源。</p></div><span class="library-live"><i></i>TBN 台灣名錄 + iNaturalist 全球資料</span></div>
@@ -110,7 +100,7 @@
  <div id="birdResults" class="bird-library-results"><div class="empty-card">正在準備鳥類圖鑑……</div></div>
  <p class="source-note">台灣物種分類與保育資料：TBN API v2.6。全球物種、照片與觀察資料：iNaturalist。照片授權依各照片原始授權為準。</p>
 </section>
-<section class="page" id="page-identify"><div class="page-title"><div><span class="eyebrow dark">AI VISION LAB</span><h1>AI 鳥類照片辨識</h1><p>上傳鳥類照片，讓視覺模型分析可見特徵，提供可能物種與查證線索。</p></div><span class="title-illustration title-stamp">VISION<br>LAB</span></div><div class="identify-layout"><div class="panel upload-panel"><div class="dropzone" id="dropzone"><input type="file" id="birdImage" accept="image/*" hidden><div id="uploadPrompt"><div class="upload-symbol"><svg viewBox="0 0 48 48" aria-hidden="true"><path d="M24 31V9m0 0-8 8m8-8 8 8M10 29v9h28v-9" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></div><h3>上傳鳥類照片</h3><p><span class="upload-prompt-action">點這裡選擇照片或檔案</span>，也可以拖曳圖片到這裡</p><small>支援 JPG、PNG、WEBP，建議 8MB 以下</small></div><img id="imagePreview" class="image-preview hidden" alt="待辨識鳥類照片"></div><label class="field-label">補充觀察地點（選填）</label><input id="identifyLocation" class="input" placeholder="例如：淡江大學、台灣新北市"><button id="runIdentify" class="btn btn-primary full" disabled>✧ 開始 AI 辨識</button><p class="muted small">建議上傳清晰、完整的鳥類照片。</p></div><div class="panel result-panel"><div class="panel-head"><div><span class="eyebrow dark">ANALYSIS RESULT</span><h3>辨識分析結果</h3></div><span class="tiny-label" id="aiStatus">等待照片</span></div><div id="identifyResult" class="result-placeholder"><span class="empty-result-art" aria-hidden="true"></span><b>等待上傳照片</b><p>辨識完成後，這裡會顯示模型觀察到的特徵與可能鳥種。</p></div></div></div></section>
+<section class="page active" id="page-identify"><div class="page-title"><div><span class="eyebrow dark">AI VISION LAB</span><h1>AI 鳥類照片辨識</h1><p>上傳鳥類照片，讓視覺模型分析可見特徵，提供可能物種與查證線索。</p></div><span class="title-illustration title-stamp">VISION<br>LAB</span></div><div class="identify-layout"><div class="panel upload-panel"><div class="dropzone" id="dropzone"><input type="file" id="birdImage" accept="image/*" hidden><div id="uploadPrompt"><div class="upload-symbol"><svg viewBox="0 0 48 48" aria-hidden="true"><path d="M24 31V9m0 0-8 8m8-8 8 8M10 29v9h28v-9" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></div><h3>上傳鳥類照片</h3><p><span class="upload-prompt-action">點這裡選擇照片或檔案</span>，也可以拖曳圖片到這裡</p><small>支援 JPG、PNG、WEBP，建議 8MB 以下</small></div><img id="imagePreview" class="image-preview hidden" alt="待辨識鳥類照片"></div><label class="field-label">補充觀察地點（選填）</label><input id="identifyLocation" class="input" placeholder="例如：淡江大學、台灣新北市"><button id="runIdentify" class="btn btn-primary full" disabled>✧ 開始 AI 辨識</button><p class="muted small">建議上傳清晰、完整的鳥類照片。</p></div><div class="panel result-panel"><div class="panel-head"><div><span class="eyebrow dark">ANALYSIS RESULT</span><h3>辨識分析結果</h3></div><span class="tiny-label" id="aiStatus">等待照片</span></div><div id="identifyResult" class="result-placeholder"><span class="empty-result-art" aria-hidden="true"></span><b>等待上傳照片</b><p>辨識完成後，這裡會顯示模型觀察到的特徵與可能鳥種。</p></div></div></div></section>
 <section class="page" id="page-assistant"><div class="page-title"><div><h1>鳥類 AI 助理</h1><p>查資料、問問題，也能整理自己的觀察。</p></div></div><div class="panel assistant-subject-panel"><div class="panel-head"><div><h3 id="assistantSubject">尚未選擇鳥種</h3><div id="assistantContext" class="muted small">可從照片辨識帶入鳥種，或直接開始提問。</div></div><button class="btn btn-outline" id="assistantUseLast">帶入最近辨識</button></div></div><div class="assistant-workspace"><div class="panel assistant-chat-panel"><div class="panel-head"><h3>詢問鳥類問題</h3><button class="btn btn-outline" id="assistantClear">清除對話</button></div><div class="assistant-prompts" id="assistantPrompts"><button type="button" class="assistant-prompt">這種鳥有哪些外觀特徵？</button><button type="button" class="assistant-prompt">牠常出現在哪些棲地？</button><button type="button" class="assistant-prompt">牠吃什麼、有哪些覓食行為？</button><button type="button" class="assistant-prompt">觀察時可以記錄哪些重點？</button></div><div id="assistantMessages" class="assistant-messages" aria-live="polite"><div class="assistant-welcome">想了解哪一種鳥？可以從上方問題開始。</div></div><form id="assistantForm" class="assistant-form"><textarea id="assistantInput" class="input textarea" rows="2" placeholder="輸入你的問題…"></textarea><button class="btn btn-primary" id="assistantSend" type="submit">送出</button></form></div><aside class="panel assistant-notes-panel"><div class="panel-head"><h3>我的觀察備註</h3></div><p class="muted small">記下現場看到的特徵、行為或想追蹤的問題。</p><textarea id="assistantNotes" class="input textarea" rows="9" placeholder="例如：在校園樹叢看到兩隻，胸口偏白，持續鳴叫…"></textarea><div class="assistant-note-actions"><span id="assistantNotesStatus" class="muted small">自動儲存於此裝置</span><button type="button" class="btn btn-outline" id="assistantCopyNotes">複製備註</button></div></aside></div></section>
 <section class="page" id="page-map"><div class="page-title"><div><span class="eyebrow dark">GLOBAL ECOLOGY MAP</span><h1>全球生態觀察地圖</h1><p>整合個人 GPS 調查紀錄與公開觀察資料，查看鳥類在不同地區的分布。</p></div><span class="title-illustration title-stamp">ECO<br>MAP</span></div><div class="map-toolbar"><button id="showMyRecords" class="chip active">我的紀錄</button><button id="loadPublicMap" class="chip">公開觀察資料</button><button id="locateMe" class="btn btn-outline">⌖ 定位我的位置</button></div><div id="mapCanvas" class="map-canvas"></div><p class="source-note" id="mapNote">地圖標記以使用者自行儲存的 GPS 紀錄為主。公開資料需另行載入。</p></section>
 <section class="page" id="page-records"><div class="page-title"><div><span class="eyebrow dark">DIGITAL FIELD JOURNAL</span><h1>數位生態調查紀錄</h1><p>記錄鳥種、數量、時間與觀察地點。</p></div><span class="title-illustration title-stamp">FIELD<br>LOG</span></div><div class="record-layout"><form id="recordForm" class="panel record-form"><div class="panel-head"><div><span class="eyebrow dark">NEW OBSERVATION</span><h3>新增觀察紀錄</h3></div><span class="tiny-label">本機儲存</span></div><div class="form-grid"><label><span class="field-label">鳥類名稱 *</span><input id="recSpecies" class="input" required placeholder="例如：白頭翁"></label><label><span class="field-label">學名（選填）</span><input id="recScientific" class="input" placeholder="Pycnonotus sinensis"></label><label><span class="field-label">觀察日期 *</span><input id="recDate" class="input" type="date" required></label><label><span class="field-label">觀察時間</span><input id="recTime" class="input" type="time"></label><label><span class="field-label">數量 *</span><input id="recCount" class="input" type="number" min="1" value="1" required></label><label><span class="field-label">調查方法</span><select id="recMethod" class="input"><option>一般觀察</option><option>Point Count 定點計數</option><option>穿越線調查</option><option>巢位／行為觀察</option><option>聲音紀錄</option></select></label><label><span class="field-label">行為</span><select id="recBehavior" class="input"><option>停棲</option><option>覓食</option><option>飛行</option><option>鳴叫</option><option>築巢</option><option>育雛</option><option>其他</option></select></label><label><span class="field-label">天氣</span><select id="recWeather" class="input"><option>晴</option><option>多雲</option><option>陰</option><option>雨</option><option>霧</option></select></label><label class="span-2"><span class="field-label">觀察地點 *</span><input id="recPlace" class="input" required placeholder="國家／城市／校園／微棲地"></label><label><span class="field-label">緯度</span><input id="recLat" class="input" type="number" step="any" placeholder="GPS latitude"></label><label><span class="field-label">經度</span><input id="recLng" class="input" type="number" step="any" placeholder="GPS longitude"></label><label class="span-2"><span class="field-label">棲地／備註</span><textarea id="recNotes" class="input textarea" placeholder="例如：校園林帶、樹冠層，觀察到三隻個體……"></textarea></label></div><div class="form-actions"><button type="button" id="getGPS" class="btn btn-outline">⌖ 取得 GPS</button><button type="submit" class="btn btn-primary">儲存觀察紀錄</button></div><p class="muted small">資料預設儲存在目前瀏覽器。清除瀏覽器資料前，請先匯出備份。</p></form><aside class="panel method-panel"><span class="eyebrow dark">FIELD PROTOCOL</span><h3>Point Count 調查提示</h3><ol><li>選擇固定觀察點並記錄 GPS。</li><li>建議固定調查時間與觀察時長。</li><li>記錄可辨識鳥種、個體數量與行為。</li><li>避免重複計入同一個體，並註明不確定項目。</li></ol><div class="tip-box">科學調查提醒：未知鳥種可先記為「未知鳥種」，不要為了填表而猜測物種。</div></aside></div><div class="section-heading"><div><span class="eyebrow dark">MY FIELD LOG</span><h2>我的觀察清單</h2></div><button class="text-button" id="exportRecords">匯出 CSV ↓</button></div><div id="recordsTable" class="panel table-wrap"></div></section>
@@ -121,5 +111,5 @@
 </div></main></div>
 <div class="toast" id="toast"></div><div class="modal-backdrop hidden" id="modal"><div class="modal"><button class="modal-close" id="closeModal">×</button><div id="modalContent"></div></div></div>
 <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script><script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.4/dist/chart.umd.min.js"></script><script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script><script src="app.js?v=20261130-6"></script><script src="identify-results.js?v=20261130-1"></script><script src="assistant.js?v=20261130-4"></script><script src="birdscope-v5.js?v=20261130-2"></script><script src="visual-enhancements.js?v=20261130-2"></script>
-<script src="landing.js?v=20261130-11"></script>
+<script src="app-extra.js?v=20261201-3"></script><script src="app-k.js?v=20261201-2"></script><script src="landing-k.js?v=20261201-1"></script>
 </body></html>

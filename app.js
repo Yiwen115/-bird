@@ -47,7 +47,7 @@ function go(page){
 }
 window.go=go;
 
-$('[data-go]').forEach(b=>b.addEventListener('click',()=>go(b.dataset.go)));
+$$('[data-go]').forEach(b=>b.addEventListener('click',()=>go(b.dataset.go)));
 $$('.nav-link').forEach(a=>a.addEventListener('click',e=>{
  e.preventDefault();go(a.dataset.page);
 }));
@@ -76,7 +76,7 @@ if($('#customSite')){
  };
 }
 
-function renderHome(){
+function renderHome(){ if(!document.getElementById("statRecords"))return;
  const species=new Set(records.map(r=>r.species));
  $('#statRecords').textContent=records.length;
  $('#statSpecies').textContent=species.size;
@@ -399,6 +399,8 @@ function fileToDataURL(f){
  });
 }
 
+const TW_BIRD_DICT=[["Pycnonotus sinensis", "白頭翁", "Light-vented Bulbul", "鵯科"], ["Pycnonotus taivanus", "烏頭翁", "Styan's Bulbul", "鵯科"], ["Hypsipetes leucocephalus", "紅嘴黑鵯", "Black Bulbul", "鵯科"], ["Passer montanus", "麻雀", "Eurasian Tree Sparrow", "麻雀科"], ["Zosterops simplex", "綠繡眼", "Swinhoe's White-eye", "繡眼科"], ["Zosterops japonicus", "日本綠繡眼", "Japanese White-eye", "繡眼科"], ["Psilopogon nuchalis", "五色鳥", "Taiwan Barbet", "鬚鴷科"], ["Urocissa caerulea", "臺灣藍鵲", "Taiwan Blue Magpie", "鴉科"], ["Pica serica", "喜鵲", "Oriental Magpie", "鴉科"], ["Pica pica", "喜鵲", "Eurasian Magpie", "鴉科"], ["Dendrocitta formosae", "樹鵲", "Gray Treepie", "鴉科"], ["Gorsachius melanolophus", "黑冠麻鷺", "Malayan Night Heron", "鷺科"], ["Nycticorax nycticorax", "夜鷺", "Black-crowned Night Heron", "鷺科"], ["Egretta garzetta", "小白鷺", "Little Egret", "鷺科"], ["Ardea alba", "大白鷺", "Great Egret", "鷺科"], ["Ardea cinerea", "蒼鷺", "Grey Heron", "鷺科"], ["Bubulcus ibis", "黃頭鷺", "Cattle Egret", "鷺科"], ["Alcedo atthis", "翠鳥", "Common Kingfisher", "翠鳥科"], ["Spilornis cheela", "大冠鷲", "Crested Serpent Eagle", "鷹科"], ["Pernis ptilorhynchus", "東方蜂鷹", "Oriental Honey Buzzard", "鷹科"], ["Hirundo rustica", "家燕", "Barn Swallow", "燕科"], ["Streptopelia orientalis", "金背鳩", "Oriental Turtle Dove", "鳩鴿科"], ["Spilopelia chinensis", "珠頸斑鳩", "Spotted Dove", "鳩鴿科"], ["Columba livia", "野鴿", "Rock Dove", "鳩鴿科"], ["Acridotheres cristatellus", "八哥", "Crested Myna", "椋鳥科"], ["Acridotheres javanicus", "白尾八哥", "Javan Myna", "椋鳥科"], ["Gracupica nigricollis", "黑領椋鳥", "Black-collared Starling", "椋鳥科"], ["Pycnonotus jocosus", "紅耳鵯", "Red-whiskered Bulbul", "鵯科"], ["Copsychus saularis", "鵲鴝", "Oriental Magpie-Robin", "鶲科"], ["Phoenicurus auroreus", "北紅尾鴝", "Daurian Redstart", "鶲科"], ["Orthotomus sutorius", "長尾縫葉鶯", "Common Tailorbird", "扇尾鶯科"], ["Cyanopica cyanus", "灰喜鵲", "Azure-winged Magpie", "鴉科"], ["Corvus macrorhynchos", "巨嘴鴉", "Large-billed Crow", "鴉科"], ["Gallinula chloropus", "紅冠水雞", "Common Moorhen", "秧雞科"], ["Amaurornis phoenicurus", "白腹秧雞", "White-breasted Waterhen", "秧雞科"], ["Tachybaptus ruficollis", "小鸊鷉", "Little Grebe", "鸊鷉科"], ["Phalacrocorax carbo", "鸕鶿", "Great Cormorant", "鸕鷀科"], ["Anas platyrhynchos", "綠頭鴨", "Mallard", "鴨科"], ["Halcyon smyrnensis", "白胸翡翠", "White-throated Kingfisher", "翠鳥科"], ["Garrulax canorus", "畫眉", "Hwamei", "噪眉科"], ["Pomatorhinus erythrocnemis", "山紅頭", "Taiwan Scimitar Babbler", "噪眉科"], ["Parus minor", "臺灣青背山雀", "Japanese Tit", "山雀科"], ["Cyanocitta cristata", "藍松鴉", "Blue Jay", "鴉科"], ["Cyanocitta stelleri", "冠藍鴉", "Steller's Jay", "鴉科"], ["Turdus merula", "烏鶇", "Eurasian Blackbird", "鶇科"], ["Erithacus rubecula", "歐亞知更鳥", "European Robin", "鶲科"], ["Cardinalis cardinalis", "北美紅雀", "Northern Cardinal", "美洲雀科"], ["Haliaeetus leucocephalus", "白頭海鵰", "Bald Eagle", "鷹科"], ["Phoenicopterus roseus", "大紅鸛", "Greater Flamingo", "紅鸛科"], ["Pavo cristatus", "藍孔雀", "Indian Peafowl", "雉科"], ["Cygnus olor", "疣鼻天鵝", "Mute Swan", "鴨科"], ["Strix aluco", "灰林鴞", "Tawny Owl", "鴟鴞科"], ["Otus lettia", "領角鴞", "Collared Scops Owl", "鴟鴞科"], ["Aquila chrysaetos", "金鵰", "Golden Eagle", "鷹科"]];
+const TW_BY_SCI={},TW_BY_EN={};TW_BIRD_DICT.forEach(([sci,zh,en,fam])=>{const o={zh,en,sci,fam};TW_BY_SCI[sci.toLowerCase()]=o;TW_BY_EN[en.toLowerCase()]=o});
 // AI 鳥類照片辨識：固定使用已部署的 Cloudflare Worker
 function birdCandidateNames(candidate){
  const raw=String(candidate.chineseName||candidate.chinese||candidate.commonName||candidate.name||candidate.scientificName||'').trim();
@@ -425,13 +427,22 @@ function birdCandidateNames(candidate){
   "maleo":{zh:'馬來冢雉',scientific:'Macrocephalon maleo'}
  };
  const alias=aliases[key]||{};
- const chinese=hasChinese(raw)?raw:(candidate.chineseName||candidate.chinese||alias.zh||'中文名待確認');
+ const dict=TW_BY_SCI[String(candidate.scientificName||candidate.scientific||'').toLowerCase()]||TW_BY_EN[key]||TW_BY_EN[String(candidate.englishName||'').toLowerCase()]||null;
+ if(dict&&!alias.zh){alias.zh=dict.zh;alias.scientific=dict.sci;alias.family=dict.fam;alias.en=dict.en}
+ const chinese=(dict&&dict.zh)||(hasChinese(raw)?raw:(candidate.chineseName||candidate.chinese||alias.zh||'中文名待確認'));
  return {
   chinese,
-  english:candidate.englishName||(hasChinese(raw)?'':(candidate.commonName||candidate.name||'')),
+  english:candidate.englishName||(dict&&dict.en)||(hasChinese(raw)?'':(candidate.commonName||candidate.name||'')),
+  family:(dict&&dict.fam)||'',
   scientific:candidate.scientificName||candidate.scientific||alias.scientific||'',
   scientificLabel:alias.scientificLabel||''
  };
+}
+function leadBadges(first,cls,vis){
+ const sc=first.score!=null&&first.score!==''?(Number(first.score)<=1?Number(first.score)*100:Number(first.score)):null;
+ const same=vis.some(v=>v.scientific&&first.scientific&&v.scientific.toLowerCase()===first.scientific.toLowerCase());
+ const level=sc===null?'':sc>=80?'<span class="lead-badge hi">把握度高</span>':sc>=50?'<span class="lead-badge mid">把握度中等</span>':'<span class="lead-badge lo">把握度偏低，建議多拍幾角度</span>';
+ return '<div class="lead-badges">'+(sc!==null?'<span class="lead-badge pct">'+sc.toFixed(0)+'%</span>':'')+level+(same?'<span class="lead-badge ok">兩套 AI 看法一致</span>':'')+(first.family?'<span class="lead-badge fam">'+escapeHTML(first.family)+'</span>':'')+'</div>';
 }
 function hasChinese(value){return /[\u4e00-\u9fff]/.test(String(value||''));}
 function readableVisionText(value){
@@ -519,7 +530,7 @@ if($('#runIdentify'))$('#runIdentify').onclick=async()=>{
    '<section class="vision-summary"><h4>照片觀察</h4><p>'+escapeHTML(answer).replace(/\n/g,'<br>')+'</p></section>':
    '<section class="vision-summary vision-summary-muted"><h4>照片觀察</h4><p>這次沒有取得足夠的外觀描述；你仍可先參考上方候選，或上傳更清晰的照片再次分析。</p></section>';
   $('#identifyResult').innerHTML=
-   (first?'<div class="identify-lead"><span class="identify-lead-label">AI 初步辨識</span><h3>'+escapeHTML(first.chinese)+'</h3>'+
+   (first?'<div class="identify-lead"><span class="identify-lead-label">AI 初步辨識</span><h3>'+escapeHTML(first.chinese)+'</h3>'+leadBadges(first,enriched,visualEnriched)+
     (first.english?'<p>'+escapeHTML(first.english)+'</p>':'')+
     (first.scientific?'<em>'+escapeHTML(first.scientific)+'</em>':'')+
     '</div>':'')+
@@ -577,6 +588,7 @@ if($('#runIdentify'))$('#runIdentify').onclick=async()=>{
 };
 function initMap(){
  if(map)return;
+ if(typeof L==='undefined'){const c=$('#mapCanvas');if(c)c.innerHTML='<div class="empty-card map-offline"><b>地圖暫時載入不了</b><p>需要網路才能載入地圖圖資，請確認連線後重新整理頁面。</p></div>';return}
  map=L.map('mapCanvas').setView([23.7,121],5);
  L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png',{
   maxZoom:19,attribution:'&copy; OpenStreetMap contributors'
@@ -633,6 +645,7 @@ if($('#loadPublicMap'))$('#loadPublicMap').onclick=async()=>{
 };
 
 if($('#locateMe'))$('#locateMe').onclick=()=>{
+ if(!map)return toast('地圖尚未載入');
  navigator.geolocation?.getCurrentPosition(p=>{
   map.setView([p.coords.latitude,p.coords.longitude],13);
   L.marker([p.coords.latitude,p.coords.longitude]).addTo(map).bindPopup('目前位置').openPopup();
