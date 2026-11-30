@@ -216,7 +216,7 @@ function birdCard(b,source){
  if(b.family)tags.push('<span class="bird-tag">'+escapeHTML(b.family)+'</span>');
  const meta=source==='TBN'?'台灣物種名錄':'全球鳥類資料';
  const link=b.sourceUrl||('https://www.inaturalist.org/taxa/'+Number(b.id));
- return '<article class="bird-card library-card">'+image+credit+'<div class="bird-card-body"><div class="bird-card-meta"><span>'+meta+'</span><span class="source-dot '+(source==='TBN'?'tbn':'inat')+'">'+source+'</span></div><h3>'+name+'</h3><em>'+scientific+'</em><div class="bird-tags">'+tags.join('')+'</div><p class="bird-card-taxonomy">'+escapeHTML([b.order,b.family].filter(Boolean).join(' · ')||b.rank||'鳥類')+'</p><div class="bird-card-actions"><button class="btn btn-outline bird-detail" data-source="'+source+'" data-bird="'+encodeURIComponent(JSON.stringify(b))+'">物種資訊</button><a href="'+escapeHTML(link)+'" target="_blank" rel="noopener">原始資料 ↗</a></div></div></article>';
+ return '<article class="bird-card library-card">'+image+credit+'<div class="bird-card-body"><div class="bird-card-meta"><span>'+meta+'</span><span class="source-dot '+(source==='TBN'?'tbn':'inat')+'">'+source+'</span></div><h3>'+name+'</h3><em>'+scientific+'</em><div class="bird-tags">'+tags.join('')+'</div><p class="bird-card-taxonomy">'+escapeHTML([b.order,b.family].filter(Boolean).join(' · ')||b.rank||'鳥類')+'</p><div class="bird-card-actions"><button class="btn btn-outline bird-detail" data-source="'+source+'" data-bird="'+encodeURIComponent(JSON.stringify(b))+'">物種資訊</button><button class="btn btn-outline bird-card-sound" type="button" data-name="'+name+'" data-scientific="'+scientific+'">♫ 聽叫聲</button><a href="'+escapeHTML(link)+'" target="_blank" rel="noopener">原始資料 ↗</a></div><div class="bird-card-audio" aria-live="polite"></div></div></article>';
 }
 function renderBirdDetails(b,source){
  const fields=[['學名',b.scientificName||b.name],['分類目',b.order],['科',b.family],['屬',b.genus],['特有性',b.endemism],['原生性',b.nativeness],['台灣保育類',b.protectedStatusTW],['台灣紅皮書',b.categoryRedlistTW],['IUCN 紅皮書',b.categoryIUCN]].filter(x=>x[1]);
@@ -246,8 +246,27 @@ function renderBirdDetails(b,source){
  const ask=$('#askAboutBird');if(ask)ask.onclick=()=>{window.BirdScopeAssistant?.setContext(birdName,'物種資料：'+(b.scientificName||'')+'；分類：'+(b.order||'')+'；科：'+(b.family||''));window.BirdScopeAssistant?.open();$('#closeModal')?.click();};
 }
 function bindBirdDetailButtons(){
- $$('.bird-detail').forEach(btn=>btn.onclick=()=>{try{renderBirdDetails(JSON.parse(decodeURIComponent(btn.dataset.bird)),btn.dataset.source)}catch(e){toast('無法開啟物種資料')}});
+ $('.bird-detail').forEach(btn=>btn.onclick=()=>{try{renderBirdDetails(JSON.parse(decodeURIComponent(btn.dataset.bird)),btn.dataset.source)}catch(e){toast('無法開啟物種資料')}});
 }
+document.addEventListener('click',async e=>{
+ const btn=e.target.closest('.bird-card-sound');if(!btn)return;
+ const card=btn.closest('.bird-card'),host=card?.querySelector('.bird-card-audio');if(!host)return;
+ if(btn.dataset.loading==='1')return;
+ btn.dataset.loading='1';btn.disabled=true;btn.textContent='搜尋中…';
+ host.innerHTML='<p class="muted small">正在載入這種鳥的叫聲…</p>';
+ try{
+  const params=new URLSearchParams({q:btn.dataset.name||'',scientificName:btn.dataset.scientific||''});
+  const response=await fetch(WORKER+'/api/bird-calls?'+params.toString(),{headers:{'Accept':'application/json'}});
+  const data=await response.json();if(!response.ok)throw new Error(data.error||'鳥鳴暫時無法載入');
+  const recordings=data.recordings||[];
+  if(!recordings.length){host.innerHTML='<p class="muted small">目前沒有找到這個物種的公開鳥鳴。</p>';return}
+  host.innerHTML=recordings.slice(0,2).map(r=>{
+   const audio=String(r.audioUrl||'').startsWith('https://')?r.audioUrl:'';
+   return '<div class="bird-card-audio-item"><audio controls preload="none" src="'+escapeHTML(audio)+'"></audio><small>'+escapeHTML([r.type,r.country,r.location,r.recordist].filter(Boolean).join(' · '))+'</small></div>';
+  }).join('');
+ }catch(error){host.innerHTML='<p class="muted small">'+escapeHTML(error.message)+'</p>'}
+ finally{btn.dataset.loading='0';btn.disabled=false;btn.textContent='♫ 聽叫聲'}
+});
 
 // TBN 名錄本身沒有照片欄位；以學名向 iNaturalist 查找同一物種的代表照。
 // 僅接受學名完全相符的結果，避免把近似種照片錯配到圖鑑卡。
