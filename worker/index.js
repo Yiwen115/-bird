@@ -578,7 +578,7 @@ async function searchXenoCanto(query, scientificName, env) {
     queries.push('sp:"' + clean(scientific) + '"');
     queries.push(clean(scientific));
     queries.push('grp:birds sp:"' + clean(scientific) + '"');
-    const parts = scientific.split(/\\s+/);
+    const parts = scientific.split(/\s+/);
     if (parts.length >= 2) {
       queries.push('gen:"' + clean(parts[0]) + '" sp:"' + clean(parts[1]) + '"');
       queries.push('grp:birds gen:"' + clean(parts[0]) + '" sp:"' + clean(parts[1]) + '"');
@@ -595,7 +595,7 @@ async function searchXenoCanto(query, scientificName, env) {
     "White-headed Bulbul": ["Light-vented Bulbul", "Pycnonotus sinensis"]
   };
   for (const alias of (aliases[rawQuery] || aliases[scientific] || [])) {
-    if (/^[A-Z][a-z-]+\\s+[a-z][a-z-]+$/.test(alias)) {
+    if (/^[A-Z][a-z-]+\s+[a-z][a-z-]+$/.test(alias)) {
       queries.push('sp:"' + clean(alias) + '"');
       queries.push(clean(alias));
     } else {
