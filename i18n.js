@@ -132,7 +132,38 @@
     "正在載入地圖中心附近的公開鳥類觀察資料……":"Loading public bird observations near the map center…",
     "請先輸入問題":"Please enter a question","AI 回答中…":"AI is responding…",
     "正在整理生態知識…":"Preparing an answer…","目前沒有回答內容。":"No answer is available.",
-    "請稍後再試":"Please try again later","複製備註":"Copy Notes"
+    "請稍後再試":"Please try again later","複製備註":"Copy Notes",
+    "哪一種鳥的叫聲像在敲木魚？":"Which bird makes a call like tapping a woodblock?",
+    "哪一種鳥是台灣特有種？":"Which bird is endemic to Taiwan?",
+    "遇到人會定格不動、假裝成樹枝的是？":"Which bird freezes and pretends to be a branch when approached?",
+    "頭頂有一圈白羽毛的是？":"Which bird has a ring of white feathers on its head?",
+    "全對！你是觀鳥高手 🎉":"Perfect! You're a birding expert 🎉",
+    "再玩一次":"Play Again","去辨識真正的鳥":"Identify a Real Bird","下一題":"Next Question",
+    "答對了！":"Correct!","再加油。":"Keep trying!","測驗完成！":"Quiz Complete!",
+    "你的得分：":"Your score: ","刪除":"Delete","鳥種":"Species","日期":"Date","數量":"Count","調查方法":"Survey Method","地點":"Location","操作":"Actions",
+    "尚無觀察紀錄。從「數位調查紀錄」開始新增第一筆資料。":"No observations yet. Add your first entry in Field Records.",
+    "尚無調查紀錄，請先新增第一筆。":"No field records yet. Add your first entry.",
+    "尚無學名，暫時無法配對照片":"No scientific name; unable to match a photo.",
+    "目前沒有可用的代表照片":"No representative photo available.",
+    "照片載入失敗":"Photo failed to load","照片來源：":"Photo credit: ",
+    "正在錄音……":"Recording…","錄音已完成，可在下方下載":"Recording complete. Download it below.",
+    "此瀏覽器不支援 GPS":"GPS is not supported by this browser",
+    "無法取得 GPS：請確認定位權限":"Could not get GPS. Check location permissions.",
+    "GPS 位置已填入":"GPS coordinates added",
+    "無法使用麥克風，請確認網站為 HTTPS 並允許麥克風權限":"Microphone unavailable. Use HTTPS and allow microphone access.",
+    "無法取得定位，請確認瀏覽器權限":"Could not get your location. Check browser permissions.",
+    "無法開啟物種資料":"Could not open species details",
+    "請輸入至少 2 個字的鳥類名稱。":"Enter at least two characters for a bird name.",
+    "正在載入地圖中心附近的公開鳥類觀察資料……":"Loading public bird observations near the map center…",
+    "公開資料載入失敗，請稍後重試。":"Could not load public data. Please try again later.",
+    "正在整理生態知識…":"Preparing an answer…","AI 回答中…":"AI is responding…",
+    "目前無法連線到 AI：":"Unable to connect to AI: ",
+    "請先輸入網址或任務文字":"Enter a URL or mission text first.",
+    "QR Code 套件載入失敗":"QR Code library failed to load",
+    "觀察個體數":"Individuals Observed","調查紀錄筆數":"Number of Field Records",
+    "原始資料 ↗":"Original Data ↗","查閱物種資料 ↗":"View Species Data ↗",
+    "正在尋找物種照片":"Finding a species photo","未命名鳥種":"Unnamed species",
+    "尚無錄音檔。":"No recordings yet."
   };
 
   const attrs = {
@@ -212,6 +243,9 @@
     }
   });
   function init(){
+    const style=document.createElement("style");
+    style.textContent=".language-switch{display:inline-flex;align-items:center;gap:7px;font:600 12px/1.2 inherit;color:inherit;white-space:nowrap}.language-switch select{border:1px solid rgba(100,120,105,.28);border-radius:999px;background:rgba(255,255,255,.82);color:#244638;padding:7px 10px;font:inherit;cursor:pointer;max-width:122px}.top-actions .language-switch{margin-right:8px}.kl-nav .language-switch{margin-left:auto}@media(max-width:640px){.language-switch{gap:4px}.language-switch select{max-width:105px;padding:6px 7px}.top-actions .language-switch{margin-right:2px}.top-actions .status-pill{display:none}}";
+    document.head.appendChild(style);
     addSelectors();
     applyLanguage(getLanguage());
     observer.observe(document.body,{childList:true,subtree:true});
