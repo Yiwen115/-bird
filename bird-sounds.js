@@ -77,6 +77,30 @@ function scheduleAmbient(){
  },delay);
 }
 $('#soundAmbientToggle')?.addEventListener('click',toggleAmbient);
+
+function openSpeciesSound(name){
+ const value=String(name||'').trim();if(!value)return;
+ if(window.go)window.go('sound');
+ if(queryInput)queryInput.value=value;
+ setTimeout(search,180);
+}
+function enhanceIdentifySound(){
+ const host=$('#identifyResult');if(!host)return;
+ const lead=host.querySelector('.identify-lead');
+ if(lead&&!lead.querySelector('.bird-call-quick')){
+  const name=lead.querySelector('.identify-lead-scientific')?.textContent||lead.querySelector('h3')?.textContent||'';
+  if(name){const b=document.createElement('button');b.type='button';b.className='btn btn-outline bird-call-quick';b.textContent='♫ 聽這種鳥的叫聲';b.addEventListener('click',()=>openSpeciesSound(name));lead.appendChild(b)}
+ }
+ host.querySelectorAll('.candidate-row').forEach(row=>{
+  if(row.querySelector('.bird-call-quick'))return;
+  const name=row.querySelector('.candidate-name em')?.textContent||row.querySelector('.candidate-name b')?.textContent||'';
+  if(!name)return;
+  const b=document.createElement('button');b.type='button';b.className='btn btn-outline bird-call-quick';b.textContent='♫ 聽鳥鳴';b.addEventListener('click',()=>openSpeciesSound(name));row.appendChild(b);
+ });
+}
+const identifyHost=$('#identifyResult');
+if(identifyHost){new MutationObserver(enhanceIdentifySound).observe(identifyHost,{childList:true,subtree:true});enhanceIdentifySound()}
+
 document.addEventListener('click',e=>{
  const bird=e.target.closest('#klBirdChar');
  if(bird&&state.recordings.length)play(state.recordings[Math.floor(Math.random()*state.recordings.length)]);
