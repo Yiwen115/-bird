@@ -565,26 +565,71 @@ async function searchXenoCanto(query, scientificName, env) {
       } catch (_) {}
     }
   }
-  const term = scientific
-    ? 'sp:"' + scientific.replace(/["\\\\]/g, "") + '"'
-    : 'en:"' + rawQuery.replace(/["\\\\]/g, "") + '"';
   if (!rawQuery && !scientific) throw new Error("請輸入鳥名或學名。");
-  const url = new URL("https://xeno-canto.org/api/3/recordings");
-  url.searchParams.set("query", "grp:birds " + term);
-  url.searchParams.set("key", apiKey);
-  url.searchParams.set("per_page", "20");
-  const response = await fetch(url.toString(), {
-    headers: { "Accept": "application/json" },
-    signal: AbortSignal.timeout(20000)
-  });
-  const payload = await response.json().catch(() => ({}));
-  if (!response.ok) {
-    const message = response.status === 401 ? "Xeno-canto API Key 無效或尚未啟用。" :
-      response.status === 429 ? "Xeno-canto 搜尋次數暫時達到限制，請稍後再試。" :
-      "Xeno-canto API HTTP " + response.status;
-    throw new Error(message);
+
+  // 依序嘗試精確學名、屬＋種小名，以及常見英文名別名；
+  // 避免單一名稱在 Xeno-canto 的分類標籤不同時，錯誤顯示「沒有錄音」。
+  const queries = [];
+  if (scientific) {
+    queries.push('grp:birds sp:"' + scientific.replace(/["\\\\]/g, "") + '"');
+    const parts = scientific.split(/\\s+/);
+    if (parts.length >= 2) {
+      queries.push('grp:birds gen:"' + parts[0].replace(/["\\\\]/g, "") + '" sp:"' + parts[1].replace(/["\\\\]/g, "") + '"');
+    }
+  } else {
+    queries.push('grp:birds en:"' + rawQuery.replace(/["\\\\]/g, "") + '"');
   }
-  const recordings = (Array.isArray(payload.recordings) ? payload.recordings : []).slice(0, 20).map(item => {
+  const aliases = {
+    "白頭翁": ["White-headed Bulbul", "Light-vented Bulbul"],
+    "Pycnonotus sinensis": ["White-headed Bulbul", "Light-vented Bulbul"],
+    "Light-vented Bulbul": ["White-headed Bulbul", "Pycnonotus sinensis"],
+    "White-headed Bulbul": ["Light-vented Bulbul", "Pycnonotus sinensis"]
+  };
+  for (const alias of (aliases[rawQuery] || aliases[scientific] || [])) {
+    if (/^[A-Z][a-z-]+\\s+[a-z][a-z-]+$/.test(alias)) {
+      queries.push('grp:birds sp:"' + alias.replace(/["\\\\]/g, "") + '"');
+    } else {
+      queries.push('grp:birds en:"' + alias.replace(/["\\\\]/g, "") + '"');
+    }
+  }
+
+  const seen = new Set();
+  let matchedPayload = null;
+  let matchedQuery = "";
+  for (const query of [...new Set(queries)]) {
+    const url = new URL("https://xeno-canto.org/api/3/recordings");
+    url.searchParams.set("query", query);
+    url.searchParams.set("key", apiKey);
+    url.searchParams.set("per_page", "20");
+    const response = await fetch(url.toString(), {
+      headers: { "Accept": "application/json" },
+      signal: AbortSignal.timeout(20000)
+    });
+    const payload = await response.json().catch(() => ({}));
+    if (!response.ok) {
+      const message = response.status === 401 ? "Xeno-canto API Key 無效或尚未啟用。" :
+        response.status === 429 ? "Xeno-canto 搜尋次數暫時達到限制，請稍後再試。" :
+        "Xeno-canto API HTTP " + response.status;
+      throw new Error(message);
+    }
+    if (payload.error) throw new Error("Xeno-canto API：" + String(payload.error).slice(0, 300));
+    const found = Array.isArray(payload.recordings) ? payload.recordings : [];
+    if (found.length) {
+      matchedPayload = payload;
+      matchedQuery = query;
+      for (const item of found) {
+        const id = String(item.id || "");
+        if (id) seen.add(id);
+      }
+      break;
+    }
+    if (!matchedPayload) {
+      matchedPayload = payload;
+      matchedQuery = query;
+    }
+  }
+  const sourceRecordings = matchedPayload && Array.isArray(matchedPayload.recordings) ? matchedPayload.recordings : [];
+  const recordings = sourceRecordings.slice(0, 20).map(item => {
     const id = String(item.id || "");
     let audio = String(item.file || item["file-name"] || "");
     if (audio.startsWith("//")) audio = "https:" + audio;
@@ -604,8 +649,8 @@ async function searchXenoCanto(query, scientificName, env) {
     };
   }).filter(item => item.audioUrl);
   return {
-    ok: true, query: payload.query || rawQuery, scientificName: scientific,
-    total: Number(payload.numRecordings || recordings.length),
+    ok: true, query: matchedPayload?.query || matchedQuery || rawQuery, scientificName: scientific,
+    total: Number(matchedPayload?.numRecordings || recordings.length),
     recordings
   };
 }
