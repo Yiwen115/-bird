@@ -417,7 +417,12 @@ function birdCandidateNames(candidate){
   "blue magpie":{zh:'藍鵲類（種類待確認）',scientific:'',scientificLabel:'此名稱未細分到單一物種'},
   "bluebird":{zh:'藍鳥類（種類待確認）',scientific:'',scientificLabel:'此名稱未細分到單一物種'},
   "blue jay":{zh:'藍松鴉',scientific:'Cyanocitta cristata'},
-  "green jay":{zh:'綠松鴉',scientific:'Cyanocorax yncas'}
+  "green jay":{zh:'綠松鴉',scientific:'Cyanocorax yncas'},
+  "toucan":{zh:'巨嘴鳥類（未細分物種）',scientific:'',scientificLabel:'分類器只辨識到巨嘴鳥類群，尚未細分物種'},
+  "parakeet":{zh:'長尾鸚鵡類（未細分物種）',scientific:'',scientificLabel:'分類器只辨識到長尾鸚鵡類群，尚未細分物種'},
+  "hornbill":{zh:'犀鳥類（未細分物種）',scientific:'',scientificLabel:'分類器只辨識到犀鳥類群，尚未細分物種'},
+  "lesser adjutant":{zh:'小副䴉',scientific:'Leptoptilos javanicus'},
+  "maleo":{zh:'馬來冢雉',scientific:'Macrocephalon maleo'}
  };
  const alias=aliases[key]||{};
  const chinese=hasChinese(raw)?raw:(candidate.chineseName||candidate.chinese||alias.zh||'中文名待確認');
