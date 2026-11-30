@@ -40,12 +40,12 @@ function handoff(f){
  if(!f||!/^image\//.test(f.type))return;
  showApp("identify");
  const input=document.getElementById("birdImage");
- if(input){const dt=new DataTransfer();dt.items.add(f);input.files=dt.files;input.dispatchEvent(new Event("change",{bubbles:true}))}
+ if(input){const dt=new DataTransfer();dt.items.add(f);input.files=dt.files;input.dispatchEvent(new Event("change",{bubbles:true}));input.value=""}
 }
 if(drop){
  drop.addEventListener("click",()=>file.click());
  drop.addEventListener("keydown",e=>{if(e.key==="Enter"||e.key===" "){e.preventDefault();file.click()}});
- file.addEventListener("change",()=>handoff(file.files[0]));
+ file.addEventListener("change",()=>{handoff(file.files[0]);file.value=""});
  ["dragenter","dragover"].forEach(t=>drop.addEventListener(t,e=>{e.preventDefault();drop.classList.add("over")}));
  ["dragleave","drop"].forEach(t=>drop.addEventListener(t,e=>{e.preventDefault();drop.classList.remove("over")}));
  drop.addEventListener("drop",e=>handoff(e.dataTransfer.files[0]));
