@@ -195,8 +195,11 @@ function parseVisualSpecies(result) {
 async function identifyWithSpeciesVision(image, location, env) {
   const prompt = "請辨識照片中的鳥類物種。只根據照片可見的鳥體特徵判斷，並考慮拍攝地點：" +
     String(location || "未提供").slice(0, 100) +
-    "。請回傳 JSON，不要 Markdown，格式為 {\\"candidates\\":[{\\"chineseName\\":\\"繁體中文鳥名\\",\\"englishName\\":\\"English common name\\",\\"scientificName\\":\\"Genus species\\"}]}。" +
-    "最多列出 3 個不同物種，依可能性排序。學名必須是有效的雙名法；中文名請使用台灣常用繁體中文鳥名。若照片不是鳥、鳥太小或無法合理判斷，回傳 {\\"candidates\\":[]}。不可只因為鳥是藍色就猜成藍鵲或藍松鴉；不確定時寧可少列。";
+    "。請回傳 JSON，不要 Markdown，格式為 " +
+    '{"candidates":[{"chineseName":"繁體中文鳥名","englishName":"English common name","scientificName":"Genus species"}]}。' +
+    "最多列出 3 個不同物種，依可能性排序。學名必須是有效的雙名法；中文名請使用台灣常用繁體中文鳥名。若照片不是鳥、鳥太小或無法合理判斷，回傳 " +
+    '{"candidates":[]}。' +
+    "不可只因為鳥是藍色就猜成藍鵲或藍松鴉；不確定時寧可少列。";
   const result = await env.AI.run(SPECIES_VISION_MODEL, {
     messages: [
       { role: "system", content: "你是嚴謹的鳥類辨識研究員。不要捏造物種或學名；只輸出符合要求的 JSON。" },
