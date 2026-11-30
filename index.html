@@ -103,9 +103,8 @@
  <span class="eyebrow dark">BIRD CALL LIBRARY</span><h3>搜尋真實鳥鳴</h3>
  <p class="muted small">輸入鳥名或學名，搜尋自然錄音；每筆都會標示錄音者與授權。</p>
  <div class="sound-search-row"><input id="birdCallQuery" class="input" placeholder="例如：白頭翁 / Pycnonotus sinensis"><button id="birdCallSearch" class="btn btn-primary" type="button">搜尋鳥鳴</button></div>
- <label class="field-label" for="xenoApiKey">Xeno-canto 免費 API Key</label>
- <div class="sound-search-row"><input id="xenoApiKey" class="input" type="password" autocomplete="off" placeholder="貼上你的 API Key"><button id="saveXenoKey" class="btn btn-outline" type="button">儲存</button></div>
- <p class="muted small">API Key 只保存在這台裝置的瀏覽器，不會寫入網站程式碼。<a href="https://xeno-canto.org/account" target="_blank" rel="noopener">前往 Xeno-canto 取得免費 API Key ↗</a></p>
+ <p class="muted small">由 BirdScope 安全連線至 Xeno-canto 搜尋自然錄音；API Key 保存在伺服器，不會公開在瀏覽器或 GitHub。</p>
+ <p class="muted small"><a href="https://xeno-canto.org/" target="_blank" rel="noopener">Xeno-canto 鳥鳴資料庫 ↗</a></p>
  <div id="birdCallResults" class="bird-call-results" aria-live="polite"><div class="empty-state">搜尋鳥名後，這裡會出現可播放的鳥鳴。</div></div>
  <div class="sound-ambient-row"><div><b>環境鳥鳴互動</b><small>開啟後，網站會間隔播放已載入的鳥鳴；點首頁的鳥字也能聽牠回應。</small></div><button id="soundAmbientToggle" class="btn btn-outline" type="button" aria-pressed="false">開啟鳥鳴</button></div>
 </div>
