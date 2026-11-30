@@ -6,13 +6,13 @@
 <title>BirdScope｜鳥類探索與觀察平台</title>
 <link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;600;700;800&family=Noto+Sans+TC:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css"><link rel="stylesheet" href="styles.css?v=20261130-4"><link rel="stylesheet" href="identify-results.css?v=20261130-3"><link rel="stylesheet" href="korean-theme.css?v=20261130-5">
-<link rel="stylesheet" href="landing.css?v=20261130-10">
+<link rel="stylesheet" href="landing.css?v=20261130-11">
 </head>
 <body>
 <section class="landing-page" id="landingPage" aria-label="BirdScope 首頁">
   <header class="landing-nav">
     <a class="landing-brand" href="#landingPage" aria-label="BirdScope 首頁"><span class="landing-brand-mark">B</span><span><b>BirdScope</b><small>WILD BIRDS · WILD STORIES</small></span></a>
-    <nav><a href="#fieldRoute">探索路徑</a><a href="#landingFeatures">探索功能</a><a href="https://yiwen115.github.io/-bird/#identify">直接開始辨識</a></nav>
+    <nav><a href="#fieldRoute">探索路徑</a><a href="#landingFeatures">探索功能</a><a href="#identify" data-enter-app="identify">直接開始辨識</a></nav>
     <button class="landing-enter landing-enter-small" type="button" data-enter-app="home">進入平台 <span>↗</span></button>
   </header>
   <main class="landing-hero">
@@ -21,7 +21,7 @@
       <span class="landing-kicker"><i></i> A QUIETER WAY TO DISCOVER NATURE</span>
       <h1>抬頭看見的，<br><em>都是自然的故事。</em></h1>
       <p>從一張照片開始，認識鳥類、探索牠們的生活，<br class="desktop-only">把每一次相遇，留下成為自己的觀察紀錄。</p>
-      <div class="landing-actions"><button class="landing-enter" type="button" data-enter-app="home">開始探索 <span>↗</span></button><a href="#landingFeatures" class="landing-more">認識 BirdScope <span>↓</span></a></div>
+      <div class="landing-actions"><button class="landing-enter" type="button" data-enter-app="identify">開始辨識 <span>↗</span></button><a href="#landingFeatures" class="landing-more">認識 BirdScope <span>↓</span></a></div>
       <div class="landing-meta"><span>01　辨識鳥類</span><span>02　探索知識</span><span>03　記錄自然</span></div>
     </div>
     <div class="landing-scene" aria-hidden="true">
@@ -61,12 +61,18 @@
     <div class="route-footnote"><span>KEEP YOUR EYES OPEN</span><span>SCROLL TO FOLLOW THE LINE ↓</span></div>
   </section>
   <section class="landing-features" id="landingFeatures">
-    <div class="landing-features-heading"><span>YOUR NATURE COMPANION</span><h2>讓觀察，成為一場探索。</h2><p>需要的工具都在這裡，從發現到記錄，慢慢認識身邊的鳥類。</p></div>
-    <div class="landing-feature-grid">
-      <button type="button" data-enter-app="identify"><span class="feature-number">01</span><span class="feature-symbol">⌕</span><b>AI 照片辨識</b><small>從羽色、喙形到鳥種線索</small><i>開始辨識 ↗</i></button>
-      <button type="button" data-enter-app="assistant"><span class="feature-number">02</span><span class="feature-symbol">✧</span><b>鳥類 AI 助理</b><small>提問、追問，理解鳥類生態</small><i>與助理對話 ↗</i></button>
-      <button type="button" data-enter-app="records"><span class="feature-number">03</span><span class="feature-symbol">▤</span><b>觀察紀錄</b><small>保存地點、行為與現場筆記</small><i>建立紀錄 ↗</i></button>
+    <div class="landing-features-heading"><span>EXPLORE BIRDS YOUR WAY</span><h2>不只是辨識，還能一路探索。</h2><p>從一張照片出發，接著查資料、聽聲音、看分布，最後把發現變成自己的觀察紀錄。</p></div>
+    <div class="landing-feature-grid landing-tool-grid">
+      <button type="button" data-enter-app="identify" class="tool-card tool-card-featured"><span class="feature-number">01 / START HERE</span><span class="feature-symbol">⌕</span><b>AI 照片辨識</b><small>上傳照片，分析外型特徵與可能鳥種</small><i>立即辨識 ↗</i></button>
+      <button type="button" data-enter-app="discover"><span class="feature-number">02 / LIBRARY</span><span class="feature-symbol">▧</span><b>全球鳥類圖鑑</b><small>搜尋中文名、英文名與學名，探索物種資料</small><i>翻開圖鑑 ↗</i></button>
+      <button type="button" data-enter-app="assistant"><span class="feature-number">03 / ASK AI</span><span class="feature-symbol">✧</span><b>鳥類 AI 助理</b><small>問習性、棲地、食性，也能延伸追問</small><i>開始對話 ↗</i></button>
+      <button type="button" data-enter-app="map"><span class="feature-number">04 / MAP</span><span class="feature-symbol">⌖</span><b>鳥類分布地圖</b><small>查看自己的紀錄與公開觀察資料</small><i>打開地圖 ↗</i></button>
+      <button type="button" data-enter-app="records"><span class="feature-number">05 / FIELD LOG</span><span class="feature-symbol">▤</span><b>觀察紀錄簿</b><small>記下鳥種、數量、行為、時間與座標</small><i>新增紀錄 ↗</i></button>
+      <button type="button" data-enter-app="sound"><span class="feature-number">06 / SOUNDSCAPE</span><span class="feature-symbol">♫</span><b>鳥鳴聲景</b><small>錄下現場聲音，整理自己的聲景檔案</small><i>開始錄音 ↗</i></button>
+      <button type="button" data-enter-app="insights"><span class="feature-number">07 / DATA STUDIO</span><span class="feature-symbol">▥</span><b>觀察數據分析</b><small>把累積的紀錄整理成統計圖表</small><i>查看分析 ↗</i></button>
+      <button type="button" data-enter-app="learn"><span class="feature-number">08 / FIELD QUEST</span><span class="feature-symbol">✳</span><b>互動教材與任務</b><small>知識卡、觀察尋寶與鳥類小測驗</small><i>開始挑戰 ↗</i></button>
     </div>
+    <div class="landing-bottom-note"><span class="bottom-note-mark">B.</span><div><b>每次發現，都值得被留下。</b><small>從辨識到觀察，建立自己的鳥類探索軌跡。</small></div><button type="button" data-enter-app="identify">從照片開始 <span>↗</span></button></div>
     <footer class="landing-footer"><span>BirdScope</span><small>NOTICE MORE. DISCOVER MORE.</small><button type="button" data-enter-app="home">進入探索平台 ↗</button></footer>
   </section>
 </section>
@@ -115,5 +121,5 @@
 </div></main></div>
 <div class="toast" id="toast"></div><div class="modal-backdrop hidden" id="modal"><div class="modal"><button class="modal-close" id="closeModal">×</button><div id="modalContent"></div></div></div>
 <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script><script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.4/dist/chart.umd.min.js"></script><script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script><script src="app.js?v=20261130-6"></script><script src="identify-results.js?v=20261130-1"></script><script src="assistant.js?v=20261130-4"></script><script src="birdscope-v5.js?v=20261130-2"></script><script src="visual-enhancements.js?v=20261130-2"></script>
-<script src="landing.js?v=20261130-10"></script>
+<script src="landing.js?v=20261130-11"></script>
 </body></html>
