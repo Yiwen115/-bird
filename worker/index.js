@@ -555,10 +555,10 @@ async function searchXenoCanto(query, scientificName, env) {
     "大冠鷲":"Spilornis cheela","家燕":"Hirundo rustica","珠頸斑鳩":"Spilopelia chinensis"
   };
   if (!scientific && rawQuery) {
-    const looksScientific = /^[A-Z][a-z-]+\\s+[a-z][a-z-]+$/.test(rawQuery);
+    const looksScientific = /^[A-Z][a-z-]+\s+[a-z][a-z-]+$/.test(rawQuery);
     if (looksScientific) scientific = rawQuery;
     else scientific = knownTaiwanBirds[rawQuery] || "";
-    if (!scientific && /[\\u4e00-\\u9fff]/.test(rawQuery)) {
+    if (!scientific && /[\u4e00-\u9fff]/.test(rawQuery)) {
       try {
         const species = await searchTaiwanSpecies(rawQuery);
         scientific = String(species.results?.find(item => item.rank === "種")?.scientificName || "");
