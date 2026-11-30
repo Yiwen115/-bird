@@ -602,7 +602,7 @@ async function searchXenoCanto(query, scientificName, env) {
     }
   }
 
-  const seen = new Set();
+  const attempts = [];
   let matchedPayload = null;
   let matchedQuery = "";
   for (const query of [...new Set(queries)]) {
@@ -623,13 +623,18 @@ async function searchXenoCanto(query, scientificName, env) {
     }
     if (payload.error) throw new Error("Xeno-canto API：" + String(payload.error).slice(0, 300));
     const found = Array.isArray(payload.recordings) ? payload.recordings : [];
+    attempts.push({
+      query,
+      httpStatus: response.status,
+      responseKeys: Object.keys(payload || {}).slice(0, 20),
+      numRecordings: payload.numRecordings ?? null,
+      recordingsIsArray: Array.isArray(payload.recordings),
+      returnedCount: found.length,
+      message: payload.message ? String(payload.message).slice(0, 180) : null
+    });
     if (found.length) {
       matchedPayload = payload;
       matchedQuery = query;
-      for (const item of found) {
-        const id = String(item.id || "");
-        if (id) seen.add(id);
-      }
       break;
     }
     if (!matchedPayload) {
@@ -657,10 +662,18 @@ async function searchXenoCanto(query, scientificName, env) {
       pageUrl: id ? "https://xeno-canto.org/" + encodeURIComponent(id) : "https://xeno-canto.org/"
     };
   }).filter(item => item.audioUrl);
+  const total = Number(matchedPayload?.numRecordings ?? recordings.length);
   return {
     ok: true, query: matchedPayload?.query || matchedQuery || rawQuery, scientificName: scientific,
-    total: Number(matchedPayload?.numRecordings || recordings.length),
-    recordings
+    total,
+    recordings,
+    ...(recordings.length ? {} : {
+      diagnostic: {
+        apiKeyConfigured: true,
+        attemptedQueries: attempts.length,
+        attempts
+      }
+    })
   };
 }
 
