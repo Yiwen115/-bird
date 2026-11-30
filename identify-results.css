@@ -81,3 +81,14 @@
 @media(max-width:980px){#page-identify .identify-layout{grid-template-columns:1fr}#page-identify .upload-panel{position:static}#page-identify .identify-report-head{grid-template-columns:minmax(130px,.7fr) minmax(0,1.3fr)}}
 @media(max-width:560px){#page-identify .page-title{align-items:flex-start}#page-identify .page-title h1{font-size:28px}#page-identify .upload-panel{padding:15px;border-radius:21px}#page-identify .result-panel{border-radius:22px}#page-identify .result-panel>.panel-head{padding:18px 17px 14px}#page-identify #identifyResult{padding:12px}#page-identify .identify-report-head{grid-template-columns:1fr}#page-identify .identify-report-photo{min-height:210px;max-height:265px}#page-identify .identify-report-photo img{min-height:210px}#page-identify .identify-lead-card{min-height:185px;padding:20px}#page-identify .identify-report-section{padding:15px 13px}#page-identify .candidate-row-designed{grid-template-columns:26px minmax(0,1fr) auto;gap:7px}#page-identify .candidate-row-designed>strong{grid-column:3;grid-row:1;margin:0}#page-identify .candidate-select{grid-column:2/4;grid-row:3;justify-self:end}#page-identify .candidate-meter{grid-column:2/4}#page-identify .regional-species-row{flex-direction:column}#page-identify .identify-report-actions{flex-direction:column}#page-identify .identify-report-actions .btn{width:100%}}
 @media(prefers-reduced-motion:reduce){#page-identify .identify-report,#page-identify .candidate-meter i{animation:none!important}#page-identify .identify-report-photo img{transition:none}}
+
+
+/* Independent visual-model candidate list */
+#page-identify .visual-candidate-panel{margin-top:14px;border:1px solid #e6e5f2;background:#fbfbff}
+#page-identify .visual-candidate-row{display:grid;grid-template-columns:26px minmax(0,1fr) auto;align-items:center;gap:10px;padding:12px 0;border-top:1px solid #eeedf5}
+#page-identify .visual-candidate-row .candidate-rank{color:#7b79c5}
+#page-identify .visual-candidate-row .candidate-name b{color:#38364c}
+#page-identify .visual-candidate-row .candidate-name em{font-size:10px;color:#85849a}
+#page-identify .visual-taxonomy-status{font-size:9px;color:#9693a8}
+#page-identify .visual-candidate-row .candidate-select{grid-column:auto;grid-row:auto}
+@media(max-width:560px){#page-identify .visual-candidate-row{grid-template-columns:22px minmax(0,1fr)}#page-identify .visual-candidate-row .candidate-select{grid-column:2;justify-self:start}}
