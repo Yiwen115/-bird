@@ -634,7 +634,7 @@ if($('#runIdentify'))$('#runIdentify').onclick=async()=>{
 function initMap(){
  if(map)return;
  if(typeof L==='undefined'){const c=$('#mapCanvas');if(c)c.innerHTML='<div class="empty-card map-offline"><b>地圖暫時載入不了</b><p>需要網路才能載入地圖圖資，請確認連線後重新整理頁面。</p></div>';return}
- map=L.map('mapCanvas').setView([23.7,121],5);
+ map=window.birdscopeMap=L.map('mapCanvas').setView([23.7,121],5);
  L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png',{
   maxZoom:19,attribution:'&copy; OpenStreetMap contributors'
  }).addTo(map);
