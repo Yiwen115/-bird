@@ -6,7 +6,7 @@
     {name:'宮燈大道',lat:25.1769,lng:121.4474,query:'淡江大學 宮燈大道'},
     {name:'金雞母周邊',lat:25.1780,lng:121.4490,query:'淡江大學 金雞母 淡水'}
   ];
-  const $ = s => document.querySelector(s);
+  const $ = s => document.querySelector(s), $ = s => Array.from(document.querySelectorAll(s));
   const escape = s => String(s ?? '').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
   const toast = msg => { const t=$('#toast'); if(t){t.textContent=msg;t.classList.add('show');setTimeout(()=>t.classList.remove('show'),2600);} };
   const mapRecords = () => { try{return JSON.parse(localStorage.getItem('birdscope_records_v2')||'[]')}catch(_){return []} };
