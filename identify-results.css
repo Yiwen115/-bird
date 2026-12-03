@@ -102,3 +102,8 @@
 #page-identify .identify-lead-scientific{margin:3px 0 0;color:#9a93a2;font-size:11px;font-style:italic}
 #page-identify .candidate-row{align-items:center}
 #page-identify .candidate-row em{display:block;color:#96909f;font-size:10px}
+
+
+/* Mobile: keep the completed analysis panel visible when brought into view. */
+#page-identify .result-panel{scroll-margin-top:14px;min-width:0;width:100%;}
+@media(max-width:560px){#page-identify .result-panel{margin-bottom:18px}#page-identify .identify-report-head{min-width:0}#page-identify .identify-lead-card{min-width:0;overflow-wrap:anywhere}}
