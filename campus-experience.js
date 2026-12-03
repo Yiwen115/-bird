@@ -47,17 +47,18 @@
   }
   layerBtn?.addEventListener('click',toggleCampusLayer);
 
-  // Four-layer eye interaction: sclera, iris, pupil, and highlight; pointer-follow + natural blink.
-  const eye=$('#campusEye');
-  if(eye){
-    const pupils=eye.querySelectorAll('.eye-pupil');
-    const blink=()=>{eye.classList.add('blink');setTimeout(()=>eye.classList.remove('blink'),150);};
-    eye.addEventListener('pointermove',e=>{
-      const r=eye.getBoundingClientRect(),x=(e.clientX-r.left)/r.width-.5,y=(e.clientY-r.top)/r.height-.5;
-      pupils.forEach(p=>p.style.transform='translate('+Math.max(-12,Math.min(12,x*22))+'px,'+Math.max(-8,Math.min(8,y*16))+'px)');
+  // Four-layer bird interaction: follow pointer, wing motion and natural blink.
+  const bird=$('#campusBird');
+  if(bird){
+    const pupils=bird.querySelectorAll('.bird-pupil');
+    bird.addEventListener('pointermove',e=>{
+      const r=bird.getBoundingClientRect(),x=(e.clientX-r.left)/r.width-.5,y=(e.clientY-r.top)/r.height-.5;
+      pupils.forEach(p=>p.style.transform='translate('+Math.max(-5,Math.min(5,x*9))+'px,'+Math.max(-4,Math.min(4,y*7))+'px)');
+      bird.style.setProperty('--bird-turn',Math.max(-7,Math.min(7,x*14))+'deg');
     });
-    eye.addEventListener('pointerleave',()=>pupils.forEach(p=>p.style.transform='translate(0,0)'));
-    const blinkLoop=()=>{setTimeout(()=>{blink();blinkLoop();},2500+Math.random()*3200);};
+    bird.addEventListener('pointerleave',()=>{pupils.forEach(p=>p.style.transform='translate(0,0)');bird.style.setProperty('--bird-turn','0deg');});
+    const blink=()=>{bird.classList.add('bird-blink');setTimeout(()=>bird.classList.remove('bird-blink'),160);};
+    const blinkLoop=()=>setTimeout(()=>{blink();blinkLoop();},2800+Math.random()*3600);
     blinkLoop();
   }
 
@@ -81,10 +82,4 @@
     }));
   };
 
-  // 360 scene frames use Google Maps Street View embed search. Actual panorama availability depends on Google coverage.
-  const frames=all('.campus-panorama-frame');
-  frames.forEach(frame=>{
-    const query=frame.dataset.query||'淡江大學淡水校園';
-    frame.src='https://www.google.com/maps?q='+encodeURIComponent(query)+'&output=svembed';
-  });
 })();
