@@ -629,6 +629,13 @@ if($('#runIdentify'))$('#runIdentify').onclick=async()=>{
   console.error('BirdScope identification failed:',e);
  }finally{
   btn.disabled=false;btn.textContent='✧ 開始辨識';
+  // On narrow screens the result panel follows the upload form; bring it into view after completion.
+  if(window.matchMedia('(max-width: 980px)').matches){
+   setTimeout(()=>{
+    const panel=document.querySelector('#page-identify .result-panel');
+    if(panel)panel.scrollIntoView({behavior:'smooth',block:'start'});
+   },80);
+  }
  }
 };
 function initMap(){
