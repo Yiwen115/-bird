@@ -30,3 +30,40 @@
 .campus-quest-choice span{font-size:11px;color:#8b9b8f}
 .campus-quest-choice i{font-size:11px;font-style:normal;color:#567b63}
 @media(max-width:760px){.campus-eye-card{grid-template-columns:1fr;padding:20px}.campus-eye{width:230px}.campus-panorama-grid{grid-template-columns:1fr}.campus-panorama-frame{height:210px}.campus-experience-head{align-items:start;flex-direction:column}.campus-quest-choice{grid-template-columns:32px 1fr}.campus-quest-choice i{grid-column:2}}
+
+/* Corrected W12 bird character and campus scene tiles */
+.campus-bird-card{display:grid;grid-template-columns:minmax(0,1fr) minmax(210px,.8fr);gap:22px;align-items:center;padding:24px;background:linear-gradient(130deg,#f2f0e5,#e3eee7);border:1px solid #dfe8de;border-radius:24px;overflow:hidden}
+.campus-bird-copy .eyebrow{letter-spacing:2px;font-size:10px;color:#758a7c}
+.campus-bird-copy h3{font-size:24px;margin:8px 0;color:#234638}
+.campus-bird-copy p{color:#65766d;line-height:1.8;max-width:460px}
+.campus-bird{width:min(100%,340px);justify-self:center;position:relative;transform:rotate(var(--bird-turn,0deg));transform-origin:55% 58%;transition:transform .18s ease-out;cursor:crosshair;touch-action:pan-y;animation:bird-float 3.8s ease-in-out infinite}
+.campus-bird svg{display:block;width:100%;overflow:visible;filter:drop-shadow(0 10px 12px #456b4b20)}
+.bird-layer{transform-box:fill-box;transform-origin:center;transition:transform .2s ease}
+.bird-wing{transform-origin:48% 50%;animation:bird-wing-flutter 2.2s ease-in-out infinite}
+.bird-tail{transform-origin:90% 55%;animation:bird-tail-sway 3.2s ease-in-out infinite}
+.bird-pupil{transform-origin:center;transition:transform .12s ease-out}
+.bird-eyelid{transform-origin:center;opacity:0}
+.campus-bird.bird-blink .bird-eye ellipse{transform:scaleY(.1);transform-origin:center;transition:transform .12s}
+.campus-bird.bird-blink .bird-eyelid{opacity:1}
+.bird-shadow{display:block;width:56%;height:16px;margin:-2px auto 0;background:#526f5b20;border-radius:50%;filter:blur(5px);animation:bird-shadow 3.8s ease-in-out infinite}
+@keyframes bird-float{0%,100%{translate:0 0}50%{translate:0 -8px}}
+@keyframes bird-wing-flutter{0%,100%{rotate:0deg}50%{rotate:-3deg}}
+@keyframes bird-tail-sway{0%,100%{rotate:0deg}50%{rotate:2deg}}
+@keyframes bird-shadow{0%,100%{scale:1;opacity:.8}50%{scale:.85;opacity:.5}}
+.campus-scene-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px}
+.campus-scene-card{position:relative;min-height:260px;display:flex;flex-direction:column;justify-content:space-between;overflow:hidden;border-radius:20px;padding:18px;color:#fff;text-decoration:none;background:linear-gradient(145deg,#739a81,#244d3c)}
+.campus-scene-card:before,.campus-scene-card:after{content:"";position:absolute;pointer-events:none}
+.campus-scene-card:before{inset:0;background:linear-gradient(180deg,#10271b18 0%,#10271b08 35%,#10271bd9 100%);z-index:0}
+.campus-scene-card:after{width:160%;height:85%;left:-25%;top:-12%;border-radius:50%;border:1px solid #ffffff26;box-shadow:0 0 0 28px #ffffff0c,0 0 0 56px #ffffff08;transform:rotate(-18deg)}
+.scene-book{background:linear-gradient(145deg,#d5cda9 0%,#9ab19a 43%,#38664c 100%)}
+.scene-book:after{background:linear-gradient(90deg,transparent 25%,#e9e4ce70 25% 40%,transparent 40% 60%,#e9e4ce70 60% 75%,transparent 75%);transform:perspective(200px) rotateX(35deg) rotate(-10deg)}
+.scene-lantern{background:linear-gradient(145deg,#9ab5a0 0%,#557d62 48%,#234b39 100%)}
+.scene-lantern:after{border:0;border-radius:0;background:repeating-linear-gradient(90deg,transparent 0 12%,#dce9d31c 12% 14%,transparent 14% 27%);transform:skewY(-12deg)}
+.scene-gold{background:linear-gradient(145deg,#c6b78d 0%,#819d81 48%,#3d634b 100%)}
+.scene-gold:after{border-radius:50%;border:0;background:radial-gradient(ellipse at 50% 30%,#e6d7a055 0 16%,transparent 17%),linear-gradient(90deg,transparent 48%,#f1e8cc30 48% 52%,transparent 52%);transform:rotate(22deg)}
+.scene-number,.scene-title{position:relative;z-index:1}
+.scene-number{font-size:10px;letter-spacing:1.8px;color:#f1f3e8cc}
+.scene-title h3{font-size:23px;margin:0 0 6px;color:#fff}
+.scene-title p{font-size:12px;margin:0 0 14px;color:#f3f4e7d9}
+.scene-link{font-size:12px;color:#fff;border-bottom:1px solid #ffffff70;padding-bottom:3px}
+@media(max-width:760px){.campus-bird-card{grid-template-columns:1fr;padding:20px}.campus-bird{width:250px}.campus-scene-grid{grid-template-columns:1fr}.campus-scene-card{min-height:210px}}
