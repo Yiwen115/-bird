@@ -736,7 +736,6 @@ function renderCampusBirdCards(){
   }
   return '<article class="panel campus-presence-card"><span class="eyebrow dark">FIELD SPOT</span><h3>'+escapeHTML(spot.name)+'</h3>'+content+'<button class="btn btn-outline" data-campus-bird-query="'+spot.id+'">查看／更新鳥況</button></article>';
  }).join('');
- host.querySelectorAll('[data-campus-bird-query]').forEach(b=>b.onclick=()=>loadCampusBirdPresence(b.dataset.campusBirdQuery));
 }
 async function loadCampusBirdPresence(id){
  const targets=id?CAMPUS_BIRD_SPOTS.filter(s=>s.id===id):CAMPUS_BIRD_SPOTS;
@@ -745,7 +744,7 @@ async function loadCampusBirdPresence(id){
  await Promise.all(targets.map(async spot=>{
   try{
    const after=new Date(Date.now()-365*24*60*60*1000).toISOString().slice(0,10);
-   const url='https://api.inaturalist.org/v1/observations?taxon_id=3&lat='+spot.lat+'&lng='+spot.lng+'&radius=1.5&quality_grade=research&per_page=100&order=desc&order_by=observed_on&observed_on_after='+after;
+   const url='https://api.inaturalist.org/v1/observations?taxon_id=3&lat='+spot.lat+'&lng='+spot.lng+'&radius=0.3&quality_grade=research&per_page=100&order=desc&order_by=observed_on&observed_on_after='+after;
    const response=await fetch(url);
    if(!response.ok)throw Error('request failed');
    const data=await response.json(),results=data.results||[];
