@@ -7,7 +7,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;600;700;800;900&family=Noto+Sans+TC:wght@400;500;600;700;800;900&family=Jua&family=Gowun+Dodum&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css"><link rel="stylesheet" href="styles.css?v=20261130-4"><link rel="stylesheet" href="identify-results.css?v=mobile-result-fix-1"><link rel="stylesheet" href="korean-theme.css?v=20261130-5">
 <link rel="stylesheet" href="app-k.css?v=20261201-3"><link rel="stylesheet" href="identify-k.css?v=20261201-1"><link rel="stylesheet" href="landing-k.css?v=real-bird-home-2"><link rel="stylesheet" href="sound-features.css?v=20261201-2">
-<link rel="stylesheet" href="campus-experience.css?v=w12-bird-3"></head>
+<link rel="stylesheet" href="campus-experience.css?v=w12-bird-3"><link rel="stylesheet" href="bird-status-ui.css?v=20261206-1"></head>
 <body>
 <section class="landing-page kl" id="landingPage" aria-label="BirdScope 首頁">
   <div class="kl-cursor" id="klCursor" aria-hidden="true"><span>看</span></div>
@@ -36,7 +36,7 @@
     <div class="kl-hint">往下滑 <span>↓</span></div>
   </main>
 
-  <section class="kl-section kl-bird-play" id="klBirdPlay"><div class="kl-sec-head"><h2>小鳥跟著你。</h2><p>移動滑鼠或手指，看看牠怎麼轉頭。</p></div><div id="klBirdPlayHost"><div class="landing-bird-experience"><div class="campus-bird-card"><div class="campus-bird-copy"><h3>白頭翁來了</h3><p>移動滑鼠或手指，牠會望向你。</p><small><a href="https://www.inaturalist.org/photos/59227677" target="_blank" rel="noopener">白頭翁照片 · iNaturalist</a></small></div><div class="campus-bird" id="campusBird" role="img" aria-label="白頭翁照片互動"><img class="campus-bird-photo" src="https://inaturalist-open-data.s3.amazonaws.com/photos/59227677/large.jpeg" alt="停在細枝上的白頭翁" loading="lazy"></div></div></div></div></section>
+  <section class="kl-section kl-bird-play" id="klBirdPlay"><div class="kl-sec-head"><h2>小鳥跟著你。</h2><p>移動滑鼠或手指，看看牠怎麼轉頭。</p></div><div id="klBirdPlayHost"><div class="landing-bird-experience"><div class="campus-bird-card"><div class="campus-bird-copy"><h3>看白頭翁真的動。</h3><p>播放真實拍攝片段，看看牠叫鳴、整理羽毛。這次不是靜態照片，也不是假裝轉頭的動畫。</p><small>影片：Gulumeemee · Taipei, 2016 · <a href="https://commons.wikimedia.org/wiki/File:Light-vented_bulbul_calling_and_preening.webm" target="_blank" rel="noopener">Wikimedia Commons</a> · <a href="https://creativecommons.org/licenses/by-sa/3.0/" target="_blank" rel="noopener">CC BY-SA 3.0</a></small></div><div class="campus-bird" id="campusBird"><video class="campus-bird-video" controls playsinline preload="none" poster="https://inaturalist-open-data.s3.amazonaws.com/photos/59227677/large.jpeg" aria-label="白頭翁叫鳴與整理羽毛的真實影片"><source src="https://upload.wikimedia.org/wikipedia/commons/2/2b/Light-vented_bulbul_calling_and_preening.webm" type="video/webm">此瀏覽器不支援 WebM 影片。</video></div></div></div></div></section>
 
   <div class="kl-marquee" aria-hidden="true"><div class="kl-marquee-track"><span>白頭翁 ✦ 麻雀 ✦ 紅嘴黑鵯 ✦ 綠繡眼 ✦ 臺灣藍鵲 ✦ 五色鳥 ✦ 黑冠麻鷺 ✦ 夜鷺 ✦ 大冠鷲 ✦ 翠鳥 ✦ </span><span>白頭翁 ✦ 麻雀 ✦ 紅嘴黑鵯 ✦ 綠繡眼 ✦ 臺灣藍鵲 ✦ 五色鳥 ✦ 黑冠麻鷺 ✦ 夜鷺 ✦ 大冠鷲 ✦ 翠鳥 ✦ </span></div></div>
 
@@ -107,7 +107,7 @@
 <footer>BirdScope · AI 全球鳥類智慧探索平台 <span>Field Investigation × Data Visualization × Ecology Learning</span></footer>
 </div></main></div>
 <div class="toast" id="toast"></div><div class="modal-backdrop hidden" id="modal"><div class="modal"><button class="modal-close" id="closeModal">×</button><div id="modalContent"></div></div></div>
-<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script><script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.4/dist/chart.umd.min.js"></script><script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script><script src="app.js?v=campus-spots-intuitive-2"></script><script src="campus-experience.js?v=remove-campus-page-2"></script><script src="bird-sounds.js?v=20261201-4"></script><script src="identify-results.js?v=20261130-1"></script><script src="assistant.js?v=20261130-4"></script><script src="birdscope-v5.js?v=20261130-4"></script><script src="visual-enhancements.js?v=20261130-2"></script>
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script><script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.4/dist/chart.umd.min.js"></script><script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script><script src="app.js?v=campus-spots-intuitive-2"></script><script src="bird-status-ui.js?v=20261206-1"></script><script src="campus-experience.js?v=remove-campus-page-2"></script><script src="bird-sounds.js?v=20261201-4"></script><script src="identify-results.js?v=20261130-1"></script><script src="assistant.js?v=20261130-4"></script><script src="birdscope-v5.js?v=20261130-4"></script><script src="visual-enhancements.js?v=20261130-2"></script>
 <script src="app-extra.js?v=20261201-3"></script><script src="app-k.js?v=20261201-2"></script><script src="landing-k.js?v=20261201-5"></script>
 <script src="i18n.js?v=20261201-3"></script>
 </body></html>
