@@ -171,3 +171,19 @@ body.bs-night .kl-pill{background:#ffe45c;color:#172638}body.bs-night .kl-step{b
 .landing-bird-experience .campus-bird{cursor:grab;touch-action:pan-y}
 .landing-bird-experience .campus-bird:active{cursor:grabbing}
 @media(max-width:760px){.landing-bird-experience .campus-bird-card{grid-template-columns:1fr}.landing-bird-experience .campus-bird{width:min(100%,260px)}}
+
+/* Real-photo homepage bird and intuitive campus spots */
+.kl-bird-play .kl-sec-head h2{font-size:clamp(28px,5vw,44px);letter-spacing:-.04em}
+.kl-bird-play .kl-sec-head p{font-size:14px;color:#718078}
+.landing-bird-experience{max-width:920px;margin:0 auto}
+.landing-bird-experience .campus-bird-card{display:grid;grid-template-columns:minmax(0,1fr) minmax(260px,1fr);align-items:center;gap:24px;padding:clamp(18px,4vw,36px);border:1px solid #e5e8e2;border-radius:28px;background:#f6f5ef;box-shadow:0 12px 35px #243b2b12}
+.landing-bird-experience .campus-bird-copy h3{font-size:clamp(22px,3vw,30px);font-weight:800;color:#253c31;margin:0 0 8px}
+.landing-bird-experience .campus-bird-copy p{font-size:14px;color:#65756b;margin:0 0 10px;line-height:1.7}
+.landing-bird-experience .campus-bird-copy small,.landing-bird-experience .campus-bird-copy a{font-size:11px;color:#879187}
+.landing-bird-experience .campus-bird{width:100%;max-width:420px;justify-self:center;transform:translate(var(--bird-look-x,0),var(--bird-look-y,0)) rotate(var(--bird-turn,0deg));transition:transform .16s ease-out;cursor:grab;touch-action:pan-y}
+.landing-bird-experience .campus-bird-photo{display:block;width:100%;aspect-ratio:1/1;object-fit:cover;border-radius:20px;box-shadow:0 10px 24px #1e2e251c}
+@media(max-width:700px){.landing-bird-experience .campus-bird-card{grid-template-columns:1fr;gap:12px}.landing-bird-experience .campus-bird{max-width:300px}.landing-bird-experience .campus-bird-copy{text-align:center}}
+.campus-spot-label{background:#fff;border:1px solid #dfe5dc;border-radius:10px;padding:5px 9px;color:#294638;font-size:12px;font-weight:700;box-shadow:0 2px 8px #17251b18}
+.campus-spot-label:before{display:none}
+.campus-presence-card{cursor:pointer;transition:transform .18s,box-shadow .18s}
+.campus-presence-card:hover{transform:translateY(-3px);box-shadow:0 8px 24px #243b2b12}
