@@ -47,8 +47,17 @@
   }
   layerBtn?.addEventListener('click',toggleCampusLayer);
 
-  // Four-layer bird interaction: follow pointer, wing motion and natural blink.
-  const bird=$('#campusBird');
+  // Move the campus bird interaction onto the homepage so it is easy to discover.
+  const birdHead=document.querySelector("#page-campus .campus-experience > .campus-experience-head");
+  const birdCard=document.querySelector("#page-campus .campus-experience > .campus-bird-card");
+  const birdHost=$("#klBirdPlayHost");
+  if(birdHead&&birdCard&&birdHost){
+    const playArea=document.createElement("div");playArea.className="landing-bird-experience";
+    playArea.append(birdHead,birdCard);birdHost.append(playArea);
+  }
+
+  // Four-layer bird interaction: follow pointer and finger, wing motion and natural blink.
+  const bird=$("#campusBird");
   if(bird){
     const pupils=bird.querySelectorAll('.bird-pupil');
     bird.addEventListener('pointermove',e=>{
