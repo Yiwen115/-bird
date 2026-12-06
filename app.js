@@ -649,7 +649,8 @@ function initMap(){
  publicLayer=L.layerGroup();
  renderMapRecords();
  initCampusBirdSpots();
- setTimeout(()=>map.invalidateSize(),100);
+ // 公開鳥類觀察在開啟地圖時自動載入，不再要求使用者另外找按鈕。
+ setTimeout(()=>{$("#loadPublicMap")?.click();map.invalidateSize();},180);
 }
 
 function renderMapRecords(){
