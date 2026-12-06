@@ -1,7 +1,7 @@
 /* Clear, mobile-first public bird-status cards */
 .bird-status-controls{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;margin:14px 0 18px;padding:14px 16px;border:1px solid #e2e8ef;border-radius:18px;background:#f8fafc}
 .bird-status-period{display:flex;gap:6px;padding:4px;background:#e9eef5;border-radius:99px}
-.bird-status-period button{border:0;border-radius:99px;background:transparent;color:#526174;padding:9px 15px;font:700 13px inherit;cursor:pointer}
+.bird-status-period button{border:0;border-radius:99px;background:transparent;color:#526174;padding:9px 15px;font:inherit;font-size:13px;font-weight:700;cursor:pointer}
 .bird-status-period button.active{background:#fff;color:#263b56;box-shadow:0 2px 8px #1e355010}
 .bird-status-controls p{margin:0;color:#748296;font-size:12px}
 .bird-status-card{padding:0!important;overflow:hidden;border:1px solid #e3e9f0!important;border-radius:20px!important;background:#fff!important}
@@ -30,7 +30,7 @@
 .bird-status-spinner{display:inline-block;width:14px;height:14px;margin-right:8px;border:2px solid #d9e3ee;border-top-color:#6c8fb9;border-radius:50%;vertical-align:middle;animation:birdStatusSpin .7s linear infinite}
 @keyframes birdStatusSpin{to{transform:rotate(360deg)}}
 .bird-status-card-actions{display:flex;gap:8px;padding:14px 18px 18px}
-.bird-status-action{flex:1;border:0;border-radius:12px;padding:12px 10px;background:#375d91;color:#fff;font:700 13px inherit;cursor:pointer}
+.bird-status-action{flex:1;border:0;border-radius:12px;padding:12px 10px;background:#375d91;color:#fff;font:inherit;font-size:13px;font-weight:700;cursor:pointer}
 .bird-status-action.secondary{background:#eef3f9;color:#42658e}
 .campus-presence-grid .bird-status-card{min-width:0}
 @media(max-width:600px){.bird-status-controls{align-items:flex-start}.bird-status-controls p{width:100%;line-height:1.5}.bird-status-card-head{padding:14px}.bird-status-summary{padding:16px 14px 8px}.bird-status-card-actions{padding:12px 14px 14px}.bird-status-observations{padding:0 12px}}
