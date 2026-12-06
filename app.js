@@ -718,7 +718,8 @@ function initCampusBirdSpots(){
  campusBirdLayer=L.layerGroup().addTo(map);
  CAMPUS_BIRD_SPOTS.forEach(spot=>{
   L.marker([spot.lat,spot.lng]).addTo(campusBirdLayer)
-   .bindPopup('<b>'+escapeHTML(spot.name)+'</b><br>淡江校園鳥類觀察點<br><button type="button" data-campus-bird-query="'+spot.id+'">查看附近鳥況</button>');
+   .bindTooltip('<b>'+String(CAMPUS_BIRD_SPOTS.indexOf(spot)+1).padStart(2,'0')+' '+escapeHTML(spot.name)+'</b>',{permanent:true,direction:'top',offset:[0,-12],className:'campus-spot-label'})
+   .bindPopup('<b>'+escapeHTML(spot.name)+'</b><br>淡江校園觀察點<br><button type="button" data-campus-bird-query="'+spot.id+'">查看這裡的鳥況</button>');
  });
  renderCampusBirdCards();
  loadCampusBirdPresence();
@@ -735,7 +736,7 @@ function renderCampusBirdCards(){
     '<p class="campus-presence-status">近期有公開觀察紀錄</p><div class="muted small">近一年 '+data.total+' 筆觀察 · '+data.species.length+' 種鳥</div><ul>'+data.species.slice(0,5).map(s=>'<li>'+escapeHTML(s)+'</li>').join('')+'</ul><small class="muted">最新紀錄：'+escapeHTML(data.latest||'日期未提供')+'</small>':
     '<p class="muted">近一年查無公開觀察紀錄</p><small class="muted">不代表現場沒有鳥，可能只是尚未有人上傳。</small>';
   }
-  return '<article class="panel campus-presence-card"><span class="eyebrow dark">FIELD SPOT</span><h3>'+escapeHTML(spot.name)+'</h3>'+content+'<button class="btn btn-outline" data-campus-bird-query="'+spot.id+'">查看／更新鳥況</button></article>';
+  return '<article class="panel campus-presence-card"><span class="eyebrow dark">FIELD SPOT</span><h3>'+escapeHTML(spot.name)+'</h3>'+content+'<button class="btn btn-outline" data-campus-bird-query="'+spot.id+'">查看這裡的鳥況</button></article>';
  }).join('');
 }
 async function loadCampusBirdPresence(id){
@@ -757,6 +758,9 @@ async function loadCampusBirdPresence(id){
 }
 $('#refreshCampusBirds')?.addEventListener('click',()=>loadCampusBirdPresence());
 $('#campusBirdPresence')?.addEventListener('click',e=>{
+ const card=e.target.closest('.campus-presence-card');if(!card)return;
+ const idx=[...$('#campusBirdPresence').children].indexOf(card),spot=CAMPUS_BIRD_SPOTS[idx];
+ if(spot&&map){map.setView([spot.lat,spot.lng],17,{animate:true});}
  const b=e.target.closest('[data-campus-bird-query]');if(b)loadCampusBirdPresence(b.dataset.campusBirdQuery);
 });
 $('#mapCanvas')?.addEventListener('click',e=>{
