@@ -47,48 +47,17 @@
   }
   layerBtn?.addEventListener('click',toggleCampusLayer);
 
-  // Move the campus bird interaction onto the homepage so it is easy to discover.
-  const birdHead=document.querySelector("#page-campus .campus-experience > .campus-experience-head");
-  const birdCard=document.querySelector("#page-campus .campus-experience > .campus-bird-card");
-  const birdHost=$("#klBirdPlayHost");
-  if(birdHead&&birdCard&&birdHost){
-    const playArea=document.createElement("div");playArea.className="landing-bird-experience";
-    playArea.append(birdHead,birdCard);birdHost.append(playArea);
-  }
-
-  // Four-layer bird interaction: follow pointer and finger, wing motion and natural blink.
+  // Homepage bird: photo-based interaction follows the pointer with subtle movement.
   const bird=$("#campusBird");
   if(bird){
-    const pupils=bird.querySelectorAll('.bird-pupil');
     bird.addEventListener('pointermove',e=>{
       const r=bird.getBoundingClientRect(),x=(e.clientX-r.left)/r.width-.5,y=(e.clientY-r.top)/r.height-.5;
-      pupils.forEach(p=>p.style.transform='translate('+Math.max(-5,Math.min(5,x*9))+'px,'+Math.max(-4,Math.min(4,y*7))+'px)');
-      bird.style.setProperty('--bird-turn',Math.max(-7,Math.min(7,x*14))+'deg');
+      bird.style.setProperty('--bird-turn',Math.max(-5,Math.min(5,x*10))+'deg');
+      bird.style.setProperty('--bird-look-x',Math.max(-8,Math.min(8,x*16))+'px');
+      bird.style.setProperty('--bird-look-y',Math.max(-5,Math.min(5,y*10))+'px');
     });
-    bird.addEventListener('pointerleave',()=>{pupils.forEach(p=>p.style.transform='translate(0,0)');bird.style.setProperty('--bird-turn','0deg');});
-    const blink=()=>{bird.classList.add('bird-blink');setTimeout(()=>bird.classList.remove('bird-blink'),160);};
-    const blinkLoop=()=>setTimeout(()=>{blink();blinkLoop();},2800+Math.random()*3600);
-    blinkLoop();
+    bird.addEventListener('pointerleave',()=>{bird.style.setProperty('--bird-turn','0deg');bird.style.setProperty('--bird-look-x','0px');bird.style.setProperty('--bird-look-y','0px');});
   }
 
-  // Location-based quest writes directly into the existing field journal.
-  const quest=$('#startQuest');
-  if(quest)quest.onclick=()=>{
-    const modal=$('#modal'),content=$('#modalContent');
-    content.innerHTML='<div class="campus-quest-modal"><span class="eyebrow dark">CAMPUS FIELD QUEST</span><h3>淡江校園定點觀察</h3><p>選擇一個觀測點，完成打卡並填寫鳥類觀察紀錄。</p><div class="campus-quest-list">'+CAMPUS.map((s,i)=>'<button type="button" class="campus-quest-choice" data-campus="'+escape(s.name)+'"><span>0'+(i+1)+'</span><b>'+escape(s.name)+'</b><i>開始打卡 ↗</i></button>').join('')+'</div><p class="small muted">請在安全位置觀察，不追逐、餵食或干擾野鳥。</p></div>';
-    modal.classList.remove('hidden');
-    content.querySelectorAll('[data-campus]').forEach(btn=>btn.addEventListener('click',()=>{
-      const name=btn.dataset.campus;
-      $('#closeModal')?.click();
-      document.querySelector('[data-page="records"]')?.click();
-      setTimeout(()=>{
-        if(place){place.value=name;place.dispatchEvent(new Event('change',{bubbles:true}));}
-        if(other)other.value='';
-        $('#recNotes').value=(($('#recNotes').value||'').trim()?$('#recNotes').value.trim()+'\n':'')+'W12 校園定點打卡：'+name;
-        $('#recPlace')?.focus();
-        toast('已選擇 '+name+'，請填寫鳥種與觀察內容後儲存');
-      },120);
-    }));
-  };
 
 })();
