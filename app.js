@@ -679,7 +679,7 @@ if($('#loadPublicMap'))$('#loadPublicMap').onclick=async()=>{
  $('#mapNote').textContent='正在載入地圖中心附近的公開鳥類觀察資料……';
  try{
   const c=map.getCenter();
-  const u=`https://api.inaturalist.org/v1/observations?taxon_id=3&lat=${c.lat}&lng=${c.lng}&radius=80&quality_grade=research&per_page=100&order=desc&order_by=observed_on`;
+  const u=`https://api.inaturalist.org/v1/observations?taxon_id=3&lat=${c.lat}&lng=${c.lng}&radius=2&per_page=100&order=desc&order_by=observed_on`;
   const d=await(await fetch(u)).json();
   publicLayer.clearLayers();
   (d.results||[]).forEach(o=>{
@@ -690,7 +690,7 @@ if($('#loadPublicMap'))$('#loadPublicMap').onclick=async()=>{
    }
   });
   publicLayer.addTo(map);
-  $('#mapNote').textContent=`已載入 ${d.results?.length||0} 筆地圖中心 80 公里範圍內的公開觀察。資料來源：iNaturalist。`;
+  $('#mapNote').textContent=`已載入 ${d.results?.length||0} 筆地圖中心 2 公里範圍內的公開觀察。資料來源：iNaturalist。`;
   $('#loadPublicMap').classList.add('active');
   $('#showMyRecords').classList.remove('active');
  }catch(e){
