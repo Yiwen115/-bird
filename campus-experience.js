@@ -47,17 +47,8 @@
   }
   layerBtn?.addEventListener('click',toggleCampusLayer);
 
-  // Homepage bird: photo-based interaction follows the pointer with subtle movement.
-  const bird=$("#campusBird");
-  if(bird){
-    bird.addEventListener('pointermove',e=>{
-      const r=bird.getBoundingClientRect(),x=(e.clientX-r.left)/r.width-.5,y=(e.clientY-r.top)/r.height-.5;
-      bird.style.setProperty('--bird-turn',Math.max(-5,Math.min(5,x*10))+'deg');
-      bird.style.setProperty('--bird-look-x',Math.max(-8,Math.min(8,x*16))+'px');
-      bird.style.setProperty('--bird-look-y',Math.max(-5,Math.min(5,y*10))+'px');
-    });
-    bird.addEventListener('pointerleave',()=>{bird.style.setProperty('--bird-turn','0deg');bird.style.setProperty('--bird-look-x','0px');bird.style.setProperty('--bird-look-y','0px');});
-  }
+  // The homepage now uses real video footage; do not tilt the video frame on pointer movement.
+
 
 
 })();
