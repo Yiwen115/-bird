@@ -648,6 +648,7 @@ function initMap(){
  mapLayer=L.layerGroup().addTo(map);
  publicLayer=L.layerGroup();
  renderMapRecords();
+ initCampusBirdSpots();
  setTimeout(()=>map.invalidateSize(),100);
 }
 
@@ -703,6 +704,64 @@ if($('#locateMe'))$('#locateMe').onclick=()=>{
   L.marker([p.coords.latitude,p.coords.longitude]).addTo(map).bindPopup('目前位置').openPopup();
  },()=>toast('無法取得定位，請確認瀏覽器權限'));
 };
+
+
+const CAMPUS_BIRD_SPOTS=[
+ {id:'egg',name:'蛋捲廣場',lat:25.1763,lng:121.4484},
+ {id:'lantern',name:'宮燈大道',lat:25.1769,lng:121.4474},
+ {id:'golden',name:'金雞母周邊',lat:25.1780,lng:121.4490}
+];
+let campusBirdLayer=null,campusBirdCache={};
+function initCampusBirdSpots(){
+ if(!map||!window.L||campusBirdLayer)return;
+ campusBirdLayer=L.layerGroup().addTo(map);
+ CAMPUS_BIRD_SPOTS.forEach(spot=>{
+  L.marker([spot.lat,spot.lng]).addTo(campusBirdLayer)
+   .bindPopup('<b>'+escapeHTML(spot.name)+'</b><br>淡江校園鳥類觀察點<br><button type="button" data-campus-bird-query="'+spot.id+'">查看附近鳥況</button>');
+ });
+ renderCampusBirdCards();
+ loadCampusBirdPresence();
+}
+function renderCampusBirdCards(){
+ const host=$('#campusBirdPresence');if(!host)return;
+ host.innerHTML=CAMPUS_BIRD_SPOTS.map(spot=>{
+  const data=campusBirdCache[spot.id];
+  let content='<p class="muted">尚未查詢</p>';
+  if(data?.loading)content='<p class="muted">正在查詢附近公開紀錄…</p>';
+  else if(data?.error)content='<p class="muted">暫時無法取得資料</p><button class="text-button" data-campus-bird-query="'+spot.id+'">再試一次</button>';
+  else if(data?.loaded){
+   content=data.total?
+    '<p class="campus-presence-status">近期有公開觀察紀錄</p><div class="muted small">近一年 '+data.total+' 筆觀察 · '+data.species.length+' 種鳥</div><ul>'+data.species.slice(0,5).map(s=>'<li>'+escapeHTML(s)+'</li>').join('')+'</ul><small class="muted">最新紀錄：'+escapeHTML(data.latest||'日期未提供')+'</small>':
+    '<p class="muted">近一年查無公開觀察紀錄</p><small class="muted">不代表現場沒有鳥，可能只是尚未有人上傳。</small>';
+  }
+  return '<article class="panel campus-presence-card"><span class="eyebrow dark">FIELD SPOT</span><h3>'+escapeHTML(spot.name)+'</h3>'+content+'<button class="btn btn-outline" data-campus-bird-query="'+spot.id+'">查看／更新鳥況</button></article>';
+ }).join('');
+ host.querySelectorAll('[data-campus-bird-query]').forEach(b=>b.onclick=()=>loadCampusBirdPresence(b.dataset.campusBirdQuery));
+}
+async function loadCampusBirdPresence(id){
+ const targets=id?CAMPUS_BIRD_SPOTS.filter(s=>s.id===id):CAMPUS_BIRD_SPOTS;
+ targets.forEach(s=>campusBirdCache[s.id]={loading:true});
+ renderCampusBirdCards();
+ await Promise.all(targets.map(async spot=>{
+  try{
+   const after=new Date(Date.now()-365*24*60*60*1000).toISOString().slice(0,10);
+   const url='https://api.inaturalist.org/v1/observations?taxon_id=3&lat='+spot.lat+'&lng='+spot.lng+'&radius=1.5&quality_grade=research&per_page=100&order=desc&order_by=observed_on&observed_on_after='+after;
+   const response=await fetch(url);
+   if(!response.ok)throw Error('request failed');
+   const data=await response.json(),results=data.results||[];
+   const names=[...new Set(results.map(o=>o.taxon?.preferred_common_name||o.taxon?.name).filter(Boolean))];
+   campusBirdCache[spot.id]={loaded:true,total:Number(data.total_results||results.length),species:names,latest:results.find(o=>o.observed_on)?.observed_on||''};
+  }catch(e){campusBirdCache[spot.id]={error:true};}
+ }));
+ renderCampusBirdCards();
+}
+$('#refreshCampusBirds')?.addEventListener('click',()=>loadCampusBirdPresence());
+$('#campusBirdPresence')?.addEventListener('click',e=>{
+ const b=e.target.closest('[data-campus-bird-query]');if(b)loadCampusBirdPresence(b.dataset.campusBirdQuery);
+});
+$('#mapCanvas')?.addEventListener('click',e=>{
+ const b=e.target.closest('[data-campus-bird-query]');if(b)loadCampusBirdPresence(b.dataset.campusBirdQuery);
+});
 
 function renderSounds(){
  const host=$('#soundList');
