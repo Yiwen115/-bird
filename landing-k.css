@@ -187,3 +187,38 @@ body.bs-night .kl-pill{background:#ffe45c;color:#172638}body.bs-night .kl-step{b
 .campus-spot-label:before{display:none}
 .campus-presence-card{cursor:pointer;transition:transform .18s,box-shadow .18s}
 .campus-presence-card:hover{transform:translateY(-3px);box-shadow:0 8px 24px #243b2b12}
+
+/* Homepage animated illustrated bulbul — no video or photo */
+.kl-bird-play .campus-bird-card{display:grid;grid-template-columns:minmax(0,.9fr) minmax(260px,1.1fr);align-items:center;gap:24px}
+.kl-bird-play .campus-bird-copy h3{margin:0 0 10px;font-size:clamp(24px,3.4vw,36px);font-weight:900;color:#263b56}
+.kl-bird-play .campus-bird-copy p{margin:0;color:#6c7b89;line-height:1.8;font-size:14px}
+.kl-bird-play .campus-bird-copy small{display:block;margin-top:14px;color:#98a2ad;font-size:11px}
+.kl-bird-play .campus-bird{position:relative;display:block;width:100%;max-width:430px;justify-self:center;border:0;padding:0;background:transparent;cursor:pointer;touch-action:manipulation}
+.animated-bulbul{display:block;width:100%;overflow:visible;filter:drop-shadow(0 12px 18px #263b5612)}
+.bulbul-shadow{fill:#243b5614;transform-origin:center;animation:bulbul-shadow 2.8s ease-in-out infinite}
+.bulbul-bird{transform-origin:180px 230px;animation:bulbul-idle 2.8s ease-in-out infinite}
+.bulbul-head{transform-origin:185px 137px;animation:bulbul-look 5s ease-in-out infinite}
+.bulbul-eyes{transform-origin:194px 119px;animation:bulbul-blink 4.8s infinite}
+.bulbul-wing{transform-origin:160px 192px;animation:bulbul-wing-idle 3.2s ease-in-out infinite}
+.bulbul-tail{transform-origin:132px 220px;animation:bulbul-tail 2.8s ease-in-out infinite}
+.bulbul-perch{transform-origin:center;animation:bulbul-perch-sway 3.4s ease-in-out infinite}
+.bulbul-hearts{opacity:0;transform-origin:270px 100px;transition:opacity .2s}
+.campus-bird.playful .bulbul-bird{animation:bulbul-hop .7s cubic-bezier(.2,1.5,.5,1)}
+.campus-bird.playful .bulbul-head{animation:bulbul-cheer-head .7s ease-in-out}
+.campus-bird.playful .bulbul-wing{animation:bulbul-flap .55s ease-in-out 2}
+.campus-bird.playful .bulbul-hearts{opacity:1;animation:bulbul-heart-pop .8s ease-out both}
+.campus-bird.playful .bulbul-eyes{animation:bulbul-blink .35s}
+.bulbul-tap-hint{display:inline-block;margin-top:-4px;padding:8px 15px;border-radius:99px;background:#fff;color:#536b83;font-size:12px;font-weight:800;box-shadow:0 3px 12px #263b5610}
+@keyframes bulbul-idle{0%,100%{transform:translateY(0) rotate(-1deg)}50%{transform:translateY(-7px) rotate(1deg)}}
+@keyframes bulbul-look{0%,35%,100%{transform:rotate(0)}45%,60%{transform:rotate(-8deg)}70%,85%{transform:rotate(7deg)}}
+@keyframes bulbul-blink{0%,46%,49%,83%,86%,100%{transform:scaleY(1)}47%,48%,84%,85%{transform:scaleY(.12)}}
+@keyframes bulbul-wing-idle{0%,100%{transform:rotate(0)}50%{transform:rotate(-2deg)}}
+@keyframes bulbul-tail{0%,100%{transform:rotate(0)}50%{transform:rotate(4deg)}}
+@keyframes bulbul-perch-sway{0%,100%{transform:rotate(0)}50%{transform:rotate(.5deg)}}
+@keyframes bulbul-shadow{0%,100%{transform:scaleX(1);opacity:.8}50%{transform:scaleX(.88);opacity:.5}}
+@keyframes bulbul-hop{0%,100%{transform:translateY(0) rotate(0)}35%{transform:translateY(-28px) rotate(-5deg)}65%{transform:translateY(-12px) rotate(4deg)}}
+@keyframes bulbul-cheer-head{0%,100%{transform:rotate(0)}30%{transform:rotate(-18deg)}65%{transform:rotate(14deg)}}
+@keyframes bulbul-flap{0%,100%{transform:rotate(0)}50%{transform:rotate(-24deg)}}
+@keyframes bulbul-heart-pop{0%{transform:scale(.3) translateY(12px);opacity:0}35%{transform:scale(1.1);opacity:1}100%{transform:scale(1) translateY(-8px);opacity:0}}
+@media(max-width:700px){.kl-bird-play .campus-bird-card{grid-template-columns:1fr;gap:8px}.kl-bird-play .campus-bird-copy{text-align:center}.kl-bird-play .campus-bird{max-width:320px}}
+@media(prefers-reduced-motion:reduce){.animated-bulbul *,.animated-bulbul{animation:none!important;transition:none!important}.campus-bird.playful .bulbul-hearts{opacity:1}}
