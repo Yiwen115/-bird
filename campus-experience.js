@@ -47,7 +47,16 @@
   }
   layerBtn?.addEventListener('click',toggleCampusLayer);
 
-  // The homepage now uses real video footage; do not tilt the video frame on pointer movement.
+  // Homepage mascot is a CSS/SVG character: tap to trigger a short playful reaction.
+  const mascot = $('#campusBird');
+  if(mascot){
+    mascot.addEventListener('click',()=>{
+      mascot.classList.remove('playful');
+      void mascot.offsetWidth;
+      mascot.classList.add('playful');
+      window.setTimeout(()=>mascot.classList.remove('playful'),1100);
+    });
+  }
 
 
 
