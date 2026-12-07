@@ -6,7 +6,7 @@
 <title>BirdScope｜鳥類探索與觀察平台</title>
 <link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;600;700;800;900&family=Noto+Sans+TC:wght@400;500;600;700;800;900&family=Jua&family=Gowun+Dodum&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css"><link rel="stylesheet" href="styles.css?v=20261130-4"><link rel="stylesheet" href="identify-results.css?v=mobile-result-fix-1"><link rel="stylesheet" href="korean-theme.css?v=20261130-5">
-<link rel="stylesheet" href="app-k.css?v=20261201-3"><link rel="stylesheet" href="identify-k.css?v=20261201-1"><link rel="stylesheet" href="landing-k.css?v=real-bird-home-2"><link rel="stylesheet" href="sound-features.css?v=20261201-2">
+<link rel="stylesheet" href="app-k.css?v=20261201-3"><link rel="stylesheet" href="identify-k.css?v=20261201-1"><link rel="stylesheet" href="landing-k.css?v=animated-bulbul-1"><link rel="stylesheet" href="sound-features.css?v=20261201-2">
 <link rel="stylesheet" href="campus-experience.css?v=w12-bird-3"><link rel="stylesheet" href="bird-status-ui.css?v=20261206-1"></head>
 <body>
 <section class="landing-page kl" id="landingPage" aria-label="BirdScope 首頁">
@@ -36,7 +36,39 @@
     <div class="kl-hint">往下滑 <span>↓</span></div>
   </main>
 
-  <section class="kl-section kl-bird-play" id="klBirdPlay"><div class="kl-sec-head"><h2>小鳥跟著你。</h2><p>移動滑鼠或手指，看看牠怎麼轉頭。</p></div><div id="klBirdPlayHost"><div class="landing-bird-experience"><div class="campus-bird-card"><div class="campus-bird-copy"><h3>看白頭翁真的動。</h3><p>播放真實拍攝片段，看看牠叫鳴、整理羽毛。這次不是靜態照片，也不是假裝轉頭的動畫。</p><small>影片：Gulumeemee · Taipei, 2016 · <a href="https://commons.wikimedia.org/wiki/File:Light-vented_bulbul_calling_and_preening.webm" target="_blank" rel="noopener">Wikimedia Commons</a> · <a href="https://creativecommons.org/licenses/by-sa/3.0/" target="_blank" rel="noopener">CC BY-SA 3.0</a></small></div><div class="campus-bird" id="campusBird"><video class="campus-bird-video" controls playsinline preload="none" poster="https://inaturalist-open-data.s3.amazonaws.com/photos/59227677/large.jpeg" aria-label="白頭翁叫鳴與整理羽毛的真實影片"><source src="https://upload.wikimedia.org/wikipedia/commons/2/2b/Light-vented_bulbul_calling_and_preening.webm" type="video/webm">此瀏覽器不支援 WebM 影片。</video></div></div></div></div></section>
+  <section class="kl-section kl-bird-play" id="klBirdPlay">
+    <div class="kl-sec-head"><h2>小鳥跟著你。</h2><p>點點牠，看看牠的反應。</p></div>
+    <div id="klBirdPlayHost">
+      <div class="landing-bird-experience">
+        <div class="campus-bird-card">
+          <div class="campus-bird-copy"><h3>白頭翁出來玩。</h3><p>摸摸牠，牠會眨眼、轉頭，還會開心地跳一下。</p><small>互動動畫 · 不使用影片</small></div>
+          <button class="campus-bird" id="campusBird" type="button" aria-label="摸摸白頭翁，讓牠動一動">
+            <svg class="animated-bulbul" viewBox="0 0 360 320" role="img" aria-label="可愛的白頭翁動畫">
+              <ellipse class="bulbul-shadow" cx="185" cy="275" rx="105" ry="17"/>
+              <g class="bulbul-perch"><path d="M45 255 C125 242 235 260 322 236" fill="none" stroke="#8b6748" stroke-width="17" stroke-linecap="round"/><path d="M85 248l-16 26M277 247l20 20" stroke="#6f9b68" stroke-width="8" stroke-linecap="round"/></g>
+              <g class="bulbul-bird">
+                <g class="bulbul-tail"><path d="M116 205 Q56 225 45 265 Q105 254 151 235Z" fill="#5d514c"/><path d="M119 215 Q77 236 61 258" fill="none" stroke="#8b7b70" stroke-width="5"/></g>
+                <g class="bulbul-wing"><path d="M125 174 Q172 139 226 180 Q218 230 161 239 Q127 222 125 174Z" fill="#77665e"/><path d="M147 187 Q177 174 205 193 M151 205 Q180 195 208 210 M159 221 Q184 212 199 221" fill="none" stroke="#a39489" stroke-width="5" stroke-linecap="round"/></g>
+                <path class="bulbul-body" d="M112 190 Q113 139 164 132 Q225 130 247 181 Q250 228 209 248 Q164 257 130 228Z" fill="#9b8c81"/>
+                <path d="M133 210 Q163 231 214 216 Q203 243 177 247 Q147 239 133 210Z" fill="#f5eee3"/>
+                <g class="bulbul-head">
+                  <path d="M122 143 Q112 91 159 65 Q207 48 237 83 Q260 111 239 150 Q215 178 169 169 Q139 164 122 143Z" fill="#f7f4ec"/>
+                  <path d="M131 121 Q136 87 167 82 Q202 77 220 103 Q233 124 215 144 Q188 162 158 151Z" fill="#343537"/>
+                  <path d="M228 119 L274 133 L229 146Z" fill="#e7a34e" stroke="#c78134" stroke-width="2" stroke-linejoin="round"/>
+                  <g class="bulbul-eyes"><ellipse cx="194" cy="119" rx="9" ry="11" fill="#fff"/><circle cx="197" cy="120" r="5.5" fill="#202124"/><circle cx="199" cy="117" r="2" fill="#fff"/></g>
+                  <path d="M147 88 Q164 72 183 76" fill="none" stroke="#fff" stroke-width="7" stroke-linecap="round"/>
+                  <path d="M146 151 Q164 165 184 158" fill="none" stroke="#c5bdb3" stroke-width="3" stroke-linecap="round"/>
+                </g>
+                <g class="bulbul-feet" fill="none" stroke="#b8794d" stroke-width="5" stroke-linecap="round"><path d="M164 239v20m-13 0h27M210 237v22m-13 0h27"/></g>
+              </g>
+              <g class="bulbul-hearts" aria-hidden="true"><path d="M270 88 C258 73 238 91 270 117 C302 91 282 73 270 88Z" fill="#ed8e9d"/><path d="M90 116 C82 105 67 117 90 136 C113 117 98 105 90 116Z" fill="#f2c66d"/></g>
+            </svg>
+            <span class="bulbul-tap-hint">點我摸摸</span>
+          </button>
+        </div>
+      </div>
+    </div>
+  </section>
 
   <div class="kl-marquee" aria-hidden="true"><div class="kl-marquee-track"><span>白頭翁 ✦ 麻雀 ✦ 紅嘴黑鵯 ✦ 綠繡眼 ✦ 臺灣藍鵲 ✦ 五色鳥 ✦ 黑冠麻鷺 ✦ 夜鷺 ✦ 大冠鷲 ✦ 翠鳥 ✦ </span><span>白頭翁 ✦ 麻雀 ✦ 紅嘴黑鵯 ✦ 綠繡眼 ✦ 臺灣藍鵲 ✦ 五色鳥 ✦ 黑冠麻鷺 ✦ 夜鷺 ✦ 大冠鷲 ✦ 翠鳥 ✦ </span></div></div>
 
