@@ -523,6 +523,49 @@ if($('#runIdentify'))$('#runIdentify').onclick=async()=>{
  $('#aiStatus').textContent='分析中';
  $('#identifyResult').innerHTML='<div class="result-placeholder"><span class="analysis-spinner" aria-hidden="true"></span><b>正在分析照片</b><p>請稍候，正在比對鳥類外觀與可能物種。</p></div>';
  try{
+  /* BioCLIP 瀏覽器本地辨識優先，失敗或逾時退回原後端流程 */
+  if(window.BirdScopeBioCLIP){
+   try{
+    const bioResult=await Promise.race([
+     window.BirdScopeBioCLIP.identify(selectedImage,(received,total)=>{
+      const pct=total?Math.round(received/total*100):0;
+      $('#identifyResult').innerHTML='<div class="result-placeholder"><span class="analysis-spinner" aria-hidden="true"></span><b>首次使用需下載辨識模型</b><p>已下載 '+(received/1048576).toFixed(1)+' MB'+(total?' / '+(total/1048576).toFixed(1)+' MB（'+pct+'%）':'')+'，下載後會快取在瀏覽器，之後辨識在本機進行、照片不需上傳。</p></div>';
+     },true),
+     new Promise((_,reject)=>setTimeout(()=>reject(new Error('BioCLIP timeout')),180000))
+    ]);
+    const enriched=bioResult.candidates.map(c=>({chinese:c.chinese,scientific:c.scientific,english:'',score:c.score,nearbyCount:c.nearbyCount}));
+    const first=enriched[0]||null;
+    if(first){
+     const speciesGuess=first.chinese;
+     const detail='BioCLIP 本地辨識候選（台灣鳥種 824 種範圍）：'+enriched.map(c=>c.chinese+' / '+c.scientific+'（信心 '+Math.round(c.score*100)+'%）').join('；')+(bioResult.gpsWeighted?'；已依附近 iNaturalist 觀察紀錄加權':'')+'。辨識結果是查證線索，請對照圖鑑特徵確認。';
+     localStorage.setItem('birdscope_last_identification',JSON.stringify({
+      species:speciesGuess,scientific:first.scientific||'',detail,location:$('#identifyLocation').value||'',confirmed:false,candidates:enriched,visualCandidates:[]
+     }));
+     $('#identifyResult').innerHTML=
+      '<div class="identify-lead"><span class="identify-lead-label">AI 最可能辨識結果 · BioCLIP 本地辨識</span><h3>'+escapeHTML(first.chinese)+'</h3>'+
+      '<p class="identify-lead-scientific">'+escapeHTML(first.scientific)+'</p>'+
+      '<p>信心 '+Math.round(first.score*100)+'%'+(bioResult.gpsWeighted?' · 已依附近紀錄加權':'')+'</p></div>'+
+      (bioResult.lowConfidence?'<section class="vision-summary"><h4>這張不太確定</h4><p>信心偏低，建議換個角度、拍清楚全身與頭部特徵再試一次，或點圖鑑對照下方候選自己查證。</p></section>':'')+
+      (enriched.length>1?'<section class="candidate-panel candidate-panel-clean"><div class="candidate-heading"><b>其他可能物種</b><span>查證線索，不是保證答案</span></div>'+
+       enriched.slice(1).map((c,i)=>'<div class="candidate-row"><span class="candidate-rank">'+(i+2)+'</span><div class="candidate-name"><b>'+escapeHTML(c.chinese)+'</b><em>'+escapeHTML(c.scientific)+'</em><small>信心 '+Math.round(c.score*100)+'%'+(c.nearbyCount?' · 附近紀錄 '+c.nearbyCount+' 筆':'')+'</small></div></div>').join('')+'</section>':'')+
+      '<div class="identify-actions"><button class="btn btn-outline" id="saveIdentified">帶入觀察紀錄</button><button class="btn btn-outline" id="playIdentifiedCall">搜尋牠的鳥鳴</button><button class="btn btn-primary" id="discussIdentified">詢問 AI 鳥類助理</button></div>';
+     $('#playIdentifiedCall').onclick=()=>{go('sound');searchBirdCalls(speciesGuess,first.scientific||'');};
+     $('#discussIdentified').onclick=()=>{window.BirdScopeAssistant?.setContext(speciesGuess,detail);window.BirdScopeAssistant?.open();};
+     $('#saveIdentified').onclick=()=>{
+      $('#recSpecies').value=speciesGuess;
+      $('#recScientific').value=first.scientific||'';
+      $('#recPlace').value=$('#identifyLocation').value||localStorage.getItem(SITE)||'待補地點';
+      $('#recNotes').value='AI 照片辨識結果：'+detail.slice(0,1200);
+      go('records');
+     };
+     $('#aiStatus').textContent='分析完成';
+     return;
+    }
+   }catch(bioError){
+    console.warn('BioCLIP local identify failed, falling back to worker:',bioError);
+    $('#identifyResult').innerHTML='<div class="result-placeholder"><span class="analysis-spinner" aria-hidden="true"></span><b>正在分析照片</b><p>本地模型暫時無法使用，改用線上辨識服務。</p></div>';
+   }
+  }
   const data=await fileToDataURL(selectedImage);
   const res=await fetch(WORKER+'/api/identify',{
    method:'POST',
