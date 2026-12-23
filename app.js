@@ -535,6 +535,7 @@ if($('#runIdentify'))$('#runIdentify').onclick=async()=>{
     ]);
     const enriched=bioResult.candidates.map(c=>({chinese:c.chinese,scientific:c.scientific,english:'',score:c.score,nearbyCount:c.nearbyCount}));
     const first=enriched[0]||null;
+    if(first&&first.score<0.5){$('#identifyResult').innerHTML='<div class="result-placeholder"><b>這張看不出有真實的鳥</b><p>辨識信心太低，可能是非鳥照片或鳥體太模糊，就不硬猜鳥種了。請換一張能清楚看見鳥的照片再試一次。</p></div>';$('#aiStatus').textContent='分析完成';return;}    
     if(first){
      const speciesGuess=first.chinese;
      const detail='BioCLIP 本地辨識候選（台灣鳥種 824 種範圍）：'+enriched.map(c=>c.chinese+' / '+c.scientific+'（信心 '+Math.round(c.score*100)+'%）').join('；')+(bioResult.gpsWeighted?'；已依附近 iNaturalist 觀察紀錄加權':'')+'。辨識結果是查證線索，請對照圖鑑特徵確認。';
